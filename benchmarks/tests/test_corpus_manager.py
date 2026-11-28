@@ -1082,7 +1082,7 @@ def test_main_non_interactive_missing_args_returns_two(
     assert not list((add_corpus / "images").glob("*.toml"))
 
 
-def test_pyproject_scripts_entry_points_registered() -> None:
+def test_pyproject_excludes_benchmarks_from_package_distribution() -> None:
     pyproject_path = REPO_ROOT / "pyproject.toml"
     assert pyproject_path.is_file()
     try:
@@ -1090,11 +1090,19 @@ def test_pyproject_scripts_entry_points_registered() -> None:
     except ModuleNotFoundError:
         import tomli as tomllib  # type: ignore[no-redef]
     data = tomllib.loads(pyproject_path.read_text(encoding="utf-8"))
-    scripts = data.get("project", {}).get("scripts", {})
-    assert "corpus-manager" in scripts
-    assert scripts["corpus-manager"] == "benchmarks.corpus_manager:main"
-    assert "corpus_manager" in scripts
-    assert scripts["corpus_manager"] == "benchmarks.corpus_manager:main"
+    project = data.get("project", {})
+    dependencies = project.get("dependencies", [])
+    assert not any(dep.lower().startswith("pillow") for dep in dependencies)
+
+    scripts = project.get("scripts", {})
+    assert "corpus-manager" not in scripts
+    assert "corpus_manager" not in scripts
+
+    scikit_build = data.get("tool", {}).get("scikit-build", {})
+    wheel_packages = scikit_build.get("wheel", {}).get("packages", [])
+    assert "benchmarks" not in wheel_packages
+    sdist_include = scikit_build.get("sdist", {}).get("include", [])
+    assert "benchmarks/**" not in sdist_include
 
 
 def test_entry_point_resolves_and_runs_verify(add_corpus: Path) -> None:

@@ -7,11 +7,12 @@
 # (the platform-specific cache directory or $IMG2NUM_BENCH_CACHE; see benchmarks/README.md).
 #
 # What controls the values in this directory:
-# - Entries are managed and validated by `corpus-manager` (`benchmarks/corpus_manager.py`).
-# - Entries should not be created or edited by hand; use:
-#     uv run corpus-manager add --interactive
-#     (or non-interactively: uv run corpus-manager add <url> [options])
+# - Entries are managed and validated by `benchmarks/corpus_manager.py`.
+# - After syncing dev tooling once (`uv sync --only-group dev --no-install-project`),
+#   entries should not be created or edited by hand; use:
+#     uv run --no-sync python benchmarks/corpus_manager.py add --interactive
+#     (or non-interactively: uv run --no-sync python benchmarks/corpus_manager.py add <url> [options])
 # - Metadata schema and integrity are verified by:
-#     uv run corpus-manager verify
+#     uv run --no-sync python benchmarks/corpus_manager.py verify
 # - Shared corpus configuration and schema version are defined in `benchmarks/corpus.toml`.
 # - See `benchmarks/README.md` for full documentation and usage guidelines.

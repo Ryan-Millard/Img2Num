@@ -42,16 +42,26 @@ Every entry contains these fields:
 The `add` command creates the entry and fills in its ID, digest, and dimensions
 from the downloaded image. Entries should not be written by hand.
 
+## Setup
+
+The corpus manager script uses development dependencies (such as `Pillow`) without requiring the C++ `img2num` extension to be built. Sync only the `dev` group and skip installing the root project:
+
+```sh
+uv sync --only-group dev --no-install-project
+```
+
+Then run `benchmarks/corpus_manager.py` with `uv run --no-sync` in the commands below so `uv` does not rebuild the root project.
+
 ## Adding an image
 
 The easiest, guided way to add an image to the benchmark corpus is through the
-interactive prompter (similar to `npm create vite`) using the registered `corpus-manager` command:
+interactive prompter (similar to `npm create vite`) using `benchmarks/corpus_manager.py`:
 
 ```sh
-uv run corpus-manager add --interactive
+uv run --no-sync python benchmarks/corpus_manager.py add --interactive
 ```
 
-*(Or simply run `uv run corpus-manager add`, or direct module execution `python -m benchmarks.corpus_manager add` in an interactive terminal. Both `corpus-manager` and `corpus_manager` are registered script aliases in `pyproject.toml`.)*
+*(Or simply omit `--interactive`, or run `python -m benchmarks.corpus_manager add`, in an interactive terminal.)*
 
 The prompter walks you through each metadata field, validates inputs in place,
 shows a summary of the entry for your review, and asks for confirmation before
@@ -98,7 +108,7 @@ Added coco-2017-val-000000002153-jpg (8795ff243cf20405bd442631d5d1cb7e60665dd459
 ### Non-interactive / automation usage
 
 For CI, scripts, and automation, you can still supply all arguments directly on
-the command line using `corpus-manager`:
+the command line:
 
 ```sh
 IMAGE_URL='<direct image URL>'
@@ -107,7 +117,7 @@ LICENSE_ID='<allow-listed license identifier>'
 AUTHOR='<author or rights holder>'
 SOURCE_URL='<source or attribution reference>'
 
-uv run corpus-manager add "$IMAGE_URL" \
+uv run --no-sync python benchmarks/corpus_manager.py add "$IMAGE_URL" \
   --dataset "$DATASET" \
   --license "$LICENSE_ID" \
   --author "$AUTHOR" \
@@ -146,19 +156,19 @@ Set `IMG2NUM_BENCH_CACHE` to override the cache location on any platform. Tilde 
 ```sh
 # Linux / macOS (bash / zsh)
 IMG2NUM_BENCH_CACHE="/tmp/my benchmark cache" \
-  uv run corpus-manager fetch
+  uv run --no-sync python benchmarks/corpus_manager.py fetch
 ```
 
 ```powershell
 # Windows (PowerShell)
 $env:IMG2NUM_BENCH_CACHE = "C:\Users\Username\My Benchmark Cache"
-uv run corpus-manager fetch
+uv run --no-sync python benchmarks/corpus_manager.py fetch
 ```
 
 ```cmd
 :: Windows (Command Prompt)
 set IMG2NUM_BENCH_CACHE=C:\Users\Username\My Benchmark Cache
-uv run corpus-manager fetch
+uv run --no-sync python benchmarks/corpus_manager.py fetch
 ```
 
 ### Cache lifecycle and missing files
@@ -192,33 +202,29 @@ identifier is rejected until the allow-list is deliberately updated.
 Run offline metadata checks with:
 
 ```sh
-uv run corpus-manager verify
+uv run --no-sync python benchmarks/corpus_manager.py verify
 ```
 
 To fetch missing images and then verify the cached bytes and their hashes, run:
 
 ```sh
-uv run corpus-manager fetch
-uv run corpus-manager verify --hashes
+uv run --no-sync python benchmarks/corpus_manager.py fetch
+uv run --no-sync python benchmarks/corpus_manager.py verify --hashes
 ```
 
-CI runs the corpus tests and offline `verify` check. It restores the cache at
+CI runs `uv sync --only-group dev --no-install-project`, followed by the corpus
+tests and offline `verify` check via `uv run --no-sync`. It restores the cache at
 `~/.cache/img2num-bench` using a key derived from `benchmarks/images/*.toml`. When at least
 one image entry exists, CI runs `fetch` followed by `verify --hashes`; an empty
 corpus does not trigger image downloads.
 
 ## Command reference & execution options
 
-The benchmark suite registers CLI entry points in `pyproject.toml` under `[project.scripts]`:
-
-| Command | Registered Target | Description |
-| --- | --- | --- |
-| `corpus-manager` | `benchmarks.corpus_manager:main` | Primary command for corpus operations |
-| `corpus_manager` | `benchmarks.corpus_manager:main` | Alias using Python underscore convention |
+All commands below assume you have already run `uv sync --only-group dev --no-install-project`.
 
 ### Supported subcommands & options
 
-- **`uv run corpus-manager add [url] [options]`**:
+- **`uv run --no-sync python benchmarks/corpus_manager.py add [url] [options]`**:
   - `-i`, `--interactive`: Launch Vite-style interactive prompter (default when running `add` without positional arguments in an interactive terminal).
   - `--dataset <name>`: Dataset name (e.g. `COCO 2017 val`). Required in non-interactive mode.
   - `--license <id>`: Allow-listed license identifier (e.g. `CC0-1.0`, `CC-BY-4.0`). Required in non-interactive mode.
@@ -227,9 +233,9 @@ The benchmark suite registers CLI entry points in `pyproject.toml` under `[proje
   - `--tags <tag1,tag2>`: Optional comma-separated tags.
   - `--id <id>`: Explicit entry slug (derived automatically from dataset and filename if omitted).
   - `--corpus-dir <path>`: Custom corpus directory (default: `benchmarks`).
-- **`uv run corpus-manager fetch [--corpus-dir <path>]`**:
+- **`uv run --no-sync python benchmarks/corpus_manager.py fetch [--corpus-dir <path>]`**:
   - Downloads missing image assets directly into the content-addressed cache and verifies their SHA-256 digests.
-- **`uv run corpus-manager verify [--hashes] [--corpus-dir <path>]`**:
+- **`uv run --no-sync python benchmarks/corpus_manager.py verify [--hashes] [--corpus-dir <path>]`**:
   - Verifies entry TOML schema, ID uniqueness, license allow-list, and URL formatting.
   - Pass `--hashes` to also verify that every cached image file exists and matches its expected SHA-256 digest.
 

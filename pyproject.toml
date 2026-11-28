@@ -8,7 +8,6 @@ readme = "packages/py/README.md"
 authors = [{ name = "Ryan Millard" }]
 dependencies = [
   "numpy>=1.23.5",
-  "Pillow>=10",
 ]
 classifiers = [
   "Intended Audience :: Developers",
@@ -21,12 +20,6 @@ classifiers = [
   "Topic :: Multimedia :: Graphics :: Graphics Conversion",
   "Topic :: Scientific/Engineering :: Image Processing"
 ]
-
-[project.scripts]
-# syntax: command_name = "package.module:function"
-img2num = "img2num.cli:main"
-corpus-manager = "benchmarks.corpus_manager:main"
-corpus_manager = "benchmarks.corpus_manager:main"
 
 [project.urls]
 Homepage      = "https://img2num.dev"
@@ -56,8 +49,7 @@ cmake.args = [
 ]
 # Python sources are installed by CMake (bindings/py/CMakeLists.txt).
 # Don't list "img2num" here: at the repo root that is the dev CLI script.
-# Include "benchmarks" so console scripts (corpus-manager) work when installed from wheel.
-wheel.packages = ["benchmarks"]
+wheel.packages = []
 install.components = ["python"]
 sdist.inclusion-mode = "explicit"
 sdist.include = [
@@ -68,7 +60,6 @@ sdist.include = [
   "core/**",
   "bindings/py/**",
   "packages/py/**",
-  "benchmarks/**",
   "third_party/dawn/**",
   "third_party/spdlog/**",
 ]
@@ -175,10 +166,6 @@ licensing = [
 cli = [
     "pillow>=12.0.0"
 ]
-
-[tool.pytest.ini_options]
-pythonpath = ["."]
-testpaths = [
-  "benchmarks/tests",
-  "bindings/py/tests",
-]
+[project.scripts]
+# syntax: command_name = "package.module:function"
+img2num = "img2num.cli:main"
