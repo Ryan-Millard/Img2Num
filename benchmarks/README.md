@@ -10,11 +10,12 @@ verify the same bytes.
 ```text
 benchmarks/
 ├── README.md
-├── corpus_manager.py    # Benchmark corpus management tool
+├── main.py    # Benchmark corpus management tool
 ├── corpus.toml          # Corpus schema version and shared configuration
 ├── images/
 │   ├── .gitkeep
 │   └── <id>.toml        # One metadata entry per image
+├── pyproject.toml
 └── tests/
     └── test_corpus_manager.py
 ```
@@ -47,21 +48,17 @@ from the downloaded image. Entries should not be written by hand.
 The corpus manager script uses development dependencies (such as `Pillow`) without requiring the C++ `img2num` extension to be built. Sync only the `dev` group and skip installing the root project:
 
 ```sh
-uv sync --only-group dev --no-install-project
+uv sync
 ```
-
-Then run `benchmarks/corpus_manager.py` with `uv run --no-sync` in the commands below so `uv` does not rebuild the root project.
 
 ## Adding an image
 
 The easiest, guided way to add an image to the benchmark corpus is through the
-interactive prompter (similar to `npm create vite`) using `benchmarks/corpus_manager.py`:
+interactive prompter using `benchmarks/main.py`:
 
 ```sh
-uv run --no-sync python benchmarks/corpus_manager.py add --interactive
+uv run benchmarks add --interactive
 ```
-
-*(Or simply omit `--interactive`, or run `python -m benchmarks.corpus_manager add`, in an interactive terminal.)*
 
 The prompter walks you through each metadata field, validates inputs in place,
 shows a summary of the entry for your review, and asks for confirmation before
@@ -117,7 +114,7 @@ LICENSE_ID='<allow-listed license identifier>'
 AUTHOR='<author or rights holder>'
 SOURCE_URL='<source or attribution reference>'
 
-uv run --no-sync python benchmarks/corpus_manager.py add "$IMAGE_URL" \
+uv run benchmarks add "$IMAGE_URL" \
   --dataset "$DATASET" \
   --license "$LICENSE_ID" \
   --author "$AUTHOR" \
@@ -156,30 +153,30 @@ Set `IMG2NUM_BENCH_CACHE` to override the cache location on any platform. Tilde 
 ```sh
 # Linux / macOS (bash / zsh)
 IMG2NUM_BENCH_CACHE="/tmp/my benchmark cache" \
-  uv run --no-sync python benchmarks/corpus_manager.py fetch
+  uv run benchmarks fetch
 ```
 
 ```powershell
 # Windows (PowerShell)
 $env:IMG2NUM_BENCH_CACHE = "C:\Users\Username\My Benchmark Cache"
-uv run --no-sync python benchmarks/corpus_manager.py fetch
+uv run benchmarks fetch
 ```
 
 ```cmd
 :: Windows (Command Prompt)
 set IMG2NUM_BENCH_CACHE=C:\Users\Username\My Benchmark Cache
-uv run --no-sync python benchmarks/corpus_manager.py fetch
+uv run benchmarks fetch
 ```
 
 ### Cache lifecycle and missing files
 
 The cache can be deleted safely at any time because all image bytes can be re-fetched from their documented upstream URLs.
 
-- If cached files are missing, running `python benchmarks/corpus_manager.py verify --hashes` detects the missing files and reports:
+- If cached files are missing, running `uv run benchmarks verify --hashes` detects the missing files and reports:
   ```text
   <entry>.toml: cache for entry '<entry-id>' is missing; run fetch first
   ```
-- Running `python benchmarks/corpus_manager.py fetch` checks each entry, downloads only files missing from the local cache, verifies the downloaded bytes against the recorded SHA-256 digest, and atomically writes them into the cache directory (creating any missing parent directories automatically).
+- Running `uv run benchmarks fetch` checks each entry, downloads only files missing from the local cache, verifies the downloaded bytes against the recorded SHA-256 digest, and atomically writes them into the cache directory (creating any missing parent directories automatically).
 
 ## License policy
 
@@ -202,14 +199,14 @@ identifier is rejected until the allow-list is deliberately updated.
 Run offline metadata checks with:
 
 ```sh
-uv run --no-sync python benchmarks/corpus_manager.py verify
+uv run benchmarks verify
 ```
 
 To fetch missing images and then verify the cached bytes and their hashes, run:
 
 ```sh
-uv run --no-sync python benchmarks/corpus_manager.py fetch
-uv run --no-sync python benchmarks/corpus_manager.py verify --hashes
+uv run benchmarks fetch
+uv run benchmarks verify --hashes
 ```
 
 CI runs `uv sync --only-group dev --no-install-project`, followed by the corpus
@@ -224,7 +221,7 @@ All commands below assume you have already run `uv sync --only-group dev --no-in
 
 ### Supported subcommands & options
 
-- **`uv run --no-sync python benchmarks/corpus_manager.py add [url] [options]`**:
+- **`uv run benchmarks add [url] [options]`**:
   - `-i`, `--interactive`: Launch Vite-style interactive prompter (default when running `add` without positional arguments in an interactive terminal).
   - `--dataset <name>`: Dataset name (e.g. `COCO 2017 val`). Required in non-interactive mode.
   - `--license <id>`: Allow-listed license identifier (e.g. `CC0-1.0`, `CC-BY-4.0`). Required in non-interactive mode.
@@ -233,9 +230,9 @@ All commands below assume you have already run `uv sync --only-group dev --no-in
   - `--tags <tag1,tag2>`: Optional comma-separated tags.
   - `--id <id>`: Explicit entry slug (derived automatically from dataset and filename if omitted).
   - `--corpus-dir <path>`: Custom corpus directory (default: `benchmarks`).
-- **`uv run --no-sync python benchmarks/corpus_manager.py fetch [--corpus-dir <path>]`**:
+- **`uv run benchmarks fetch [--corpus-dir <path>]`**:
   - Downloads missing image assets directly into the content-addressed cache and verifies their SHA-256 digests.
-- **`uv run --no-sync python benchmarks/corpus_manager.py verify [--hashes] [--corpus-dir <path>]`**:
+- **`uv run benchmarks verify [--hashes] [--corpus-dir <path>]`**:
   - Verifies entry TOML schema, ID uniqueness, license allow-list, and URL formatting.
   - Pass `--hashes` to also verify that every cached image file exists and matches its expected SHA-256 digest.
 
@@ -245,8 +242,10 @@ Direct Python invocation remains fully supported for environments without `uv` o
 
 ```sh
 # Run as an executable module:
-python -m benchmarks.corpus_manager <subcommand>
+python -m benchmarks.main <subcommand>
 
 # Or run the script directly:
-python benchmarks/corpus_manager.py <subcommand>
+python benchmarks/main.py <subcommand>
 ```
+
+We don't really recommend using this for most development because uv is fully capable of managing the scripts.

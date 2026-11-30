@@ -1,3 +1,5 @@
+import pytest
+import sys
 import hashlib
 import io
 import os
@@ -8,8 +10,8 @@ from unittest.mock import patch
 import pytest
 from PIL import Image
 
-import benchmarks.corpus_manager as corpus_manager
-from benchmarks.corpus_manager import (
+import main as corpus_manager
+from main import (
     ALLOWED_LICENSES,
     CorpusManagerError,
     Entry,
@@ -1107,10 +1109,16 @@ def test_pyproject_excludes_benchmarks_from_package_distribution() -> None:
 
 def test_entry_point_resolves_and_runs_verify(add_corpus: Path) -> None:
     import importlib
-    module = importlib.import_module("benchmarks.corpus_manager")
+    module = importlib.import_module("main")
     entry_point = getattr(module, "main", None)
     assert callable(entry_point)
     exit_code = entry_point(["verify", "--corpus-dir", str(add_corpus)])
     assert exit_code == 0
 
 
+def run_tests() -> int:
+    return pytest.main(sys.argv[1:] or [__file__])
+
+
+if __name__ == "__main__":
+    raise SystemExit(run_tests())
