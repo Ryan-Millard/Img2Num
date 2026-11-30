@@ -249,3 +249,11 @@ python benchmarks/main.py <subcommand>
 ```
 
 We don't really recommend using this for most development because uv is fully capable of managing the scripts.
+
+## Tests
+
+You can run the tests using:
+
+```sh
+uv run benchmarks-tests
+```
