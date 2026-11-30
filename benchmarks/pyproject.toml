@@ -9,8 +9,8 @@ dependencies = [
 ]
 
 [project.scripts]
-benchmarks = "main:main"
-benchmarks-tests = "tests.test_main:run_tests"
+benchmarks = "img2num_benchmarks.main:main"
+benchmarks-tests = "img2num_benchmarks.tests.test_main:run_tests"
 
 [dependency-groups]
 test = [
@@ -23,6 +23,5 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 only-include = [
-  "main.py",
-  "tests",
+  "img2num_benchmarks",
 ]
