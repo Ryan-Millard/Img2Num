@@ -4,12 +4,12 @@ sidebar_label: benchmarks
 description: Reproducible benchmark image corpus management for Img2Num.
 toc_max_heading_level: 2
 keywords:
-- benchmarks
-- corpus
-- image datasets
-- sha256
-- reproducibility
-- benchmark verification
+  - benchmarks
+  - corpus
+  - image datasets
+  - sha256
+  - reproducibility
+  - benchmark verification
 ---
 
 The Img2Num benchmark corpus records metadata for benchmark source images without storing the actual image binaries in Git.
@@ -18,6 +18,7 @@ Img2Num does not redistribute benchmark source images.
 The repository stores only the metadata required to retrieve and verify them reproducibly.
 
 Each image is assigned:
+
 - a stable identity
 - a SHA-256 digest
 - dimensions
@@ -49,12 +50,12 @@ benchmarks/
 
 ### Key Files
 
-| File | Purpose |
-|---|---|
-| `main.py` | Corpus management CLI |
-| `corpus.toml` | Corpus schema version and shared config |
-| `images/*.toml` | One metadata entry per image |
-| `tests/test_main.py` | Benchmark corpus test suite |
+| File                 | Purpose                                 |
+| -------------------- | --------------------------------------- |
+| `main.py`            | Corpus management CLI                   |
+| `corpus.toml`        | Corpus schema version and shared config |
+| `images/*.toml`      | One metadata entry per image            |
+| `tests/test_main.py` | Benchmark corpus test suite             |
 
 ## Corpus Schema
 
@@ -65,23 +66,24 @@ schema_version = 1
 
 [config]
 ```
+
 The `[config]` section is reserved for future shared configuration.
 
 ## Entry Schema
 
 Each image metadata file contains:
 
-| Field | Type | Description |
-|---|---|---|
-| `id` | `string` | Unique entry ID matching the filename |
-| `dataset` | `string` | Dataset name |
-| `url` | `string` | Source image URL |
-| `sha256` | `string` | SHA-256 digest |
-| `size` | `[width, height]` | Image dimensions |
-| `license` | `string` | Approved license identifier |
-| `author` | `string` | Rights holder |
-| `source` | `string` | Attribution/source reference |
-| `tags` | `array` | Optional descriptive tags |
+| Field     | Type              | Description                           |
+| --------- | ----------------- | ------------------------------------- |
+| `id`      | `string`          | Unique entry ID matching the filename |
+| `dataset` | `string`          | Dataset name                          |
+| `url`     | `string`          | Source image URL                      |
+| `sha256`  | `string`          | SHA-256 digest                        |
+| `size`    | `[width, height]` | Image dimensions                      |
+| `license` | `string`          | Approved license identifier           |
+| `author`  | `string`          | Rights holder                         |
+| `source`  | `string`          | Attribution/source reference          |
+| `tags`    | `array`           | Optional descriptive tags             |
 
 Example:
 
@@ -113,11 +115,11 @@ Downloaded images are stored in a local content-addressed cache.
 
 ### Default Cache Locations
 
-| Operating System | Cache Location |
-| --- | --- |
-| **Linux & Docker** | `~/.cache/img2num-bench` |
-| **macOS** | `~/Library/Caches/img2num-bench` |
-| **Windows** | `%LOCALAPPDATA%\img2num-bench` |
+| Operating System   | Cache Location                   |
+| ------------------ | -------------------------------- |
+| **Linux & Docker** | `~/.cache/img2num-bench`         |
+| **macOS**          | `~/Library/Caches/img2num-bench` |
+| **Windows**        | `%LOCALAPPDATA%\img2num-bench`   |
 
 ### Overriding the Cache Location
 
@@ -157,6 +159,7 @@ uv run benchmarks add --interactive
 ```
 
 The CLI:
+
 - validates inputs
 - checks licenses
 - downloads the image
@@ -216,6 +219,7 @@ uv run benchmarks verify
 ```
 
 Checks:
+
 - schema validity
 - required fields
 - ID uniqueness
@@ -229,6 +233,7 @@ uv run benchmarks verify --hashes
 ```
 
 Additionally verifies:
+
 - cached files exist
 - SHA-256 matches
 - image dimensions match metadata
@@ -247,6 +252,7 @@ uv run benchmarks fetch
 ```
 
 This:
+
 - downloads only missing files
 - verifies SHA-256 immediately
 - writes atomically into the cache
@@ -260,6 +266,7 @@ uv run benchmarks-tests
 ```
 
 The suite validates:
+
 - corpus verification
 - cache integrity
 - duplicate protection
@@ -280,6 +287,7 @@ assert verify_corpus(add_corpus, hashes=True) == []
 ```
 
 Validates:
+
 - SHA-256 correctness
 - image dimensions
 - cache existence
@@ -292,6 +300,7 @@ with pytest.raises(CorpusManagerError):
 ```
 
 Prevents:
+
 - duplicate IDs
 - duplicate image hashes
 
@@ -302,6 +311,7 @@ entry = interactive_add_entry(...)
 ```
 
 Covers:
+
 - invalid input recovery
 - duplicate prompts
 - cancellation handling
@@ -346,6 +356,7 @@ uv run benchmarks verify --hashes
 :::danger[Rejected Licenses]
 
 Any licenses not explicitly listed above are rejected by default, including:
+
 - ND licenses
 - NC licenses
 

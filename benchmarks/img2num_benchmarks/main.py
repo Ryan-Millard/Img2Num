@@ -14,7 +14,8 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from pathlib import PurePosixPath
-from typing import Any, Callable
+from typing import Any
+from collections.abc import Callable
 from urllib.error import URLError
 from urllib.parse import unquote, urlsplit
 from urllib.request import Request, urlopen
@@ -313,14 +314,16 @@ def verify_cached_hashes(images_dir: Path) -> list[str]:
                 actual_dimensions = image_dimensions(image_bytes)
             except CorpusManagerError as error:
                 errors.append(
-                    f"{path.name}: cannot decode cached image for entry '{entry_id}': {error}"
+                    f"{path.name}: cannot decode cached image"
+                    f"for entry '{entry_id}': {error}"
                 )
                 continue
             expected_dimensions = (declared_size[0], declared_size[1])
             if actual_dimensions != expected_dimensions:
                 errors.append(
-                    f"{path.name}: cache size mismatch for entry '{entry_id}': "
-                    f"expected {list(expected_dimensions)}, actual {list(actual_dimensions)}"
+                    f"{path.name}: cache size mismatch for entry"
+                    f"'{entry_id}': expected {list(expected_dimensions)},"
+                    f"actual {list(actual_dimensions)}"
                 )
     return errors
 
@@ -735,7 +738,8 @@ def interactive_add_entry(
             resolved_id = entry_id or auto_id
             if not resolved_id:
                 _print(
-                    "  Error: Could not derive ID automatically; please provide an explicit ID."
+                    "  Error: Could not derive ID automatically;"
+                    "please provide an explicit ID."
                 )
                 continue
         else:
@@ -750,7 +754,8 @@ def interactive_add_entry(
         images_dir = corpus_dir / "images"
         if (images_dir / f"{resolved_id}.toml").exists():
             _print(
-                f"  Error: Entry ID '{resolved_id}' already exists; please choose a different ID."
+                f"  Error: Entry ID '{resolved_id}' already exists;"
+                "please choose a different ID."
             )
             continue
         break
@@ -910,7 +915,8 @@ def main(
         if missing:
             print(
                 f"Error: missing required arguments: {', '.join(missing)}\n"
-                "Pass --interactive (or run 'add' without arguments in a terminal) for guided entry.",
+                "Pass --interactive (or run 'add' without arguments"
+                "in a terminal) for guided entry.",
                 file=sys.stderr,
             )
             return 2

@@ -1,5 +1,3 @@
-import pytest
-import sys
 import hashlib
 import io
 import os
