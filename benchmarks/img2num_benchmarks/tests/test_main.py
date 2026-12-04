@@ -8,8 +8,8 @@ from unittest.mock import patch
 import pytest
 from PIL import Image
 
-import main as corpus_manager
-from main import (
+from img2num_benchmarks import main as corpus_manager
+from img2num_benchmarks.main import (
     ALLOWED_LICENSES,
     CorpusManagerError,
     Entry,
@@ -24,7 +24,7 @@ from main import (
     verify_corpus,
 )
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
 VALID_ENTRY = """\
@@ -1107,7 +1107,7 @@ def test_pyproject_excludes_benchmarks_from_package_distribution() -> None:
 
 def test_entry_point_resolves_and_runs_verify(add_corpus: Path) -> None:
     import importlib
-    module = importlib.import_module("main")
+    module = importlib.import_module("img2num_benchmarks.main")
     entry_point = getattr(module, "main", None)
     assert callable(entry_point)
     exit_code = entry_point(["verify", "--corpus-dir", str(add_corpus)])

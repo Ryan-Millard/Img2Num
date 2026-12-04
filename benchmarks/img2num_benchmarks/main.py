@@ -314,15 +314,15 @@ def verify_cached_hashes(images_dir: Path) -> list[str]:
                 actual_dimensions = image_dimensions(image_bytes)
             except CorpusManagerError as error:
                 errors.append(
-                    f"{path.name}: cannot decode cached image"
+                    f"{path.name}: cannot decode cached image "
                     f"for entry '{entry_id}': {error}"
                 )
                 continue
             expected_dimensions = (declared_size[0], declared_size[1])
             if actual_dimensions != expected_dimensions:
                 errors.append(
-                    f"{path.name}: cache size mismatch for entry"
-                    f"'{entry_id}': expected {list(expected_dimensions)},"
+                    f"{path.name}: cache size mismatch for entry "
+                    f"'{entry_id}': expected {list(expected_dimensions)}, "
                     f"actual {list(actual_dimensions)}"
                 )
     return errors
@@ -738,7 +738,7 @@ def interactive_add_entry(
             resolved_id = entry_id or auto_id
             if not resolved_id:
                 _print(
-                    "  Error: Could not derive ID automatically;"
+                    "  Error: Could not derive ID automatically; "
                     "please provide an explicit ID."
                 )
                 continue
@@ -754,7 +754,7 @@ def interactive_add_entry(
         images_dir = corpus_dir / "images"
         if (images_dir / f"{resolved_id}.toml").exists():
             _print(
-                f"  Error: Entry ID '{resolved_id}' already exists;"
+                f"  Error: Entry ID '{resolved_id}' already exists; "
                 "please choose a different ID."
             )
             continue
@@ -915,7 +915,7 @@ def main(
         if missing:
             print(
                 f"Error: missing required arguments: {', '.join(missing)}\n"
-                "Pass --interactive (or run 'add' without arguments"
+                "Pass --interactive (or run 'add' without arguments "
                 "in a terminal) for guided entry.",
                 file=sys.stderr,
             )
