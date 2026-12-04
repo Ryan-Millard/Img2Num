@@ -104,12 +104,14 @@ package = true
 [tool.uv.workspace]
 members = [
   "scripts/py",
+  "benchmarks",
   # All example apps with "-py" suffix
   "example-apps/*-py"
 ]
 
 [tool.uv.sources]
 img2num-dev-scripts = { workspace = true }
+img2num_benchmarks = { workspace = true }
 
 [tool.ruff]
 target-version = "py310"
@@ -149,10 +151,12 @@ test = [
 ]
 dev = [
     "img2num_dev_scripts",
+    "img2num_benchmarks",
     "docspec>=2.2.1,<3",
     "docspec-python>=2.2.1,<3",
     "pybind11-stubgen>=2.5.5,<3",
     "pydoc-markdown>=4.8.2,<5",
+    "pytest>=8,<10",
 ]
 lint = [
     "ruff>=0.15,<0.16",
