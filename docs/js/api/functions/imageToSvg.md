@@ -4,7 +4,7 @@ URL: https://img2num.dev/docs/js/api/functions/imageToSvg
 
 > **imageToSvg** ( `options` ): `Promise` <`SvgResult` >
 
-Defined in: [safeWasmWrappers.js:357](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L357)
+Defined in: [safeWasmWrappers.js:358](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L358)
 
 ## Parameters
 
@@ -30,7 +30,7 @@ imageToSvg
 
 ## Throws
 
-If the WASM function fails or input labels are invalid.
+If the WASM function fails.
 
 ## Example
 

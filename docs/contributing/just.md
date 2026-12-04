@@ -2,225 +2,214 @@
 
 URL: https://img2num.dev/docs/contributing/just
 
-`just` is the project's task runner. It provides a consistent interface for building, running and cleaning the project.
+[just](https://github.com/casey/just) is the project's task runner. It provides a consistent interface for building, running, testing, cleaning and linting the project.
 
-tip
-To see every available command at any time, run: Show available Just commands
+Run `just help` to see every available recipe, or `just <subsystem> help` to see only one subsystem (for example, `just cmake help` ).
+
+For experienced Just users
+The recipes are defined in our [`Justfile`](https://github.com/Ryan-Millard/Img2Num/blob/main/Justfile) and in the [`just/` folder](https://github.com/Ryan-Millard/Img2Num/tree/main/just) : [Justfile](https://github.com/Ryan-Millard/Img2Num/blob/main/Justfile)
+[just/](https://github.com/Ryan-Millard/Img2Num/tree/main/just)
+├── [cmake.just](https://github.com/Ryan-Millard/Img2Num/tree/main/just/cmake.just)
+├── [console.just](https://github.com/Ryan-Millard/Img2Num/tree/main/just/console.just)
+├── [docs.just](https://github.com/Ryan-Millard/Img2Num/tree/main/just/docs.just)
+├── [js.just](https://github.com/Ryan-Millard/Img2Num/tree/main/just/js.just)
+├── [py.just](https://github.com/Ryan-Millard/Img2Num/tree/main/just/py.just)
+└── [react-js.just](https://github.com/Ryan-Millard/Img2Num/tree/main/just/react-js.just)
+
+Environment
+Unless stated otherwise, the commands below are meant to be run inside the project's development Docker container. See theProject Setup Guide if you have not set that up yet.
+
+## Project-wide commands
+
+### List commands ( `just help` )
+
+Lists every recipe, including recipes inside each subsystem.
+
+List all commands
 
 ```bash
 just help
 ```
 
-Commands are grouped by subsystem and follow the pattern `just <subsystem> <action>` (for example `just cmake build` or `just js clean` ). To list only one subsystem's commands, run `just <subsystem> help` (for example `just cmake help` ).
+### Initialise the project ( `just init` )
 
-## Initialise the project
+Run this once after cloning the repository. It pulls the Git submodules, installs dependencies and builds everything.
 
-info
-If you have already run `just init` before (like when following theProject Setup Guide ), you don't need to run it again. There is no harm in re-running it, though.
-
-Run this once after cloning the repository.
-
-Paste this in the Docker shell
+Initialise the project
 
 ```bash
 just init
 ```
 
-This:
+Re-running it is safe if you need to refresh your environment.
 
-- Pulls the required Git submodules.
-- Installs project dependencies.
-- Builds the entire project.
+### Build everything ( `just build-all` )
 
-## Build the project
+Builds the C/C++ core, JS/WASM bindings and packages, Python bindings and package, the React example app and the documentation in one go.
 
-- Everything - C++ and C - JS / WASM - Python
-**Build Everything (C++, C, JS, WASM, Python, React App, ...).** Paste this inside the Docker shell
+Build all targets
 
 ```bash
 just build-all
 ```
 
-**Build C++ Core and C Bindings.** This is CMake-based with GCC / MSVC.
-> `build-c-cpp/` CMake build folder.
+Optional arguments are `build_type` (default `Release` ) and `log_level` (default `AUTO` ), for example `just build-all Debug INFO` .
 
-Paste this inside the Docker shell
+### Run the core tests ( `just test` )
 
-```bash
-just cmake build
-```
+Builds and runs the standalone C++ core tests using CTest.
 
-Key files:
-- [CMakeLists.txt](https://github.com/Ryan-Millard/Img2Num/blob/main/CMakeLists.txt)
-- [core/CMakeLists.txt](https://github.com/Ryan-Millard/Img2Num/blob/main/core/CMakeLists.txt) .
-- [bindings/c/CMakeLists.txt](https://github.com/Ryan-Millard/Img2Num/blob/main/bindings/c/CMakeLists.txt) .
-
-**Build JavaScript / WASM Bindings.** This is CMake-based with Emscripten (to compile to WebAssembly).
-> - `build-wasm/` CMake build folder.
-- `packages/js/build-wasm/` copied folder (from `build-wasm/` ).
-
-Paste this inside the Docker shell
+Run the C++ core tests
 
 ```bash
-just js build
+just test
 ```
 
-Key Files:
-- [CMakeLists.txt](https://github.com/Ryan-Millard/Img2Num/blob/main/CMakeLists.txt)
-- [bindings/js/CMakeLists.txt](https://github.com/Ryan-Millard/Img2Num/blob/main/bindings/js/CMakeLists.txt) .
+An optional `build_type` can be supplied (default `Release` ), for example `just test Debug` .
 
-**Build *Browser* & *Node.js* npm packages.** This is pnpm-based, yet it requires the outputs from the `just js build` command.
-> `packages/js/dist` folder.
+### Clean everything ( `just clean-all` )
 
-Paste this inside the Docker shell
+Removes `build-c-cpp/` , `build-tests/` , `build-wasm/` , `packages/js/dist/` , `build-py/` , `packages/py/build-py/` , `docs/build/` and `docs/.docusaurus/` . It does not remove the built React example in `docs/static/example-apps/react-js/` ; use the subsystem `clean` commands below if you only want to clean one part of the project.
 
-```bash
-just js package
-```
-
-Key files:
-- [package.json](https://github.com/Ryan-Millard/Img2Num/blob/main/package.json)
-- [pnpm-workspace.yaml](https://github.com/Ryan-Millard/Img2Num/blob/main/pnpm-workspace.yaml)
-- [packages/js/package.json](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/package.json)
-- [packages/js/vite.config.js](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/vite.config.js)
-
-Common Confusion
-`just js build` only produces the raw WASM/JS bindings. To build the publishable `img2num` npm package — which targets **both the browser and Node.js** — run `just js package` . It compiles the WASM bindings first (so it works from a clean checkout) and then bundles the browser and Node builds into `packages/js/dist/` .
-
-**Build Python Bindings + Wheel** This uses uv and scikit-build-core to build the Pybind11 Python bindings in `bindings/py` alongside the Python wrapper in `packages/py` .
-> `dist` folder.
-
-Paste this inside the Docker shell
-
-```bash
-just py build
-```
-
-Key files:
-- [pyproject.toml](https://github.com/Ryan-Millard/Img2Num/blob/main/pyproject.toml)
-- [packages/py/pyproject.toml](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/py/pyproject.toml)
-- [CMakeLists.txt](https://github.com/Ryan-Millard/Img2Num/blob/main/CMakeLists.txt)
-- [bindings/py/CMakeLists.txt](https://github.com/Ryan-Millard/Img2Num/blob/main/bindings/py/CMakeLists.txt) .
-
-## Testing
-
-Run tests across subsystems:
-
-- C++ Core - Python
-Run the standalone CPU Catch2 core tests: Paste this inside the Docker shell
-
-```bash
-just cmake test
-```
-
-To delete the test build directory ( `build-tests/` ): Paste this inside the Docker shell
-
-```bash
-just cmake test-clean
-```
-
-Run the Python bindings test suite with pytest: Paste this inside the Docker shell
-
-```bash
-just py test
-```
-
-## Documentation
-
-- Build - Server - Clean
-Build the documentation: Paste this in the Docker shell
-
-```bash
-just docs build
-```
-
-Start the documentation server: Paste this in the Docker shell
-
-```bash
-just docs start
-```
-
-Remove the generated documentation files: Paste this in the Docker shell
-
-```bash
-just docs clean
-```
-
-## Example applications
-
-Build first
-Excluding the React.js example application, the respective projects must be built first before you can run them or see the latest changes you made.
-
-- C++ console app - C console app - React.js web app - Python console app - Node.js console app
-Run it
-
-```sh
-just console-cpp <path-to-image>
-```
-
-Run it
-
-```sh
-just console-c <path-to-image>
-```
-
-Run it
-
-```sh
-just react-js start
-```
-
-Next open [http://localhost:5173/example-apps/react-js/](http://localhost:5173/example-apps/react-js/) in your browser.
-
-Run it
-
-```sh
-just console-py <path-to-image>
-```
-
-Run it (CommonJS)
-
-```sh
-just console-js-cjs <path-to-image>
-```
-
-Run it (ES modules)
-
-```sh
-just console-js-esm <path-to-image>
-```
-
-## Cleaning
-
-Remove generated build files:
-
-- Everything - C++ - JS / WASM - JS Packages - Python Packages
-Removes every generated build folder below (and the cleaned documentation files). Paste this inside the Docker shell
+Clean all generated output
 
 ```bash
 just clean-all
 ```
 
-Paste this inside the Docker shell
+### Format files ( `just format` )
+
+Runs the repository formatter over all supported file types.
+
+Format all files
 
 ```bash
-just cmake clean
+just format
 ```
 
-Paste this inside the Docker shell
+### Lint files ( `just lint` )
+
+Runs the project's linters across the codebase.
+
+Lint all files
 
 ```bash
-just js clean
+just lint
 ```
 
-Paste this inside the Docker shell
+### Check licence compliance ( `just reuse-check` )
+
+Checks REUSE/SPDX licence compliance. Run this before opening a pull request that adds or changes source files.
+
+Check REUSE/SPDX compliance
 
 ```bash
-just js package-clean
+just reuse-check
 ```
 
-Paste this inside the Docker shell
+## Subsystem commands
+
+Commands are grouped by subsystem and follow the pattern `just <subsystem> <action>` .
+
+### CMake ( `cmake` )
+
+Builds the C++ core and C bindings with CMake. The main build output is placed in `build-c-cpp/` and the test build in `build-tests/` .
+
+| Command | Description | `just cmake build [build_type] [log_level]` | Configure and build C/C++. Defaults: `Release` , `AUTO` . | `just cmake test [build_type]` | Configure, build and run the C++ core tests with CTest. Default: `Release` . | `just cmake clean` | Delete `build-c-cpp/` . | `just cmake test-clean` | Delete `build-tests/` . | `just cmake help` | List the CMake commands. 
+
+Build and test the C++ core
 
 ```bash
-just py clean
+just cmake build
+just cmake test
+```
+
+### JavaScript / WASM ( `js` )
+
+Builds the Emscripten-based JS/WASM bindings and the publishable npm packages.
+
+| Command | Description | `just js build [build_type] [log_level]` | Build the raw WASM/JS bindings into `build-wasm/` . Defaults: `Release` , `AUTO` . | `just js package [build_type] [log_level]` | Build the browser and Node.js packages into `packages/js/dist/` . This runs `just js build` first. | `just js clean` | Delete `build-wasm/` . | `just js package-clean` | Delete `packages/js/dist/` . | `just js help` | List the JS/WASM commands. 
+
+Raw bindings vs. packages
+`just js build` only produces the raw WASM/JS bindings. To build the publishable `img2num` npm package, which targets both browsers and Node.js, run `just js package` . It builds the bindings first, so it works from a clean checkout.
+
+### Python ( `py` )
+
+Builds the Pybind11 bindings and Python wheel with `uv` and `scikit-build-core` .
+
+| Command | Description | `just py build [build_type] [log_level]` | Build the Python bindings and wheel. Defaults: `Release` , `AUTO` . | `just py test` | Run the Python test suites with pytest. | `just py clean` | Delete the Python build folder ( `build-py/` ). | `just py package-clean` | Delete `packages/py/build-py/` . | `just py help` | List the Python commands. 
+
+### Documentation ( `docs` )
+
+Builds and serves the Docusaurus site.
+
+| Command | Description | `just docs build` | Build the Docusaurus site. | `just docs start` | Serve the built site locally on port 3000. | `just docs clean` | Delete `docs/build/` and `docs/.docusaurus/` . | `just docs help` | List the documentation commands. 
+
+`just docs start` serves the existing production build in `docs/build/` , not live edits. Run `just docs build` first (otherwise the server exits because `docs/build/` is missing), and rebuild after making changes to see them.
+
+### React example app ( `react-js` )
+
+Builds and serves the React example application.
+
+| Command | Description | `just react-js build` | Build the React example app. | `just react-js start` | Start the app on port 5173. | `just react-js help` | List the React example commands. 
+
+## Example applications
+
+Build first
+Except for the React.js example app, build the relevant target before running an example so you can see your latest changes.
+
+### C++ console app ( `console-cpp` )
+
+Run the C++ console app
+
+```sh
+just console-cpp <path-to-image>
+```
+
+### C console app ( `console-c` )
+
+Run the C console app
+
+```sh
+just console-c <path-to-image>
+```
+
+### Python console app ( `console-py` )
+
+Run the Python console app
+
+```sh
+just console-py <path-to-image>
+```
+
+An image path is required; the app tries to open it as an image file.
+
+### Node.js CommonJS app ( `console-js-cjs` )
+
+Run the CommonJS app
+
+```sh
+just console-js-cjs <path-to-image> [output.svg]
+```
+
+The optional second argument sets the output path (default `output.svg` ).
+
+### Node.js ES modules app ( `console-js-esm` )
+
+Run the ES modules app
+
+```sh
+just console-js-esm <path-to-image> [output.svg]
+```
+
+The optional second argument sets the output path (default `output.svg` ).
+
+### HTML/JS example ( `html-js` )
+
+Runs a script from `example-apps/html-js/package.json` through pnpm.
+
+Run an html-js script
+
+```sh
+just html-js <script-name>
 ```

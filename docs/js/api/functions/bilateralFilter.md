@@ -4,7 +4,7 @@ URL: https://img2num.dev/docs/js/api/functions/bilateralFilter
 
 > **bilateralFilter** ( `options` ): `Promise` < `Uint8ClampedArray` < `ArrayBufferLike` >>
 
-Defined in: [safeWasmWrappers.js:137](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L137)
+Defined in: [safeWasmWrappers.js:136](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L136)
 
 ## Parameters
 

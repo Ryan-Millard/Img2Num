@@ -4,7 +4,7 @@ URL: https://img2num.dev/docs/js/api/functions/thresholdImage
 
 > **thresholdImage** ( `options` ): `Promise` < `Uint8ClampedArray` < `ArrayBufferLike` >>
 
-Defined in: [safeWasmWrappers.js:257](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L257)
+Defined in: [safeWasmWrappers.js:256](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L256)
 
 ## Parameters
 

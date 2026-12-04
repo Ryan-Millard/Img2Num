@@ -1163,9 +1163,9 @@
 					"sources": [
 						{
 							"fileName": "safeWasmWrappers.js",
-							"line": 203,
+							"line": 202,
 							"character": 22,
-							"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L203"
+							"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L202"
 						}
 					],
 					"type": {
@@ -1190,9 +1190,9 @@
 					"sources": [
 						{
 							"fileName": "safeWasmWrappers.js",
-							"line": 201,
+							"line": 200,
 							"character": 33,
-							"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L201"
+							"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L200"
 						}
 					],
 					"type": {
@@ -1235,9 +1235,9 @@
 					"sources": [
 						{
 							"fileName": "safeWasmWrappers.js",
-							"line": 202,
+							"line": 201,
 							"character": 22,
-							"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L202"
+							"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L201"
 						}
 					],
 					"type": {
@@ -1259,9 +1259,9 @@
 			"sources": [
 				{
 					"fileName": "safeWasmWrappers.js",
-					"line": 200,
+					"line": 199,
 					"character": 21,
-					"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L200"
+					"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L199"
 				}
 			]
 		},
@@ -1617,9 +1617,9 @@
 					"sources": [
 						{
 							"fileName": "safeWasmWrappers.js",
-							"line": 237,
+							"line": 236,
 							"character": 22,
-							"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L237"
+							"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L236"
 						}
 					],
 					"type": {
@@ -1644,9 +1644,9 @@
 					"sources": [
 						{
 							"fileName": "safeWasmWrappers.js",
-							"line": 238,
+							"line": 237,
 							"character": 22,
-							"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L238"
+							"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L237"
 						}
 					],
 					"type": {
@@ -1671,9 +1671,9 @@
 					"sources": [
 						{
 							"fileName": "safeWasmWrappers.js",
-							"line": 235,
+							"line": 234,
 							"character": 33,
-							"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L235"
+							"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L234"
 						}
 					],
 					"type": {
@@ -1716,9 +1716,9 @@
 					"sources": [
 						{
 							"fileName": "safeWasmWrappers.js",
-							"line": 236,
+							"line": 235,
 							"character": 22,
-							"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L236"
+							"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L235"
 						}
 					],
 					"type": {
@@ -1741,9 +1741,9 @@
 			"sources": [
 				{
 					"fileName": "safeWasmWrappers.js",
-					"line": 234,
+					"line": 233,
 					"character": 21,
-					"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L234"
+					"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L233"
 				}
 			]
 		},
@@ -1932,9 +1932,9 @@
 			"sources": [
 				{
 					"fileName": "safeWasmWrappers.js",
-					"line": 137,
+					"line": 136,
 					"character": 13,
-					"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L137"
+					"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L136"
 				}
 			],
 			"signatures": [
@@ -2056,9 +2056,9 @@
 					"sources": [
 						{
 							"fileName": "safeWasmWrappers.js",
-							"line": 137,
+							"line": 136,
 							"character": 31,
-							"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L137"
+							"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L136"
 						}
 					],
 					"parameters": [
@@ -2130,9 +2130,9 @@
 			"sources": [
 				{
 					"fileName": "safeWasmWrappers.js",
-					"line": 169,
+					"line": 168,
 					"character": 13,
-					"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L169"
+					"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L168"
 				}
 			],
 			"signatures": [
@@ -2258,9 +2258,9 @@
 					"sources": [
 						{
 							"fileName": "safeWasmWrappers.js",
-							"line": 169,
+							"line": 168,
 							"character": 30,
-							"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L169"
+							"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L168"
 						}
 					],
 					"parameters": [
@@ -2332,9 +2332,9 @@
 			"sources": [
 				{
 					"fileName": "safeWasmWrappers.js",
-					"line": 328,
+					"line": 329,
 					"character": 13,
-					"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L328"
+					"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L329"
 				}
 			],
 			"signatures": [
@@ -2424,9 +2424,9 @@
 					"sources": [
 						{
 							"fileName": "safeWasmWrappers.js",
-							"line": 328,
+							"line": 329,
 							"character": 28,
-							"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L328"
+							"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L329"
 						}
 					],
 					"parameters": [
@@ -2482,9 +2482,9 @@
 			"sources": [
 				{
 					"fileName": "safeWasmWrappers.js",
-					"line": 108,
+					"line": 107,
 					"character": 13,
-					"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L108"
+					"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L107"
 				}
 			],
 			"signatures": [
@@ -2519,7 +2519,7 @@
 									},
 									{
 										"kind": "text",
-										"text": " parameter determines the blur radius and has a dynamic default value equal to 5% of the image's width.\nUseful for denoising images by applying a low-pass filter. Sped up by a 2-D FFT."
+										"text": " parameter determines the blur radius and has a dynamic default value equal to 0.5% of the image's width.\nUseful for denoising images by applying a low-pass filter. Sped up by a 2-D FFT."
 									}
 								]
 							},
@@ -2560,15 +2560,6 @@
 								]
 							},
 							{
-								"tag": "@todo",
-								"content": [
-									{
-										"kind": "text",
-										"text": "Fix FFT zero-padding bug around edges of the image."
-									}
-								]
-							},
-							{
 								"tag": "@variation",
 								"content": [
 									{
@@ -2591,9 +2582,9 @@
 					"sources": [
 						{
 							"fileName": "safeWasmWrappers.js",
-							"line": 108,
+							"line": 107,
 							"character": 28,
-							"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L108"
+							"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L107"
 						}
 					],
 					"parameters": [
@@ -2665,9 +2656,9 @@
 			"sources": [
 				{
 					"fileName": "safeWasmWrappers.js",
-					"line": 357,
+					"line": 358,
 					"character": 13,
-					"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L357"
+					"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L358"
 				}
 			],
 			"signatures": [
@@ -2745,7 +2736,7 @@
 								"content": [
 									{
 										"kind": "text",
-										"text": "If the WASM function fails or input labels are invalid."
+										"text": "If the WASM function fails."
 									}
 								]
 							},
@@ -2781,9 +2772,9 @@
 					"sources": [
 						{
 							"fileName": "safeWasmWrappers.js",
-							"line": 357,
+							"line": 358,
 							"character": 26,
-							"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L357"
+							"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L358"
 						}
 					],
 					"parameters": [
@@ -3134,9 +3125,9 @@
 			"sources": [
 				{
 					"fileName": "safeWasmWrappers.js",
-					"line": 222,
+					"line": 221,
 					"character": 13,
-					"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L222"
+					"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L221"
 				}
 			],
 			"signatures": [
@@ -3233,9 +3224,9 @@
 					"sources": [
 						{
 							"fileName": "safeWasmWrappers.js",
-							"line": 222,
+							"line": 221,
 							"character": 27,
-							"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L222"
+							"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L221"
 						}
 					],
 					"parameters": [
@@ -3307,9 +3298,9 @@
 			"sources": [
 				{
 					"fileName": "safeWasmWrappers.js",
-					"line": 290,
+					"line": 291,
 					"character": 13,
-					"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L290"
+					"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L291"
 				}
 			],
 			"signatures": [
@@ -3344,7 +3335,7 @@
 									},
 									{
 										"kind": "text",
-										"text": "\n(default is 0: CIE LAB, but 1: sRGB can be use) using pre-specified maximum color and iteration counts.\nYou can provide the "
+										"text": "\n(default is 0: CIE LAB, but 1: sRGB can be used) using pre-specified maximum color and iteration counts.\nYou can provide the "
 									},
 									{
 										"kind": "code",
@@ -3360,7 +3351,15 @@
 									},
 									{
 										"kind": "text",
-										"text": " arrays,\nhowever this is atypical in JavaScript (since it is modified in-place and you will need to allocate a sufficiently large array),\nso it is recommended to use the default arguments and returns."
+										"text": " arrays,\nhowever this is atypical in JavaScript (since it is modified in-place and you will need to allocate a sufficiently large array),\nso it is recommended to use the default arguments and returns.\nThe CPU implementation stops early when no pixel changes cluster. The WebGPU implementation\nruns for "
+									},
+									{
+										"kind": "code",
+										"text": "`max_iter`"
+									},
+									{
+										"kind": "text",
+										"text": " iterations without an early-stop check."
 									}
 								]
 							},
@@ -3387,7 +3386,7 @@
 								"content": [
 									{
 										"kind": "text",
-										"text": "If the WASM function fails or iterations do not converge."
+										"text": "If the WASM function fails."
 									}
 								]
 							},
@@ -3423,9 +3422,9 @@
 					"sources": [
 						{
 							"fileName": "safeWasmWrappers.js",
-							"line": 290,
+							"line": 291,
 							"character": 22,
-							"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L290"
+							"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L291"
 						}
 					],
 					"parameters": [
@@ -3582,9 +3581,9 @@
 			"sources": [
 				{
 					"fileName": "safeWasmWrappers.js",
-					"line": 257,
+					"line": 256,
 					"character": 13,
-					"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L257"
+					"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L256"
 				}
 			],
 			"signatures": [
@@ -3673,9 +3672,9 @@
 					"sources": [
 						{
 							"fileName": "safeWasmWrappers.js",
-							"line": 257,
+							"line": 256,
 							"character": 30,
-							"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L257"
+							"url": "https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L256"
 						}
 					],
 					"parameters": [
