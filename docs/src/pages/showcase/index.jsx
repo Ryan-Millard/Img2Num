@@ -2,7 +2,7 @@ import Link from "@docusaurus/Link";
 import useBaseUrl from "@docusaurus/useBaseUrl";
 import Layout from "@theme/Layout";
 import CodeBlock from "@theme/CodeBlock";
-import { Atom, Box, Braces, Code2, Cpu, Hexagon, Layers, MoveRight, Terminal, Zap } from "lucide-react";
+import { Code2, MoveRight } from "lucide-react";
 import React from "react";
 import Card from "../../components/Card";
 import PageHeader from "../../components/PageHeader";
@@ -12,171 +12,207 @@ import SectionHeader from "../../components/SectionHeader";
 import { showcaseProjects } from "../../data/showcase";
 import styles from "../index.module.css";
 import showcaseStyles from "./showcase.module.css";
+import CardGrid from "../../components/CardGrid";
+import changelogPackages from "@site/plugins/changelogPlugin/packages.config.js";
 
 const repoDir = "https://github.com/Ryan-Millard/Img2Num/tree/main/example-apps";
+
+// Logos are Devicon's, as on the rest of the site. The four bindings reuse the changelog's own
+// icons; React, Node.js and TypeScript come from the same set.
+const devicon = (name, alt) => ({ src: `https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/${name}/${name}-original.svg`, alt });
+const logos = {
+  ...Object.fromEntries(changelogPackages.map((pkg) => [pkg.slug, pkg.icon])), // c, cpp, js, py
+  node: devicon("nodejs", "Node.js"),
+  react: devicon("react", "React"),
+  ts: devicon("typescript", "TypeScript"),
+};
+
 const apps = [
   {
     lang: "React",
     slug: "react",
     dir: "react-js",
     codeLang: "javascript",
-    icon: <Atom size={22} color="var(--blue)" />,
-    accentVar: "--blue-light",
+    logo: logos.react,
     title: "React color-by-number demo",
     desc: "Full interactive demo, bundled with Vite - the setup most web apps use.",
     code: `import { imageToUint8ClampedArray, imageToSvg } from "img2num";
 
 const { pixels, width, height } = await imageToUint8ClampedArray(file);
 const { svg } = await imageToSvg({ pixels, width, height });`,
-    href: "/example-apps/react-js/",
-    cta: "Open live demo",
+    demo: "/example-apps/react-js/",
+    docs: "/docs/js",
   },
   {
     lang: "ESM",
     slug: "esm",
     dir: "html-js",
     codeLang: "html",
-    icon: <Braces size={22} color="var(--accent)" />,
-    accentVar: "--accent-light",
+    logo: logos.js,
     title: "HTML + ES Modules",
     desc: "The browser ESM build loaded natively. No bundler, no build step.",
     code: `<script type="module">
   import { imageToUint8ClampedArray, imageToSvg }
     from "https://cdn.jsdelivr.net/npm/img2num/dist/browser/img2num.js";
-  // ...
+
+  const { pixels, width, height } = await imageToUint8ClampedArray(file);
+  const { svg } = await imageToSvg({ pixels, width, height });
 </script>`,
-    href: "/example-apps/esm/",
-    cta: "Open live demo",
+    demo: "/example-apps/esm/",
+    docs: "/docs/js",
   },
   {
     lang: "IIFE",
     slug: "iife",
     dir: "html-js",
     codeLang: "html",
-    icon: <Code2 size={22} color="var(--amber)" />,
-    accentVar: "--amber-light",
+    logo: logos.js,
     title: "HTML + IIFE",
     desc: "One plain script tag, one global object. The simplest integration.",
     code: `<script src="https://cdn.jsdelivr.net/npm/img2num/dist/standalone/img2num.iife.js"></script>
 <script>
   const { imageToUint8ClampedArray, imageToSvg } = Img2Num;
-  // ...
+
+  async function convert(file) {
+    const { pixels, width, height } = await imageToUint8ClampedArray(file);
+    const { svg } = await imageToSvg({ pixels, width, height });
+    return svg;
+  }
 </script>`,
-    href: "/example-apps/iife/",
-    cta: "Open live demo",
+    demo: "/example-apps/iife/",
+    docs: "/docs/js",
   },
   {
     lang: "UMD",
     slug: "umd",
     dir: "html-js",
     codeLang: "javascript",
-    icon: <Layers size={22} color="var(--coral)" />,
-    accentVar: "--coral-light",
+    logo: logos.js,
     title: "HTML + UMD (RequireJS)",
     desc: "Loaded as an AMD module - nothing is added to the global scope.",
-    code: `requirejs.config({ paths: { img2num: ".../dist/standalone/img2num.umd" } });
-requirejs(["img2num"], ({ imageToUint8ClampedArray, imageToSvg }) => {
-  // ...
+    code: `requirejs.config({ paths: { img2num: "https://cdn.jsdelivr.net/npm/img2num/dist/standalone/img2num.umd" } });
+requirejs(["img2num"], async ({ imageToUint8ClampedArray, imageToSvg }) => {
+  const { pixels, width, height } = await imageToUint8ClampedArray(file);
+  const { svg } = await imageToSvg({ pixels, width, height });
 });`,
-    href: "/example-apps/umd/",
-    cta: "Open live demo",
+    demo: "/example-apps/umd/",
+    docs: "/docs/js",
   },
   {
     lang: "Node ESM",
     slug: "node-esm",
     dir: "console-js-esm",
     codeLang: "javascript",
-    icon: <Hexagon size={22} color="var(--blue)" />,
-    accentVar: "--blue-light",
+    logo: logos.node,
     title: "console-js-esm",
     desc: "The same WASM build in Node.js: decode with sharp, convert with imageToSvg.",
-    code: `import { imageToSvg } from "img2num";
-import sharp from "sharp";
-
-const { data, info } = await sharp(imagePath).ensureAlpha().raw()
-  .toBuffer({ resolveWithObject: true });
-const { svg } = await imageToSvg({ pixels: new Uint8ClampedArray(data.buffer), ...info });`,
-    href: "https://www.npmjs.com/package/img2num",
-    cta: "img2num on npm",
-  },
-  {
-    lang: "Node CJS",
-    slug: "node-cjs",
-    dir: "console-js-cjs",
-    codeLang: "javascript",
-    icon: <Box size={22} color="var(--ink-3)" />,
-    accentVar: "--surface-2",
-    title: "console-js-cjs",
-    desc: "Identical to the ESM app, consumed with require() from CommonJS.",
-    code: `const { imageToSvg } = require("img2num");
-const sharp = require("sharp");
-// ... decode, then:
-const { svg } = await imageToSvg({ pixels, width, height });`,
-    href: "https://www.npmjs.com/package/img2num",
-    cta: "img2num on npm",
-  },
-  {
-    lang: "Node TS",
-    slug: "node-ts",
-    dir: "console-ts-esm",
-    codeLang: "typescript",
-    icon: <Hexagon size={22} color="var(--blue)" />,
-    accentVar: "--blue-light",
-    title: "console-ts-esm",
-    desc: "The Node ESM app in strict TypeScript, type-checked against the declarations shipped with img2num.",
     code: `import { imageToSvg } from "img2num";
 import sharp from "sharp";
 
 const { data, info } = await sharp(imagePath).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
 const pixels = new Uint8ClampedArray(data.buffer, data.byteOffset, data.byteLength);
 const { svg } = await imageToSvg({ pixels, width: info.width, height: info.height });`,
-    href: `${repoDir}/console-ts-esm`,
-    cta: "Source on GitHub",
+    docs: "/docs/js",
+  },
+  {
+    lang: "Node CJS",
+    slug: "node-cjs",
+    dir: "console-js-cjs",
+    codeLang: "javascript",
+    logo: logos.node,
+    title: "console-js-cjs",
+    desc: "Identical to the ESM app, consumed with require() from CommonJS.",
+    code: `const { imageToSvg } = require("img2num");
+const sharp = require("sharp");
+
+async function convert(imagePath) {
+  const { data, info } = await sharp(imagePath).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const pixels = new Uint8ClampedArray(data.buffer, data.byteOffset, data.byteLength);
+  const { svg } = await imageToSvg({ pixels, width: info.width, height: info.height });
+  return svg;
+}`,
+    docs: "/docs/js",
+  },
+  {
+    lang: "Node TS",
+    slug: "node-ts",
+    dir: "console-ts-esm",
+    codeLang: "typescript",
+    logo: logos.ts,
+    title: "console-ts-esm",
+    desc: "The Node ESM app in strict TypeScript, typed with the declarations img2num ships. Runs in Node.js with no build step.",
+    code: `import { imageToSvg } from "img2num";
+import type { ImageToSvgOptions, SvgResult } from "img2num";
+import sharp from "sharp";
+
+const { data, info } = await sharp(imagePath).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+const pixels: Uint8ClampedArray = new Uint8ClampedArray(data.buffer, data.byteOffset, data.byteLength);
+const options: ImageToSvgOptions = { pixels, width: info.width, height: info.height };
+const { svg }: SvgResult = await imageToSvg(options);`,
+    docs: "/docs/js",
   },
   {
     lang: "Python",
     slug: "python",
     dir: "console-py",
     codeLang: "python",
-    icon: <Terminal size={22} color="var(--amber)" />,
-    accentVar: "--amber-light",
+    logo: logos.py,
     title: "console-py",
-    desc: "OpenCV image in, SVG out with numpy zero-copy.",
+    desc: "Pillow image in, SVG out with numpy zero-copy.",
     code: `import img2num
+import numpy as np
+from PIL import Image
 
+img = np.asarray(Image.open(image_path).convert("RGBA"))
 cfg = img2num.ImageToSvgConfig(kmeans={"k": 64}, min_thickness=10)
 svg = img2num.image_to_svg(img, config=cfg)`,
-    href: "https://pypi.org/project/img2num/",
-    cta: "img2num on PyPI",
+    docs: "/docs/py",
   },
   {
     lang: "C++17",
     slug: "cpp",
     dir: "console-cpp",
     codeLang: "cpp",
-    icon: <Zap size={22} color="var(--accent)" />,
-    accentVar: "--accent-light",
+    logo: logos.cpp,
     title: "console-cpp",
     desc: "The native core: step-by-step pipeline and the unified call.",
-    code: `img2num::ImageToSvgConfig config;
+    code: `#define STB_IMAGE_IMPLEMENTATION
+#include <stb/stb_image.h>
+#include <img2num.h>
+#include <string>
+
+int width {0}, height {0}, channels {0};
+uint8_t* image_data {stbi_load(image_path, &width, &height, &channels, 4)}; // 4 channels: RGBA
+
+img2num::ImageToSvgConfig config;
 config.kmeans.k = 32;
-std::string svg {img2num::image_to_svg(img_data, width, height, config)};`,
-    href: `${repoDir}/console-cpp`,
-    cta: "Source on GitHub",
+std::string svg {img2num::image_to_svg(image_data, width, height, config)};
+
+stbi_image_free(image_data);`,
+    docs: "/docs/cpp",
   },
   {
     lang: "C",
     slug: "c",
     dir: "console-c",
     codeLang: "c",
-    icon: <Cpu size={22} color="var(--coral)" />,
-    accentVar: "--coral-light",
+    logo: logos.c,
     title: "console-c",
     desc: "The C bindings with stb_image: filter, k-means, SVG output.",
-    code: `img2num_ImageToSvgConfig cfg = img2num_ImageToSvgConfig_default();
-char* svg = img2num_image_to_svg(image_data, width, height, &cfg);`,
-    href: `${repoDir}/console-c`,
-    cta: "Source on GitHub",
+    code: `#define STB_IMAGE_IMPLEMENTATION
+#include <stb/stb_image.h>
+#include <cimg2num.h>
+#include <stdlib.h>
+
+int width, height, channels;
+uint8_t* image_data = stbi_load(image_path, &width, &height, &channels, 4); // 4 channels: RGBA
+
+img2num_ImageToSvgConfig cfg = img2num_ImageToSvgConfig_default();
+char* svg = img2num_image_to_svg(image_data, width, height, &cfg);
+
+free(svg);
+stbi_image_free(image_data);`,
+    docs: "/docs/c",
   },
 ];
 
@@ -235,40 +271,45 @@ export default function Showcase() {
 
           <p>Officially supported and recommended ways to use Img2Num across its available bindings.</p>
 
-          <div className={styles.bindingsGrid}>
+          <CardGrid size="xl" aligned>
             {apps.map((app) => (
-              <Card key={app.title} id={app.slug} className={styles.bindingCard}>
-                <span className={styles.bindingLang}>{app.lang}</span>
-                <div className={showcaseStyles.projectHeader}>
-                  <div className={styles.bindingIcon} style={{ background: `var(${app.accentVar})` }}>
-                    {app.icon}
-                  </div>
-                  <div>
-                    <h3 className={styles.bindingTitle}>{app.title}</h3>
-                    <Link to={`https://github.com/Ryan-Millard/Img2Num/tree/main/example-apps/${app.dir}`}>
+              <Card key={app.title} id={app.slug} rows={4} className={showcaseStyles.exampleCard}>
+                {/* Row 1: binding, logo and title */}
+                <div className={showcaseStyles.exampleHeader}>
+                  <span className={styles.bindingLang}>{app.lang}</span>
+                  <div className={showcaseStyles.projectHeader}>
+                    <div className={`${styles.bindingIcon} ${showcaseStyles.projectIcon}`}>
+                      <img src={app.logo.src} alt={app.logo.alt} width="28" height="28" />
+                    </div>
+                    <div>
+                      <h3 className={styles.bindingTitle}>{app.title}</h3>
                       <code>example-apps/{app.dir}</code>
-                    </Link>
+                    </div>
                   </div>
                 </div>
+
+                {/* Row 2: description */}
                 <p className={styles.bindingDesc}>{app.desc}</p>
-                <CodeBlock language={app.codeLang} className={styles.codeSnippet}>
+
+                {/* Row 3: code sample, as tall as the tallest sample in its row of cards */}
+                <CodeBlock language={app.codeLang} className={showcaseStyles.exampleCode}>
                   {app.code}
                 </CodeBlock>
-                <p>
-                  <a href={app.href}>
-                    {app.cta} <MoveRight size={15} style={{ verticalAlign: "middle" }} />
-                  </a>
+
+                {/* Row 4: the same links on every card; only the browser apps have a live demo */}
+                <p className={showcaseStyles.projectLinks}>
+                  {app.demo ? <a href={app.demo}>Live demo</a> : null}
+                  <Link to={`${repoDir}/${app.dir}`}>Source</Link>
+                  <Link to={app.docs}>Docs</Link>
                 </p>
               </Card>
             ))}
-          </div>
-
-          <br />
+          </CardGrid>
 
           <p>
             Each browser example page shows its complete code, and the plain-HTML apps are fully standalone - use your browser's <i>View Source</i> to see the whole page. All example source and build
             setup lives in{" "}
-            <Link to="https://github.com/Ryan-Millard/Img2Num/tree/main/example-apps">
+            <Link to={repoDir}>
               <code>example-apps/</code> on GitHub
             </Link>
             .
