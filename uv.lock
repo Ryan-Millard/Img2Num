@@ -10,6 +10,7 @@ resolution-markers = [
 members = [
     "console-py",
     "img2num",
+    "img2num-benchmarks",
     "img2num-dev-scripts",
 ]
 
@@ -376,9 +377,11 @@ cli = [
 dev = [
     { name = "docspec" },
     { name = "docspec-python" },
+    { name = "img2num-benchmarks" },
     { name = "img2num-dev-scripts" },
     { name = "pybind11-stubgen" },
     { name = "pydoc-markdown" },
+    { name = "pytest" },
 ]
 licensing = [
     { name = "reuse" },
@@ -402,9 +405,11 @@ provides-extras = ["cli"]
 dev = [
     { name = "docspec", specifier = ">=2.2.1,<3" },
     { name = "docspec-python", specifier = ">=2.2.1,<3" },
+    { name = "img2num-benchmarks", editable = "benchmarks" },
     { name = "img2num-dev-scripts", editable = "scripts/py" },
     { name = "pybind11-stubgen", specifier = ">=2.5.5,<3" },
     { name = "pydoc-markdown", specifier = ">=4.8.2,<5" },
+    { name = "pytest", specifier = ">=8,<10" },
 ]
 licensing = [{ name = "reuse", specifier = ">=6.2.0,<7" }]
 lint = [{ name = "ruff", specifier = ">=0.15,<0.16" }]
@@ -412,6 +417,30 @@ test = [
     { name = "pybind11", specifier = ">=2.10" },
     { name = "pytest", specifier = ">=8,<10" },
 ]
+
+[[package]]
+name = "img2num-benchmarks"
+version = "0.0.0"
+source = { editable = "benchmarks" }
+dependencies = [
+    { name = "pillow", version = "12.3.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "pillow", version = "13.0.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "tomli", marker = "python_full_version < '3.11'" },
+]
+
+[package.dev-dependencies]
+test = [
+    { name = "pytest" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "pillow", specifier = ">=10" },
+    { name = "tomli", marker = "python_full_version < '3.11'", specifier = ">=2" },
+]
+
+[package.metadata.requires-dev]
+test = [{ name = "pytest", specifier = ">=8" }]
 
 [[package]]
 name = "img2num-dev-scripts"
