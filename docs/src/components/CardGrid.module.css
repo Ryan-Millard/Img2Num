@@ -17,6 +17,10 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
 }
 
+.xl {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
+}
+
 /* Subgrid cards carry the vertical gap themselves (see Card `rows`). */
 .aligned {
   row-gap: 0;
