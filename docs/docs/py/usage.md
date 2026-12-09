@@ -12,8 +12,9 @@ below use an `input.png` file in the directory where you run Python.
 ## Convert an image with Pillow
 
 Install Img2Num and Pillow with `python -m pip install img2num Pillow`. Convert
-the image to RGBA before turning it into an array. This preserves any existing
-alpha channel and adds an opaque one for images that lack it.
+the image to RGBA before turning it into an array. Pillow keeps the image's alpha
+channel in the array and adds an opaque one if needed. Img2Num writes opaque
+SVG fills, so transparent input regions become opaque.
 
 ```python
 from pathlib import Path
@@ -34,8 +35,7 @@ Path("output.svg").write_text(svg, encoding="utf-8")
 Install the headless OpenCV package with
 `python -m pip install img2num opencv-python-headless`. `cv2.IMREAD_COLOR` loads
 three BGR channels and discards any existing alpha channel. Convert BGR to RGBA
-to put the colors in the right order and add an opaque alpha channel. Use the
-Pillow example above when you need to preserve transparency.
+to put the colors in the right order and add an opaque alpha channel.
 
 ```python
 from pathlib import Path
