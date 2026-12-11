@@ -1,9 +1,13 @@
 import styles from "@site/src/css/changelog/topLevelIndex/PackageRow.module.css";
 
 export default function PackageRow({ name, label, iconSrc, iconAlt, pkgHref, latestHref, badgeText }) {
+  const headingId = label
+    .toLowerCase()
+    .replace(/[\s&]+/g, "-")
+    .replace(/^-+|-+$/g, "");
   return (
     <div className={styles.container}>
-      <h2 id={label.toLowerCase()}>
+      <h2 id={headingId}>
         <a href={pkgHref}>{label}</a>
       </h2>
 

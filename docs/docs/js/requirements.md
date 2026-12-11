@@ -1,5 +1,5 @@
 ---
-title: Img2Num JavaScript Requirements
+title: Img2Num JavaScript & TypeScript Requirements
 sidebar_label: Requirements
 sidebar_position: 2
 ---
@@ -71,3 +71,5 @@ automatically via the `exports` map:
 - The package declares `sideEffects` so unused code can be tree-shaken safely.
 - No runtime JS dependencies are required — the package is pure JS + WASM.
   (`webgpu` for Node is optional, as above.)
+- **TypeScript:** the package ships built-in type declarations for its ESM and
+  CJS builds, so TypeScript projects need no additional `@types` package.

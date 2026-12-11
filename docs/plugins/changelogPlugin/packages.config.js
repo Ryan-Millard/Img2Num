@@ -23,12 +23,12 @@ const PACKAGES = [
   },
   {
     slug: "js",
-    label: "JavaScript",
+    label: "JavaScript & TypeScript",
     packageName: "img2num-js",
     src: "packages/js/CHANGELOG.md",
     icon: {
       src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg",
-      alt: "JavaScript",
+      alt: "JavaScript & TypeScript",
     },
     releasePleaseVersionPrefix: "packages-js",
   },

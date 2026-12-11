@@ -1,6 +1,6 @@
 ---
-title: Img2Num JavaScript
-sidebar_label: JavaScript
+title: Img2Num JavaScript & TypeScript
+sidebar_label: JavaScript & TypeScript
 sidebar_position: 9
 ---
 
@@ -13,7 +13,7 @@ import TabItem from "@theme/TabItem";
 :::info[What is Img2Num?]
 
 Img2Num is a high-performance raster-to-vector conversion library that transforms images into **SVGs**.
-It is powered by WebAssembly (WASM) for speed, while providing easy-to-use JavaScript wrappers for integration into web or Node.js projects.
+It is powered by WebAssembly (WASM) for speed, while providing easy-to-use JavaScript wrappers for integration into web or Node.js projects. The npm package ships built-in TypeScript declarations, so the same package can be used from JavaScript and TypeScript projects with full type checking.
 
 :::
 
@@ -22,11 +22,11 @@ It is powered by WebAssembly (WASM) for speed, while providing easy-to-use JavaS
 ## Resources
 
 - HTML demo app (low-code): <a href="/example-apps/esm/" target="_blank">ESM variant</a>) &middot; <a href="/example-apps/iife/" target="_blank">IIFE variant</a>) &middot; <a href="/example-apps/iife/" target="_blank">UMD variant</a>)
-- Node.js console demo app (low-code): [ESM variant](https://github.com/Ryan-Millard/Img2Num/blob/main/example-apps/console-js-esm/index.mjs) &middot; [CommonJS variant](https://github.com/Ryan-Millard/Img2Num/blob/main/example-apps/console-js-cjs/index.cjs)
+- Node.js console demo app (low-code): [ESM variant](https://github.com/Ryan-Millard/Img2Num/blob/main/example-apps/console-js-esm/index.mjs) &middot; [CommonJS variant](https://github.com/Ryan-Millard/Img2Num/blob/main/example-apps/console-js-cjs/index.cjs) &middot; [TypeScript ESM variant](https://github.com/Ryan-Millard/Img2Num/blob/main/example-apps/console-ts-esm/index.ts)
 - [React.js demo app](https://img2num.dev/example-apps/react-js/)
 
 ## License
 
-The JavaScript package is licensed under the following:
+The JavaScript/TypeScript package is licensed under the following:
 
 - [![MIT © Img2Num](https://img.shields.io/badge/LICENSE:-MIT-blue.svg?logo=open-source-initiative)](https://github.com/Ryan-Millard/Img2Num/blob/main/LICENSE)
