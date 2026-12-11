@@ -45,3 +45,40 @@
   margin: 8px 0 0;
   overflow-wrap: anywhere;
 }
+
+/*
+ * Official example cards sit in an aligned CardGrid. Each card is four rows (header,
+ * description, code sample, link) shared with its neighbours, so the samples in a row of
+ * cards start level and are the same size.
+ */
+.exampleCard {
+  --card-padding: 28px 24px 24px;
+}
+
+.exampleCard > :not(:first-child) {
+  margin-top: 8px;
+}
+
+.exampleHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* The sample's inner boxes stretch with it, so a short sample fills its row. */
+.exampleCode,
+.exampleCode > div,
+.exampleCode pre {
+  display: flex;
+  flex-direction: column;
+}
+
+.exampleCode > div,
+.exampleCode pre,
+.exampleCode code {
+  flex: 1 0 auto;
+}
+
+.exampleCode code {
+  align-self: flex-start;
+}
