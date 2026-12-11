@@ -84,6 +84,7 @@ export default function ShowcaseSubmit() {
                       Select a binding
                     </option>
                     <option value="JavaScript">JavaScript</option>
+                    <option value="TypeScript">TypeScript</option>
                     <option value="Python">Python</option>
                     <option value="C">C</option>
                     <option value="C++">C++</option>

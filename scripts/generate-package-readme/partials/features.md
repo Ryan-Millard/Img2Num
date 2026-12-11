@@ -8,8 +8,8 @@
 - [**Multi-language bindings**](#multi-language-support) - Native C++17 core with first-class bindings for:
   - **C** - lightweight C API (add as a submodule)
   - **Python** (`pip install img2num`) - NumPy arrays in, SVG strings out
-  - **JavaScript** (`npm i img2num`) - same C++ core compiled to WebAssembly, works in browser and Node
-- **WebAssembly-powered** - The native C++ core is compiled to WebAssembly (WASM) for high-performance execution in browsers (JavaScript-only).
+  - **JavaScript & TypeScript** (`npm i img2num`) - same C++ core compiled to WebAssembly, works in browser and Node, ships built-in TypeScript declarations
+- **WebAssembly-powered** - The native C++ core is compiled to WebAssembly (WASM) for high-performance execution in browsers (JavaScript and TypeScript).
 - **Zero-copy bindings** - Direct memory access via NumPy in Python and TypedArrays in JS, avoiding unnecessary data copying.
 - **Minimal dependencies** - Core library built for speed with only one external runtime dependency (Google's [Dawn](https://dawn.googlesource.com/dawn)).
 - **Cross-platform CI** - Tested on Linux, macOS, Windows, and WASM.
