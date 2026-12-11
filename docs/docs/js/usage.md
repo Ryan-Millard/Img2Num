@@ -30,7 +30,7 @@ import {
   terminateWasmModule
 } from "img2num";
 
-// 1. Obtain image data — replace the /* your image */ placeholder with an image-data expression (see below)
+// 1. Obtain image data (see below)
 const { pixels, width, height } = /* your image */;
 
 try {
