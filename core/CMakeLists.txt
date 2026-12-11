@@ -42,8 +42,8 @@ foreach(_dawn_key IN LISTS IMG2NUM_DAWN_FLAGS)
   # If dawn.json changed since the last configure and the user has not
   # overridden this flag, move the cached value to the new default.
   if(DEFINED IMG2NUM_${_dawn_key}_JSON_DEFAULT
-     AND NOT "${IMG2NUM_${_dawn_key}_JSON_DEFAULT}" STREQUAL "${_dawn_default}"
-     AND "${IMG2NUM_${_dawn_key}}" STREQUAL "${IMG2NUM_${_dawn_key}_JSON_DEFAULT}")
+      AND NOT "${IMG2NUM_${_dawn_key}_JSON_DEFAULT}" STREQUAL "${_dawn_default}"
+      AND "${IMG2NUM_${_dawn_key}}" STREQUAL "${IMG2NUM_${_dawn_key}_JSON_DEFAULT}")
     set(IMG2NUM_${_dawn_key} ${_dawn_default} CACHE BOOL "Dawn build flag ${_dawn_key} (default from .versions/dawn.json)" FORCE)
   endif()
 
