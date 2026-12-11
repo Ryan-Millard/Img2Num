@@ -5,11 +5,16 @@ export default function PackageRow({ name, label, iconSrc, iconAlt, pkgHref, lat
     .toLowerCase()
     .replace(/[\s&]+/g, "-")
     .replace(/^-+|-+$/g, "");
+  const javascriptAlias =
+    headingId === "javascript-typescript"
+      ? <span id="javascript" aria-hidden="true" />
+      : null;
   return (
     <div className={styles.container}>
       <h2 id={headingId}>
         <a href={pkgHref}>{label}</a>
       </h2>
+      {javascriptAlias}
 
       <div className={styles.body}>
         <p className={styles.pkgName}>
