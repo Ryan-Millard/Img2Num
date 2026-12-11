@@ -11,9 +11,10 @@ import { MoveRight } from "lucide-react";
 ## Basic Usage
 
 :::tip[TypeScript]
-The examples below are valid JavaScript and valid TypeScript as written: the
-package ships built-in type declarations, so `img2num` imports are typed with
-no extra setup. For a strict-TypeScript Node.js example, see the
+The examples below are valid JavaScript and valid TypeScript once you replace
+the `/* your image */` placeholder with an image-data expression: the package
+ships built-in type declarations, so `img2num` imports are typed with no extra
+setup. For a strict-TypeScript Node.js example, see the
 [console-ts-esm example app](https://github.com/Ryan-Millard/Img2Num/tree/main/example-apps/console-ts-esm).
 :::
 
