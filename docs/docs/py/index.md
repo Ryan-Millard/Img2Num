@@ -51,6 +51,9 @@ svg = image_to_svg(img)
 print(svg)
 ```
 
+See the [Python usage guide](./usage.md) for Pillow and OpenCV examples, SVG
+output, and step-by-step conversion.
+
 ## Available Functions
 
 | Function                | Description                                      |
