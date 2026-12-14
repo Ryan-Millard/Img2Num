@@ -56,7 +56,7 @@ You can change the underlying HTML element without losing any styling.
 
 ```
 
-:::tip Common HTML elements that can be used
+:::tip[Common HTML elements that can be used]
 
 - div (default)
 - section
