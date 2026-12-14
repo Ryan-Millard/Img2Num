@@ -158,6 +158,8 @@ jobs:
         run: pnpm run format:check
 
       - name: Validate .editorconfig adherance
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: pnpm run editorconfig:check
 
       - name: Validate scriptsInfo in package.json
