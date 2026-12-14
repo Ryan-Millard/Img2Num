@@ -22,14 +22,15 @@
 uint8_t quantize(uint8_t value, int num_thresholds) {
     // num_thresholds is expected in [1 : 256]. Arithmetic below happens in int, so
     // nothing overflows before the (checked) narrowing into uint8_t.
-    const uint8_t bucket {static_cast<uint8_t>(
-        value * num_thresholds / 256
-    )}; // Range [0 : num_thresholds - 1], exactly num_thresholds buckets.
+    const uint8_t bucket {
+        static_cast<uint8_t>(value * num_thresholds / 256)
+    }; // Range [0 : num_thresholds - 1], exactly num_thresholds buckets.
 
     // Smallest and largest values that fall in this bucket.
     const uint8_t lo {static_cast<uint8_t>((bucket * 256 + num_thresholds - 1) / num_thresholds)};
     const uint8_t hi {
-        static_cast<uint8_t>(((bucket + 1) * 256 + num_thresholds - 1) / num_thresholds - 1)};
+        static_cast<uint8_t>(((bucket + 1) * 256 + num_thresholds - 1) / num_thresholds - 1)
+    };
 
     // Map to the bucket's midpoint (rounded down), which always lies inside it.
     return static_cast<uint8_t>((lo + hi) / 2);
