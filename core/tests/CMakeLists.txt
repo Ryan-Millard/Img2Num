@@ -1,9 +1,13 @@
 list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/third_party/tests/extras")
 include(Catch)
 
-add_executable(core_function_tests
-  smoke_test.cpp
-)
+# Every .cpp in this folder is compiled into the Catch2 test executable, so a new
+# test file is picked up without editing this list. gpu_shader_lookup_test.cpp is
+# the exception: it is a standalone program with its own main(), built below.
+file(GLOB CORE_TEST_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp")
+list(REMOVE_ITEM CORE_TEST_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/gpu_shader_lookup_test.cpp")
+
+add_executable(core_function_tests ${CORE_TEST_SOURCES})
 
 target_include_directories(core_function_tests BEFORE PRIVATE
   "${PROJECT_SOURCE_DIR}/core/include"
