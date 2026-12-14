@@ -1,11 +1,17 @@
 import styles from "@site/src/css/changelog/topLevelIndex/PackageRow.module.css";
 
 export default function PackageRow({ name, label, iconSrc, iconAlt, pkgHref, latestHref, badgeText }) {
+  const headingId = label
+    .toLowerCase()
+    .replace(/[\s&]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  const javascriptAlias = headingId === "javascript-typescript" ? <span id="javascript" aria-hidden="true" /> : null;
   return (
     <div className={styles.container}>
-      <h2 id={label.toLowerCase()}>
+      <h2 id={headingId}>
         <a href={pkgHref}>{label}</a>
       </h2>
+      {javascriptAlias}
 
       <div className={styles.body}>
         <p className={styles.pkgName}>

@@ -1,6 +1,6 @@
 # Bindings
 
-The JavaScript binding wraps Img2Num's WASM core in a clean, async API. It runs in browsers and Node.js. Every call
+The JavaScript/TypeScript binding wraps Img2Num's WASM core in a clean, async API and ships built-in TypeScript declarations for typed use from TypeScript projects. It runs in browsers and Node.js. Every call
 runs on the thread that invokes it: the package does not use a Web Worker (since [v0.3.0](/changelog/js/2026-07-31_0-3-0/)).
 
 ## Architecture
