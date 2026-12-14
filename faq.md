@@ -96,6 +96,9 @@ Prebuilt artifacts are published for every release:
 note
 You only need to build Img2Num from source for development or when using an unsupported platform.
 
+C and C++ are an exception for now
+The current archives cannot link `image_to_svg` or the other GPU-backed functions ( [#851](https://github.com/Ryan-Millard/Img2Num/issues/851) ). Until that issue is closed, add Img2Num to your project as a Git submodule instead: see the installation guide forC orC++ .
+
 ## Usage
 
 ### How do I convert an image to SVG with Img2Num?
