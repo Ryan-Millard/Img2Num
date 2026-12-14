@@ -70,7 +70,7 @@ cmake --build build --config Release
 
 ## Minimal C++ example
 
-The package exposes the C++ API through `img2num.h`. This example converts a one-pixel RGBA buffer to SVG:
+The package exposes the C++ API through `img2num.h`. This example converts a labeled RGBA buffer to SVG using the CPU-backed `labels_to_svg` function:
 
 ```cpp title="main.cpp"
 #include <cstdint>
@@ -79,9 +79,12 @@ The package exposes the C++ API through `img2num.h`. This example converts a one
 #include <string>
 
 int main() {
-    const std::uint8_t pixel[] = {255, 0, 0, 255};
-    const img2num::ImageToSvgConfig config;
-    const std::string svg = img2num::image_to_svg(pixel, 1, 1, config);
+    const std::uint8_t pixels[] = {
+        255, 0, 0, 255, 255, 0, 0, 255,
+        255, 0, 0, 255, 255, 0, 0, 255
+    };
+    const std::int32_t labels[] = {0, 0, 0, 0};
+    const std::string svg = img2num::labels_to_svg(pixels, labels, 2, 2, 1, 0);
 
     std::cout << svg << '\n';
     return 0;
@@ -90,9 +93,9 @@ int main() {
 
 :::warning[Static package dependency]
 
-The `cpp-v0.4.0` release is a static library package. Its exported `Img2Num::Img2Num` target does not currently declare the Dawn WebGPU libraries required by the implementation. As a result, applications that call GPU-backed functions such as `img2num::image_to_svg` may fail at link time with missing WebGPU/Dawn symbols.
+The packaged static library's exported `Img2Num::Img2Num` target does not currently declare the Dawn WebGPU libraries required by GPU-backed functions. Applications that call functions such as `img2num::image_to_svg` may therefore fail at link time with missing WebGPU/Dawn symbols. This limitation does not affect the CPU-backed `labels_to_svg` example above.
 
-The package does not include a consumer-facing Dawn dependency archive, so there is no portable additional library list to add to this example. Until the exported target supplies its transitive Dawn dependencies, use a source build for applications that need these functions, or track the corresponding packaging issue in the project repository.
+Until the exported target supplies its transitive Dawn dependencies, build from source to use GPU-backed functions.
 
 :::
 
