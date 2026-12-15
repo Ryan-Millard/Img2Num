@@ -7,6 +7,58 @@ project(Img2Num
   VERSION 0.4.0 # x-release-please-version
 )
 
+# --- Dawn build flags -----------------------------------------------------------
+# Each flag below becomes an option named IMG2NUM_<flag>.
+#   Default:  the value in .versions/dawn.json (shared with scripts/build_dawn.py)
+#   Override: pass -DIMG2NUM_<flag>=ON|OFF on the cmake command line
+set(IMG2NUM_DAWN_FLAGS
+  DAWN_SUPPORTS_GLFW_FOR_WINDOWING
+  DAWN_USE_X11
+  DAWN_FETCH_DEPENDENCIES
+  DAWN_BUILD_SAMPLES
+  DAWN_USE_GLFW
+  DAWN_BUILD_TESTS
+  TINT_BUILD_TESTS
+  TINT_BUILD_CMD_TOOLS
+  TINT_BUILD_GLSL_VALIDATOR
+  DAWN_BUILD_PROTOBUF
+  TINT_BUILD_IR_BINARY
+)
+
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/../.versions/dawn.json" IMG2NUM_DAWN_JSON)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/../.versions/dawn.json")
+
+foreach(_dawn_key IN LISTS IMG2NUM_DAWN_FLAGS)
+  # Read the default from the JSON file and fail loudly if it is missing.
+  string(JSON _dawn_type ERROR_VARIABLE _dawn_err TYPE "${IMG2NUM_DAWN_JSON}" "${_dawn_key}")
+  if(_dawn_err OR NOT _dawn_type STREQUAL "STRING")
+    message(FATAL_ERROR "Could not read a valid string for ${_dawn_key} from .versions/dawn.json: ${_dawn_err}")
+  endif()
+  string(JSON _dawn_default ERROR_VARIABLE _dawn_err GET "${IMG2NUM_DAWN_JSON}" "${_dawn_key}")
+  if(_dawn_err)
+    message(FATAL_ERROR "Could not read a valid string for ${_dawn_key} from .versions/dawn.json: ${_dawn_err}")
+  endif()
+
+  # If dawn.json changed since the last configure and the user has not
+  # overridden this flag, move the cached value to the new default.
+  if(DEFINED IMG2NUM_${_dawn_key}_JSON_DEFAULT
+      AND NOT "${IMG2NUM_${_dawn_key}_JSON_DEFAULT}" STREQUAL "${_dawn_default}"
+      AND "${IMG2NUM_${_dawn_key}}" STREQUAL "${IMG2NUM_${_dawn_key}_JSON_DEFAULT}")
+    set(IMG2NUM_${_dawn_key} ${_dawn_default} CACHE BOOL "Dawn build flag ${_dawn_key} (default from .versions/dawn.json)" FORCE)
+  endif()
+
+  # Declare the option. A value given with -D is kept, otherwise the JSON default is used.
+  option(IMG2NUM_${_dawn_key} "Dawn build flag ${_dawn_key} (default from .versions/dawn.json)" ${_dawn_default})
+  set(IMG2NUM_${_dawn_key}_JSON_DEFAULT ${_dawn_default} CACHE INTERNAL "Last default read from .versions/dawn.json")
+endforeach()
+
+mark_as_advanced(
+  IMG2NUM_DAWN_SUPPORTS_GLFW_FOR_WINDOWING IMG2NUM_DAWN_USE_X11 IMG2NUM_DAWN_FETCH_DEPENDENCIES
+  IMG2NUM_DAWN_BUILD_SAMPLES IMG2NUM_DAWN_USE_GLFW IMG2NUM_DAWN_BUILD_TESTS
+  IMG2NUM_TINT_BUILD_TESTS IMG2NUM_TINT_BUILD_CMD_TOOLS IMG2NUM_TINT_BUILD_GLSL_VALIDATOR
+  IMG2NUM_DAWN_BUILD_PROTOBUF IMG2NUM_TINT_BUILD_IR_BINARY
+)
+
 include(CMakePackageConfigHelpers)
 include(GNUInstallDirs)
 
@@ -115,15 +167,28 @@ if (EMSCRIPTEN)
 else()
 
   # Dawn WebGPU (prefer installed Dawn over building it — baked into Dockerfile.dev)
-  block(PROPAGATE Dawn_FOUND DAWN_INCLUDE_DIR)
+  # Build flags are the IMG2NUM_<flag> options declared at the top of this file.
+  # DAWN_ENABLE_INSTALL stays script-side: the fallback never installs.
+  block(PROPAGATE Dawn_FOUND)
+    # dawn::webgpu_dawn links Threads::Threads; the imported target fails
+    # at generate time unless something finds Threads first.
+    find_package(Threads REQUIRED)
     find_package(Dawn QUIET)
     if(Dawn_FOUND)
       message("Found system Dawn")
     else()
       message("Building Dawn from third_party")
-      set(DAWN_SUPPORTS_GLFW_FOR_WINDOWING OFF CACHE BOOL "Disable GLFW support for windowing" FORCE)
-      set(DAWN_USE_X11 OFF CACHE BOOL "Disable X11 support" FORCE)
-      set(DAWN_FETCH_DEPENDENCIES ON)
+      set(DAWN_SUPPORTS_GLFW_FOR_WINDOWING ${IMG2NUM_DAWN_SUPPORTS_GLFW_FOR_WINDOWING} CACHE BOOL "Disable GLFW support for windowing" FORCE)
+      set(DAWN_USE_X11 ${IMG2NUM_DAWN_USE_X11} CACHE BOOL "Disable X11 support" FORCE)
+      set(DAWN_FETCH_DEPENDENCIES ${IMG2NUM_DAWN_FETCH_DEPENDENCIES} CACHE BOOL "Fetch Dawn dependencies" FORCE)
+      set(DAWN_BUILD_SAMPLES ${IMG2NUM_DAWN_BUILD_SAMPLES} CACHE BOOL "Build Dawn samples" FORCE)
+      set(DAWN_USE_GLFW ${IMG2NUM_DAWN_USE_GLFW} CACHE BOOL "Use GLFW with Dawn" FORCE)
+      set(DAWN_BUILD_TESTS ${IMG2NUM_DAWN_BUILD_TESTS} CACHE BOOL "Build Dawn tests" FORCE)
+      set(TINT_BUILD_TESTS ${IMG2NUM_TINT_BUILD_TESTS} CACHE BOOL "Build Tint tests" FORCE)
+      set(TINT_BUILD_CMD_TOOLS ${IMG2NUM_TINT_BUILD_CMD_TOOLS} CACHE BOOL "Build Tint command-line tools" FORCE)
+      set(TINT_BUILD_GLSL_VALIDATOR ${IMG2NUM_TINT_BUILD_GLSL_VALIDATOR} CACHE BOOL "Build Tint GLSL validator" FORCE)
+      set(DAWN_BUILD_PROTOBUF ${IMG2NUM_DAWN_BUILD_PROTOBUF} CACHE BOOL "Build Dawn protobuf" FORCE)
+      set(TINT_BUILD_IR_BINARY ${IMG2NUM_TINT_BUILD_IR_BINARY} CACHE BOOL "Build Tint IR binary" FORCE)
       # Keep Dawn's TUs out of compile_commands.json
       set(CMAKE_EXPORT_COMPILE_COMMANDS OFF)
       add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../third_party/dawn" "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/dawn/build/" EXCLUDE_FROM_ALL)
@@ -136,11 +201,25 @@ else()
     PUBLIC
       $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     PRIVATE
-      $<BUILD_INTERFACE:${DAWN_INCLUDE_DIR}>
       ${CMAKE_CURRENT_SOURCE_DIR}/include/internal
   )
 
-  target_link_libraries(Img2Num PRIVATE $<BUILD_INTERFACE:webgpu_dawn>)
+  # Installed Dawn never sets DAWN_INCLUDE_DIR (the imported target carries
+  # its own include dirs), so drop any stale cache entry from a previous
+  # miss-configure and only add the dir when the fallback set it.
+  if(Dawn_FOUND)
+    unset(DAWN_INCLUDE_DIR CACHE)
+  elseif(DAWN_INCLUDE_DIR)
+    target_include_directories(Img2Num PRIVATE $<BUILD_INTERFACE:${DAWN_INCLUDE_DIR}>)
+  endif()
+
+  # Installed Dawn only exports the namespaced target. The in-tree fallback
+  # defines the bare target instead.
+  if(Dawn_FOUND)
+    target_link_libraries(Img2Num PRIVATE $<BUILD_INTERFACE:dawn::webgpu_dawn>)
+  else()
+    target_link_libraries(Img2Num PRIVATE $<BUILD_INTERFACE:webgpu_dawn>)
+  endif()
 endif()
 
 # --- Install targets for packaging ---
