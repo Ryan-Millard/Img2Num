@@ -38,6 +38,8 @@ svg = image_to_svg(img)
 print(svg)
 ```
 
+See thePython usage guide for Pillow and OpenCV examples, SVG output, and step-by-step conversion.
+
 ## Available Functions
 
 | Function | Description | `image_to_svg` | Full rasterSVG pipeline | `bilateral_filter` | Edge-preserving smoothing | `kmeans` | Color clustering | `labels_to_svg` | Convert a label map to SVG paths | `gaussian_blur_fft` | FFT-based Gaussian blur | `invert_image` | Invert pixel values | `threshold_image` | Posterize to N intensity levels | `black_threshold_image` | Force near-black pixels to pure black 
