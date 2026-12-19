@@ -17,6 +17,7 @@
  */
 
 import { callWasm } from "./wasmClient.js";
+import { validateBuffer } from "./validateBuffers.js";
 
 /** @typedef {0 | 1} ColorSpace 0 = CIE LAB, 1 = sRGB */
 
@@ -175,26 +176,6 @@ export const blackThreshold = async ({ pixels, width, height, num_colors }) => {
 };
 
 /**
- * Validates that image dimensions are positive integers and the pixel buffer contains enough bytes.
- *
- * @param {Object} options
- * @param {Uint8ClampedArray} options.pixels - The image pixel data.
- * @param {number} options.width - The width of the image.
- * @param {number} options.height - The height of the image.
- * @throws {Error} If dimensions or pixel buffer length are invalid.
- */
-function validateImageBuffer({ pixels, width, height }) {
-  if (!Number.isInteger(width) || width <= 0 || !Number.isInteger(height) || height <= 0) {
-    throw new Error(`Invalid image dimensions: width and height must be positive integers (got width=${width}, height=${height})`);
-  }
-
-  const requiredBytes = width * height * 4;
-  if (!pixels || pixels.length < requiredBytes) {
-    throw new Error(`Invalid pixel buffer length: expected at least ${requiredBytes} bytes for a ${width}x${height} RGBA image (got ${pixels?.length ?? 0})`);
-  }
-}
-
-/**
  * Options for inverting an image.
  * @typedef {Object} InvertOptions
  * @property {Uint8ClampedArray} pixels - The image pixel data (flat RGBA array).
@@ -219,7 +200,6 @@ function validateImageBuffer({ pixels, width, height }) {
  * @since 0.4.3
  */
 export const invertImage = async ({ pixels, width, height }) => {
-  validateImageBuffer({ pixels, width, height });
   const result = await callWasm({
     funcName: "invert_image",
     args: { pixels, width, height },
@@ -254,7 +234,8 @@ export const invertImage = async ({ pixels, width, height }) => {
  * @since 0.4.3
  */
 export const thresholdImage = async ({ pixels, width, height, num_thresholds }) => {
-  validateImageBuffer({ pixels, width, height });
+  // The no-op path never reaches `callWasm`, so check here.
+  validateBuffer({ key: "pixels", type: "Uint8ClampedArray", value: pixels, width, height });
   if (num_thresholds <= 0) {
     return pixels.slice();
   }
