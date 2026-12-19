@@ -4,7 +4,7 @@
 project(Img2Num
   LANGUAGES CXX
   # Don't change the inline comment below - release-please needs it
-  VERSION 0.4.0 # x-release-please-version
+  VERSION 0.5.0 # x-release-please-version
 )
 
 # --- Dawn build flags -----------------------------------------------------------
