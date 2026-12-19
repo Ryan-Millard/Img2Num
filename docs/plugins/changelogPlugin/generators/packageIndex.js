@@ -27,7 +27,7 @@ export default function packageIndex(releases, pkg, outDir) {
     ? releases
         .map(({ version, date }) => {
           const versionSlug = version.replace(/\./g, "-");
-          return `- [v${version} - ${date}](./${date}_${versionSlug})`;
+          return `- [v${version} - ${date}](./${date}_${versionSlug}.mdx)`;
         })
         .join("\n")
     : "_No releases yet._";
@@ -48,7 +48,7 @@ export default function packageIndex(releases, pkg, outDir) {
 
 ${latestBody}
 
-[View full release page](./${latestRelease.date}_${latestSlug})
+[View full release page](./${latestRelease.date}_${latestSlug}.mdx)
 
 </details>`
     : "_No releases yet._";
