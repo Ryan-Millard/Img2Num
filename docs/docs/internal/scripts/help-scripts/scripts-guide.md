@@ -6,7 +6,7 @@ sidebar_label: Scripts & help
 This page describes the changes introduced in [PR #135 — Add `scriptsInfo` metadata and CI validation for script documentation](https://github.com/Ryan-Millard/Img2Num/pull/135)
 and documents how to use the new `scriptsInfo` metadata, the `validate-scripts` tool, the refactored `help` CLIs, and the CI integration that validates script documentation on PRs.
 
-:::info Short Summary
+:::info[Short Summary]
 Package-level `scriptsInfo` is now the single source of truth for documenting custom npm scripts.
 The repo includes a `validate-scripts` check in `ci.yml` that enforces a strict 1:1 mapping between `scripts` and `scriptsInfo`.
 The `help` CLIs were refactored to read this metadata and a GitHub Actions workflow runs this validation on script-related changes and can annotate PRs when validation fails.
@@ -48,7 +48,7 @@ A minimal example:
 }
 ```
 
-:::note Notes on the schema used in this PR:
+:::note[Notes on the schema used in this PR:]
 
 - `scriptsInfo` is an object whose keys exactly match the `scripts` keys in `package.json`.
 - Each script entry may include:
@@ -108,7 +108,7 @@ This ensures documentation for scripts can't be accidentally left out of a PR.
 
 ## Refactored `help` CLI
 
-:::info The old `help.js` was refactored to:
+:::info[The old `help.js` was refactored to:]
 
 - Read `scripts` and `scriptsInfo` from `package.json` (the source of truth).
 - Delegate the fuzzy listing/search UI to a shared orchestrator (`scripts/lib/cli-fuzzy.js`).

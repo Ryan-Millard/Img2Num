@@ -4,7 +4,7 @@ title: Prerequisite Theory
 sidebar_position: 1
 ---
 
-:::info Prerequisites
+:::info[Prerequisites]
 
 This section assumes familiarity with the below:
 
