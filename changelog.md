@@ -16,7 +16,7 @@ Changelog:`cimg2num` Latest:v0.2.2 - 2026-12-19
 
 ## JavaScript
 
-Changelog:`img2num-js` Latest:v0.4.2 - 2026-08-18
+Changelog:`img2num-js` Latest:v0.5.0 - 2026-12-19
 
 ![JavaScript](https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg)
 
