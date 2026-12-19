@@ -10,7 +10,7 @@ Changelog:`img2num` Latest:v0.5.0 - 2026-12-18
 
 ## C
 
-Changelog:`cimg2num` Latest:v0.2.1 - 2026-10-23
+Changelog:`cimg2num` Latest:v0.2.2 - 2026-12-19
 
 ![C](https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/c/c-original.svg)
 

@@ -28,7 +28,7 @@ git -C Img2Num submodule update --init --depth 1
 
 The second command fetches Img2Num's own dependencies. Dawn is the large one, at roughly 500 MB.
 
-`git submodule add` leaves you on the `main` branch. To build a specific release, check out its tag before running the second command, for example `git -C Img2Num checkout bindings-c-v0.2.1` .
+`git submodule add` leaves you on the `main` branch. To build a specific release, check out its tag before running the second command, for example `git -C Img2Num checkout bindings-c-v0.2.2` .
 
 Leave out `--recursive`
 Dawn has more than 50 submodules of its own, and a recursive update or clone downloads all of them. None are needed: Dawn fetches the few it uses when CMake configures.
@@ -160,25 +160,25 @@ This is tracked in [issue #851](https://github.com/Ryan-Millard/Img2Num/issues/8
 
 ### 1. Download and extract an archive
 
-The C0.2.1 archives are attached to the [`bindings-c-v0.2.1` release](https://github.com/Ryan-Millard/Img2Num/releases/tag/bindings-c-v0.2.1) . Older versions are on the [releases page](https://github.com/Ryan-Millard/Img2Num/releases?q=bindings-c&expanded=true) . The archives have no top-level folder, so extract them into a new one:
+The C0.2.2 archives are attached to the [`bindings-c-v0.2.2` release](https://github.com/Ryan-Millard/Img2Num/releases/tag/bindings-c-v0.2.2) . Older versions are on the [releases page](https://github.com/Ryan-Millard/Img2Num/releases?q=bindings-c&expanded=true) . The archives have no top-level folder, so extract them into a new one:
 
 - Linux x64 - macOS ARM64 - Windows x64
 
 ```bash
-curl -LO https://github.com/Ryan-Millard/Img2Num/releases/download/bindings-c-v0.2.1/img2num-c-v0.2.1-linux-x64.tar.gz
+curl -LO https://github.com/Ryan-Millard/Img2Num/releases/download/bindings-c-v0.2.2/img2num-c-v0.2.2-linux-x64.tar.gz
 mkdir img2num-c
-tar -xzf img2num-c-v0.2.1-linux-x64.tar.gz -C img2num-c
+tar -xzf img2num-c-v0.2.2-linux-x64.tar.gz -C img2num-c
 ```
 
 ```bash
-curl -LO https://github.com/Ryan-Millard/Img2Num/releases/download/bindings-c-v0.2.1/img2num-c-v0.2.1-macos-arm64.tar.gz
+curl -LO https://github.com/Ryan-Millard/Img2Num/releases/download/bindings-c-v0.2.2/img2num-c-v0.2.2-macos-arm64.tar.gz
 mkdir img2num-c
-tar -xzf img2num-c-v0.2.1-macos-arm64.tar.gz -C img2num-c
+tar -xzf img2num-c-v0.2.2-macos-arm64.tar.gz -C img2num-c
 ```
 
 ```powershell
-Invoke-WebRequest https://github.com/Ryan-Millard/Img2Num/releases/download/bindings-c-v0.2.1/img2num-c-v0.2.1-windows-x64.zip -OutFile img2num-c-v0.2.1-windows-x64.zip
-Expand-Archive img2num-c-v0.2.1-windows-x64.zip -DestinationPath img2num-c
+Invoke-WebRequest https://github.com/Ryan-Millard/Img2Num/releases/download/bindings-c-v0.2.2/img2num-c-v0.2.2-windows-x64.zip -OutFile img2num-c-v0.2.2-windows-x64.zip
+Expand-Archive img2num-c-v0.2.2-windows-x64.zip -DestinationPath img2num-c
 ```
 
 The `img2num-c` folder now holds `include/` and `lib/` , with the CMake package files under `lib/cmake/` .
