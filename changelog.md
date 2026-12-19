@@ -22,6 +22,6 @@ Changelog:`img2num-js` Latest:v0.5.0 - 2026-12-19
 
 ## Python
 
-Changelog:`img2num-py` Latest:v0.3.1 - 2026-09-24
+Changelog:`img2num-py` Latest:v0.4.0 - 2026-12-19
 
 ![Python](https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg)
