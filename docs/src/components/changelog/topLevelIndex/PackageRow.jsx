@@ -1,6 +1,9 @@
 import styles from "@site/src/css/changelog/topLevelIndex/PackageRow.module.css";
 
 export default function PackageRow({ name, label, iconSrc, iconAlt, pkgHref, latestHref, badgeText }) {
+// Build the heading's anchor id from the label: lowercase it, collapse each run
+// of whitespace and/or "&" into a single hyphen, then trim leading and trailing
+// hyphens. E.g. "JavaScript & TypeScript" -> "javascript-typescript".
   const headingId = label
     .toLowerCase()
     .replace(/[\s&]+/g, "-")
