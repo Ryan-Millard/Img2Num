@@ -3,7 +3,7 @@ title: Best Practices
 sidebar_position: 5
 ---
 
-:::tip Do
+:::tip[Do]
 
 - Use CSS variables for all colors to ensure theme compatibility
 - Use spacing variables for consistent spacing across the app
@@ -11,7 +11,7 @@ sidebar_position: 5
 - Test components in both light and dark themes
   :::
 
-:::danger Don't
+:::danger[Don't]
 
 - Hardcode color values (e.g., `color: #ff0000`)
 - Use arbitrary spacing values (e.g., `padding: 13px`)

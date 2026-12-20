@@ -37,7 +37,7 @@ In the complex plane:
 - Positive and negative frequencies in the Fourier transform correspond to these two rotational directions.
 - In real-valued signals, the positive and negative frequency components are complex conjugates, ensuring the time-domain signal remains real.
 
-:::important The sign choice must be consistent between the forward and inverse transforms
+:::important[The sign choice must be consistent between the forward and inverse transforms]
 
 The sign of the exponent in the Fourier kernel does not matter in isolation — what matters is that:
 
@@ -48,7 +48,7 @@ This ensures that the inverse transform _undoes_ the phasor rotation applied by 
 For example: if the forward FT uses the positive exponent (counterclockwise rotation), the inverse FT must use the negative exponent (clockwise rotation) to reverse that rotation and return to the original time-domain signal.
 :::
 
-:::danger Common pitfalls
+:::danger[Common pitfalls]
 
 Rotational direction conventions differ between mathematics (typically counterclockwise as positive) and many science/engineering contexts (often clockwise as positive).  
 This means that:

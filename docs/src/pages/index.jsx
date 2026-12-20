@@ -71,9 +71,9 @@ function HeroSection() {
         <h1 className={styles.heroTitle}>
           Raster to <em className={styles.heroTitleAccent}>SVG</em>
           <br />
-          in C++, Python,
+          in C++, C, Python,
           <br />
-          JavaScript &amp; C
+          JavaScript &amp; TypeScript
         </h1>
 
         <p className={styles.heroLead}>
@@ -113,7 +113,7 @@ function HeroSection() {
             <span className={styles.statLabel}>contributors</span>
           </div>
           <div className={styles.stat}>
-            <span className={styles.statNum}>C++/C/Py/JS</span>
+            <span className={styles.statNum}>C++/C/Py/JS/TS</span>
             <span className={styles.statLabel}>bindings</span>
           </div>
         </div>
@@ -159,18 +159,18 @@ function BindingsSection() {
       docLinks: [{ href: "./docs/py", text: "Python Docs" }],
     },
     {
-      lang: "JS",
+      lang: "JS / TS",
       codeLang: "javascript",
       icon: <Globe size={22} color="var(--blue)" />,
       accentVar: "--blue-light",
       title: "npm i img2num",
-      desc: "Browser / Node. Same C++ core compiled to WebAssembly.",
+      desc: "Browser / Node. Same C++ core compiled to WebAssembly, with built-in TypeScript declarations.",
       code:
         `import { imageToUint8ClampedArray, imageToSvg } from "img2num"\n` +
         `const { pixels, width, height } = await imageToUint8ClampedArray(file);\n` +
         `const svg = await imageToSvg({ pixels, width, height });\n` +
         `await terminateWasmModule();`,
-      docLinks: [{ href: "./docs/js", text: "JavaScript Docs" }],
+      docLinks: [{ href: "./docs/js", text: "JavaScript & TypeScript Docs" }],
     },
   ];
 
@@ -222,7 +222,7 @@ function FeaturesSection() {
       color: "rgba(29,111,164,0.2)",
       icon: <Package size={18} color="#3a9ad9" />,
       title: "Zero-copy bindings",
-      desc: "Direct memory access in Python (numpy) and JS (TypedArray).",
+      desc: "Direct memory access in Python (numpy) and JavaScript/TypeScript (TypedArray).",
     },
     {
       color: "rgba(194,68,30,0.2)",
@@ -284,7 +284,7 @@ function LinksSection() {
       eyebrow: "npm",
       icon: <Layers size={16} color="var(--blue)" />,
       title: "img2num",
-      desc: "Node.js and browser ready.",
+      desc: "Node.js and browser ready, with TypeScript types included.",
       to: "https://www.npmjs.com/package/img2num",
     },
     {
