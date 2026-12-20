@@ -173,7 +173,7 @@ jobs:
           DH="${{ env.DH_IMAGE }}"
           EVENT="${{ github.event_name }}"
           BRANCH="${GITHUB_REF_NAME}"
-          # Dockerfile-gpu.dev image, only published alongside :latest
+          # Dockerfile-gpu.dev image: published as :gpu-dev from dev, and as :gpu alongside :latest
           GPU_TAGS=""
 
           if [[ "$EVENT" == "issue_comment" ]]; then
@@ -192,6 +192,7 @@ jobs:
           elif [[ "$BRANCH" == "dev" ]]; then
             CLEAN_CORE_TAG="dev"
             TAGS="${GHCR}:dev,${GHCR}:latest-dev,${DH}:dev"
+            GPU_TAGS="${GHCR}:gpu-dev,${DH}:gpu-dev"
             CACHE_REF="${GHCR}:buildcache-dev"
 
           elif [[ "$BRANCH" == "main" ]]; then
@@ -225,7 +226,7 @@ jobs:
         if: steps.meta.outputs.gpu_tags != ''
         run: echo "build_date=$(date -u +"%Y-%m-%dT%H:%M:%SZ")" >> $GITHUB_OUTPUT
 
-      # Layered on the image pushed above, pinned by digest so a concurrent push to :latest can't race it.
+      # Layered on the image pushed above, pinned by digest so a concurrent push to the same tag can't race it.
       - name: Build & Push GPU Docker image
         if: steps.meta.outputs.gpu_tags != ''
         uses: docker/build-push-action@bcafcacb16a39f128d818304e6c9c0c18556b85f

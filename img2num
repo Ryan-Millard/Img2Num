@@ -55,8 +55,9 @@ shift || true
 # Config
 # ---------------------------------------------------------------------------
 IMG2NUM_DEFAULT_IMAGE="ryanmillard/img2num-dev:dev"
-# No GPU image is published, so GPU mode defaults to the one built by `./img2num build --gpu`.
-IMG2NUM_DEFAULT_GPU_IMAGE="img2num-dev:gpu"
+# --gpu switches to this image by itself. CI publishes it from `dev`, layered on the image above, and it is pulled
+# the same way; when it can't be pulled it is built locally from Dockerfile-gpu.dev instead (see run_in_container).
+IMG2NUM_DEFAULT_GPU_IMAGE="ryanmillard/img2num-dev:gpu-dev"
 IMG2NUM_STATE_FILE="$(dirname "$0")/.img2num-state"
 
 # ---------------------------------------------------------------------------
@@ -208,6 +209,61 @@ pull_gpu_base_image() {
   docker pull "$base" || echo "Warning: could not pull $base; using the local copy if there is one." >&2
 }
 
+# docker-compose.gpu.yml has a build section, so `compose up` builds the GPU image from Dockerfile-gpu.dev when it
+# is neither available locally nor pullable. This stamps that build and refreshes its base image first.
+prepare_gpu_image_build() {
+  BUILD_DATE="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+  GIT_SHA="$(git rev-parse HEAD 2>/dev/null || true)"
+  export BUILD_DATE GIT_SHA
+  pull_gpu_base_image
+}
+
+# Warns when the GPU image in use was built from a different version of Dockerfile-gpu.dev than this checkout's.
+# Local GPU images are only built when missing, so an old one keeps being reused after the Dockerfile changes and
+# silently lacks the newer GPU setup (e.g. the Mesa dzn driver that WSL2 needs); Dawn then falls back to a software
+# rasterizer. Compares Dockerfile-gpu.dev at the commit the image was built from (its
+# org.opencontainers.image.revision label, stamped from GIT_SHA) with the one at HEAD.
+# A published image built from a commit ahead of this checkout is newer, not outdated, so that case stays quiet.
+warn_if_gpu_image_outdated() {
+  local image="$1"
+  local repo_dir label_format is_gpu_image image_rev status
+
+  repo_dir="$(dirname "$0")"
+
+  label_format='{{ index .Config.Labels "org.img2num.gpu" }}'
+  is_gpu_image="$(docker image inspect --format "$label_format" "$image" 2>/dev/null || true)"
+  if [ "$is_gpu_image" != "true" ]; then
+    return 0
+  fi
+
+  label_format='{{ index .Config.Labels "org.opencontainers.image.revision" }}'
+  image_rev="$(docker image inspect --format "$label_format" "$image" 2>/dev/null || true)"
+  # Built without GIT_SHA (or with something that isn't a commit hash): nothing to compare against.
+  if [[ ! "$image_rev" =~ ^[0-9a-fA-F]{7,64}$ ]]; then
+    return 0
+  fi
+
+  # Outside a git checkout (e.g. a source archive) there is no history to compare with.
+  if ! git -C "$repo_dir" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    return 0
+  fi
+
+  # The image comes from this checkout's commit or from a later one (e.g. :gpu-dev while this branch is behind dev).
+  if git -C "$repo_dir" merge-base --is-ancestor HEAD "$image_rev" 2>/dev/null; then
+    return 0
+  fi
+
+  # `git diff --quiet` exits 1 when the file differs between the two commits. Any other failure means the
+  # comparison isn't possible (e.g. the image's commit isn't in this clone), so stay quiet.
+  status=0
+  git -C "$repo_dir" diff --quiet "$image_rev" HEAD -- Dockerfile-gpu.dev 2>/dev/null || status=$?
+  if [ "$status" -eq 1 ]; then
+    echo "Warning: $image was built from a different version of Dockerfile-gpu.dev (commit ${image_rev:0:7})" >&2
+    echo "         than this checkout's, so its GPU setup may be incomplete." >&2
+    echo "         Build this checkout's version with: ./img2num build --gpu" >&2
+  fi
+}
+
 # ---------------------------------------------------------------------------
 # Container helpers
 # ---------------------------------------------------------------------------
@@ -225,12 +281,8 @@ run_in_container() {
     pull_policy="missing"
     if ! docker image inspect "$image" >/dev/null 2>&1; then
       if [ "$IMG2NUM_GPU" -eq 1 ]; then
-        # docker-compose.gpu.yml has a build section, so `compose up` builds the missing image.
         echo "Local image $image not found; building it from Dockerfile-gpu.dev..." >&2
-        BUILD_DATE="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
-        GIT_SHA="$(git rev-parse HEAD 2>/dev/null || true)"
-        export BUILD_DATE GIT_SHA
-        pull_gpu_base_image
+        prepare_gpu_image_build
       else
         echo "Error: local image $image not found." >&2
         echo "Run: ./img2num build" >&2
@@ -241,6 +293,16 @@ run_in_container() {
     pull_policy="always"
   else
     pull_policy="$(load_pull_policy "$image")"
+  fi
+
+  # A registry GPU image that isn't here yet is pulled by `compose up`. When it can't be pulled (e.g. :gpu-dev
+  # before CI has published it, or no network), Compose builds it from Dockerfile-gpu.dev under the same name.
+  if [ "$IMG2NUM_GPU" -eq 1 ] && [[ "$image" != img2num-dev:* ]] \
+    && ! docker image inspect "$image" >/dev/null 2>&1 \
+    && ! docker manifest inspect "$image" >/dev/null 2>&1; then
+    echo "$image can't be pulled (not published yet, or the registry is unreachable)." >&2
+    echo "Building it locally from Dockerfile-gpu.dev instead..." >&2
+    prepare_gpu_image_build
   fi
 
   if [ "$IMG2NUM_GPU" -eq 1 ] && docker image inspect "$image" >/dev/null 2>&1 \
@@ -259,6 +321,10 @@ run_in_container() {
   if [ -z "$(compose ps -q --status running dev 2>/dev/null)" ]; then
     echo "Error: container 'dev' is not running." >&2
     exit 1
+  fi
+  # Checked after `up`, so a freshly pulled or built image is the one inspected.
+  if [ "$IMG2NUM_GPU" -eq 1 ]; then
+    warn_if_gpu_image_outdated "$image"
   fi
   # No TTY in GitHub Actions
   compose exec ${CI:+-T} dev "$@"
@@ -355,11 +421,16 @@ case "$MODE" in
 
     if [ "$IMG2NUM_GPU" -eq 1 ]; then
       # The base can come from `-- --build-arg IMG2NUM_BASE_IMAGE=...` or the IMG2NUM_BASE_IMAGE env var.
+      # Only --build-arg values count: `--label IMG2NUM_BASE_IMAGE=...` and the like don't set the base image.
       BASE_IMAGE=""
+      PREV_ARG=""
       for arg in "${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"}"; do
-        if [[ "$arg" == IMG2NUM_BASE_IMAGE=* ]]; then
+        if [ "$PREV_ARG" = "--build-arg" ] && [[ "$arg" == IMG2NUM_BASE_IMAGE=* ]]; then
           BASE_IMAGE="${arg#IMG2NUM_BASE_IMAGE=}"
+        elif [[ "$arg" == --build-arg=IMG2NUM_BASE_IMAGE=* ]]; then
+          BASE_IMAGE="${arg#--build-arg=IMG2NUM_BASE_IMAGE=}"
         fi
+        PREV_ARG="$arg"
       done
       if [ -z "$BASE_IMAGE" ] && [ -n "${IMG2NUM_BASE_IMAGE:-}" ]; then
         BASE_IMAGE="$IMG2NUM_BASE_IMAGE"
@@ -493,6 +564,11 @@ Flags:
                         or set the IMG2NUM_BASE_IMAGE env var. Registry base images are re-pulled on each GPU build.
                         For run/exec/sh, adds docker-compose.gpu.yml (needs the NVIDIA Container Toolkit).
                         Under WSL2, also adds docker-compose.wsl.yml (/dev/dxg, /usr/lib/wsl, LD_LIBRARY_PATH).
+                        It also switches to the GPU image by itself, so no image flag is needed: by default
+                        $IMG2NUM_DEFAULT_GPU_IMAGE, pulled like the normal image and built locally from
+                        Dockerfile-gpu.dev when it can't be pulled. After ./img2num build --gpu the local
+                        img2num-dev:gpu is used instead (rebuild it after Dockerfile-gpu.dev changes).
+                        Go back to the published image with: ./img2num sh --dh-img gpu-dev
                         Persisted (with build/run/exec/sh): later commands keep GPU access until --no-gpu.
                           E.g.: ./img2num build --gpu && ./img2num sh
   --no-gpu              Disable GPU access (and persist that).

@@ -65,8 +65,9 @@ $RemainingArgs = $FilteredArgs.ToArray()
 # Config
 # ---------------------------------------------------------------------------
 $IMG2NUM_DEFAULT_IMAGE = "ryanmillard/img2num-dev:dev"
-# No GPU image is published, so GPU mode defaults to the one built by `./img2num.ps1 build --gpu`.
-$IMG2NUM_DEFAULT_GPU_IMAGE = "img2num-dev:gpu"
+# --gpu switches to this image by itself. CI publishes it from `dev`, layered on the image above, and it is pulled
+# the same way; when it can't be pulled it is built locally from Dockerfile-gpu.dev instead (see Run-InContainer).
+$IMG2NUM_DEFAULT_GPU_IMAGE = "ryanmillard/img2num-dev:gpu-dev"
 $IMG2NUM_STATE_FILE = Join-Path $PSScriptRoot ".img2num-state"
 
 # ---------------------------------------------------------------------------
@@ -75,6 +76,7 @@ $IMG2NUM_STATE_FILE = Join-Path $PSScriptRoot ".img2num-state"
 
 # Sets KEY=value in the state file, replacing an existing KEY= line or appending one.
 function Set-StateValue {
+    [CmdletBinding(SupportsShouldProcess = $true)]
     param(
         [string]$Key,
         [string]$Value
@@ -105,7 +107,9 @@ function Set-StateValue {
         $newContent += "$Key=$Value"
     }
 
-    Set-Content -Path $IMG2NUM_STATE_FILE -Value $newContent -Encoding UTF8
+    if ($PSCmdlet.ShouldProcess($IMG2NUM_STATE_FILE, "Set $Key=$Value")) {
+        Set-Content -Path $IMG2NUM_STATE_FILE -Value $newContent -Encoding UTF8
+    }
 }
 
 # Returns the value of KEY= from the state file, or "" if it is missing.
@@ -126,7 +130,7 @@ function Get-StateValue {
 #   1. --gpu / --no-gpu flag
 #   2. State file  (persisted from last build/run/exec/sh that used a GPU flag)
 #   3. Default: "0"
-function Load-Gpu {
+function Get-GpuMode {
     if ($IMG2NUM_GPU_FLAG) {
         return $IMG2NUM_GPU_FLAG
     }
@@ -136,7 +140,7 @@ function Load-Gpu {
     return "0"
 }
 
-$IMG2NUM_GPU = (Load-Gpu) -eq "1"
+$IMG2NUM_GPU = (Get-GpuMode) -eq "1"
 
 if ($IMG2NUM_GPU) {
     $IMG2NUM_STATE_PREFIX = "GPU_"
@@ -145,12 +149,39 @@ if ($IMG2NUM_GPU) {
     $IMG2NUM_STATE_PREFIX = ""
 }
 
+# Returns $true when Docker runs inside WSL2 (Docker Desktop's WSL2 backend, or Docker in a WSL2 distro). That is
+# the only place docker-compose.wsl.yml applies: native Linux and Hyper-V engines have no /dev/dxg to pass through.
+function Test-Wsl2DockerHost {
+    # Ask the engine itself: its kernel is "...-microsoft-standard-WSL2" when it runs inside WSL2.
+    if (Get-Command docker -ErrorAction SilentlyContinue) {
+        $kernel = docker info --format '{{.KernelVersion}}' 2>$null
+        if ($LASTEXITCODE -eq 0 -and "$kernel".Trim()) {
+            return ("$kernel" -match "microsoft")
+        }
+    }
+    # Docker didn't answer (not running yet?), so go by where this script runs, like the Bash script does.
+    if ($env:OS -eq "Windows_NT" -or $env:WSL_DISTRO_NAME) {
+        return $true
+    }
+    if (Test-Path -LiteralPath "/proc/version") {
+        $procVersion = Get-Content -LiteralPath "/proc/version" -Raw -ErrorAction SilentlyContinue
+        return ("$procVersion" -match "microsoft")
+    }
+    return $false
+}
+
+# Commands that go through Docker Compose (the others never need to ask Docker which host it runs on).
+$ComposeModes = @("run", "exec", "sh", "shell", "bash", "term", "terminal", "stop", "restart", "down", "purge",
+    "destroy", "logs")
+
 # GPU access layers docker-compose.gpu.yml on top of docker-compose.yml to expose NVIDIA GPUs to the container.
 $ComposeArgs = @("-f", (Join-Path $PSScriptRoot "docker-compose.yml"))
 if ($IMG2NUM_GPU) {
     $ComposeArgs += @("-f", (Join-Path $PSScriptRoot "docker-compose.gpu.yml"))
-    # WSL2 (Docker Desktop) passthrough: --device=/dev/dxg -v /usr/lib/wsl:/usr/lib/wsl -e LD_LIBRARY_PATH=/usr/lib/wsl/lib
-    $ComposeArgs += @("-f", (Join-Path $PSScriptRoot "docker-compose.wsl.yml"))
+    # WSL2 passthrough: --device=/dev/dxg -v /usr/lib/wsl:/usr/lib/wsl -e LD_LIBRARY_PATH=/usr/lib/wsl/lib
+    if ($Mode -in $ComposeModes -and (Test-Wsl2DockerHost)) {
+        $ComposeArgs += @("-f", (Join-Path $PSScriptRoot "docker-compose.wsl.yml"))
+    }
 }
 
 function Invoke-Compose {
@@ -211,6 +242,7 @@ function Get-PullPolicy {
 # Refreshes the Dockerfile-gpu.dev base image. `docker build` and compose builds otherwise reuse a stale local copy
 # (e.g. an old bullseye-based image whose apt mirrors are gone). Locally built bases can't be pulled, so they're skipped.
 function Update-GpuBaseImage {
+    [CmdletBinding(SupportsShouldProcess = $true)]
     param([string]$BaseImage)
 
     if (-not $BaseImage) {
@@ -219,11 +251,22 @@ function Update-GpuBaseImage {
     if ($BaseImage -like "img2num-dev:*") {
         return
     }
-    Write-Host "Pulling GPU base image $BaseImage..."
-    docker pull $BaseImage
-    if ($LASTEXITCODE -ne 0) {
-        Write-Warning "Could not pull $BaseImage; using the local copy if there is one."
+    if ($PSCmdlet.ShouldProcess($BaseImage, "Pull GPU base image")) {
+        Write-Host "Pulling GPU base image $BaseImage..."
+        docker pull $BaseImage
+        if ($LASTEXITCODE -ne 0) {
+            Write-Warning "Could not pull $BaseImage; using the local copy if there is one."
+        }
     }
+}
+
+# docker-compose.gpu.yml has a build section, so `compose up` builds the GPU image from Dockerfile-gpu.dev when it
+# is neither available locally nor pullable. This stamps that build and refreshes its base image first.
+function Initialize-GpuImageBuild {
+    $env:BUILD_DATE = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+    $gitSha = git rev-parse HEAD 2>$null
+    $env:GIT_SHA = if ($LASTEXITCODE -eq 0) { "$gitSha" } else { "" }
+    Update-GpuBaseImage
 }
 
 function Test-DockerImage {
@@ -231,6 +274,58 @@ function Test-DockerImage {
 
     docker image inspect $Image *> $null
     return ($LASTEXITCODE -eq 0)
+}
+
+# Warns when the GPU image in use was built from a different version of Dockerfile-gpu.dev than this checkout's.
+# Local GPU images are only built when missing, so an old one keeps being reused after the Dockerfile changes and
+# silently lacks the newer GPU setup (e.g. the Mesa dzn driver that WSL2 needs); Dawn then falls back to a software
+# rasterizer. Compares Dockerfile-gpu.dev at the commit the image was built from (its
+# org.opencontainers.image.revision label, stamped from GIT_SHA) with the one at HEAD.
+# A published image built from a commit ahead of this checkout is newer, not outdated, so that case stays quiet.
+function Write-GpuImageOutdatedWarning {
+    param([string]$Image)
+
+    # Read labels as JSON: nested double quotes in a Go template are mangled by Windows PowerShell.
+    $labelsJson = docker image inspect --format '{{json .Config.Labels}}' $Image 2>$null
+    if ($LASTEXITCODE -ne 0 -or -not $labelsJson) {
+        return
+    }
+    $labels = ($labelsJson | Out-String) | ConvertFrom-Json
+    if (-not $labels -or $labels.'org.img2num.gpu' -ne "true") {
+        return
+    }
+
+    # Built without GIT_SHA (or with something that isn't a commit hash): nothing to compare against.
+    $imageRev = "$($labels.'org.opencontainers.image.revision')"
+    if ($imageRev -notmatch '^[0-9a-fA-F]{7,64}$') {
+        return
+    }
+
+    # Outside a git checkout (e.g. a source archive) there is no history to compare with.
+    if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+        return
+    }
+    git -C $PSScriptRoot rev-parse --is-inside-work-tree *> $null
+    if ($LASTEXITCODE -ne 0) {
+        return
+    }
+
+    # The image comes from this checkout's commit or from a later one (e.g. :gpu-dev while this branch is behind dev).
+    git -C $PSScriptRoot merge-base --is-ancestor HEAD $imageRev 2>$null
+    if ($LASTEXITCODE -eq 0) {
+        return
+    }
+
+    # `git diff --quiet` exits 1 when the file differs between the two commits. Any other failure means the
+    # comparison isn't possible (e.g. the image's commit isn't in this clone), so stay quiet.
+    $diffArgs = @("-C", $PSScriptRoot, "diff", "--quiet", $imageRev, "HEAD", "--", "Dockerfile-gpu.dev")
+    git @diffArgs 2>$null
+    if ($LASTEXITCODE -eq 1) {
+        $shortRev = $imageRev.Substring(0, 7)
+        Write-Warning "$Image was built from a different version of Dockerfile-gpu.dev (commit $shortRev)"
+        Write-Warning "than this checkout's, so its GPU setup may be incomplete."
+        Write-Warning "Build this checkout's version with: ./img2num.ps1 build --gpu"
+    }
 }
 
 # ---------------------------------------------------------------------------
@@ -244,62 +339,100 @@ function Run-InContainer {
 
     $image = Load-Image
 
-    # Locally built images don't exist on any registry, so never try to pull them.
-    if ($image -like "img2num-dev:*") {
-        $pullPolicy = "missing"
-        if (-not (Test-DockerImage -Image $image)) {
-            if ($IMG2NUM_GPU) {
-                # docker-compose.gpu.yml has a build section, so `compose up` builds the missing image.
-                Write-Host "Local image $image not found; building it from Dockerfile-gpu.dev..."
-                $env:BUILD_DATE = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
-                $gitSha = git rev-parse HEAD 2>$null
-                $env:GIT_SHA = if ($LASTEXITCODE -eq 0) { "$gitSha" } else { "" }
-                Update-GpuBaseImage
+    # Compose reads the variables set below from the environment. Unlike the Bash script's exports, `$env:`
+    # changes outlive this script when it is run directly in a PowerShell session, and the next run would then
+    # treat IMG2NUM_IMAGE as a caller-supplied override. So the caller's values are put back afterwards.
+    $envNames = @("IMG2NUM_IMAGE", "IMG2NUM_PULL_POLICY", "BUILD_DATE", "GIT_SHA")
+    $savedEnv = @{}
+    foreach ($name in $envNames) {
+        # $null when the variable isn't set
+        $savedEnv[$name] = [Environment]::GetEnvironmentVariable($name)
+    }
+
+    try {
+        # Locally built images don't exist on any registry, so never try to pull them.
+        if ($image -like "img2num-dev:*") {
+            $pullPolicy = "missing"
+            if (-not (Test-DockerImage -Image $image)) {
+                if ($IMG2NUM_GPU) {
+                    Write-Host "Local image $image not found; building it from Dockerfile-gpu.dev..."
+                    Initialize-GpuImageBuild
+                } else {
+                    Write-Error "Error: local image $image not found."
+                    Write-Host "Run: ./img2num.ps1 build"
+                    exit 1
+                }
+            }
+        } elseif ($IMG2NUM_IMAGE_SOURCE_SET) {
+            $pullPolicy = "always"
+        } else {
+            $pullPolicy = Get-PullPolicy -Image $image
+        }
+
+        # A registry GPU image that isn't here yet is pulled by `compose up`. When it can't be pulled (e.g. :gpu-dev
+        # before CI has published it, or no network), Compose builds it from Dockerfile-gpu.dev under the same name.
+        if ($IMG2NUM_GPU -and $image -notlike "img2num-dev:*" -and -not (Test-DockerImage -Image $image)) {
+            docker manifest inspect $image *> $null
+            if ($LASTEXITCODE -ne 0) {
+                Write-Host "$image can't be pulled (not published yet, or the registry is unreachable)."
+                Write-Host "Building it locally from Dockerfile-gpu.dev instead..."
+                Initialize-GpuImageBuild
+            }
+        }
+
+        if ($IMG2NUM_GPU -and (Test-DockerImage -Image $image)) {
+            # Read labels as JSON: nested double quotes in a Go template are mangled by Windows PowerShell.
+            $labelsJson = docker image inspect --format '{{json .Config.Labels}}' $image 2>$null
+            $isGpuImage = $false
+            if ($LASTEXITCODE -eq 0 -and $labelsJson) {
+                $labels = ($labelsJson | Out-String) | ConvertFrom-Json
+                if ($labels -and $labels.'org.img2num.gpu' -eq "true") {
+                    $isGpuImage = $true
+                }
+            }
+            if (-not $isGpuImage) {
+                Write-Warning "$image was not built from Dockerfile-gpu.dev; Dawn may not see the NVIDIA GPU."
+            }
+        }
+
+        Save-State -Image $image -PullPolicy $pullPolicy
+        if ($IMG2NUM_GPU_FLAG) {
+            Set-StateValue -Key "GPU" -Value $IMG2NUM_GPU_FLAG
+        }
+        $env:IMG2NUM_IMAGE = $image
+        $env:IMG2NUM_PULL_POLICY = $pullPolicy
+
+        Invoke-Compose up -d dev
+        if ($LASTEXITCODE -ne 0) {
+            # Don't fall through to `exec`: an older container (e.g. the non-GPU one) may still be running.
+            $upExitCode = $LASTEXITCODE
+            Write-Error "Error: could not start container 'dev' (docker compose up exited with code $upExitCode)."
+            exit $upExitCode
+        }
+
+        $ps = Invoke-Compose ps -q --status running dev 2>$null
+        if ([string]::IsNullOrWhiteSpace("$ps")) {
+            Write-Error "Error: container 'dev' is not running."
+            exit 1
+        }
+
+        # Checked after `up`, so a freshly pulled or built image is the one inspected.
+        if ($IMG2NUM_GPU) {
+            Write-GpuImageOutdatedWarning -Image $image
+        }
+
+        # No TTY in GitHub Actions
+        $tty = if ($env:CI) { @("-T") } else { @() }
+        Invoke-Compose exec @tty dev @CmdArgs
+    } finally {
+        foreach ($name in $envNames) {
+            if ($null -eq $savedEnv[$name]) {
+                Remove-Item -Path "Env:\$name" -ErrorAction SilentlyContinue
             } else {
-                Write-Error "Error: local image $image not found."
-                Write-Host "Run: ./img2num.ps1 build"
-                exit 1
+                Set-Item -Path "Env:\$name" -Value $savedEnv[$name]
             }
         }
-    } elseif ($IMG2NUM_IMAGE_SOURCE_SET) {
-        $pullPolicy = "always"
-    } else {
-        $pullPolicy = Get-PullPolicy -Image $image
     }
-
-    if ($IMG2NUM_GPU -and (Test-DockerImage -Image $image)) {
-        # Read labels as JSON: nested double quotes in a Go template are mangled by Windows PowerShell.
-        $labelsJson = docker image inspect --format '{{json .Config.Labels}}' $image 2>$null
-        $isGpuImage = $false
-        if ($LASTEXITCODE -eq 0 -and $labelsJson) {
-            $labels = ($labelsJson | Out-String) | ConvertFrom-Json
-            if ($labels -and $labels.'org.img2num.gpu' -eq "true") {
-                $isGpuImage = $true
-            }
-        }
-        if (-not $isGpuImage) {
-            Write-Warning "$image was not built from Dockerfile-gpu.dev; Dawn may not see the NVIDIA GPU."
-        }
-    }
-
-    Save-State -Image $image -PullPolicy $pullPolicy
-    if ($IMG2NUM_GPU_FLAG) {
-        Set-StateValue -Key "GPU" -Value $IMG2NUM_GPU_FLAG
-    }
-    $env:IMG2NUM_IMAGE = $image
-    $env:IMG2NUM_PULL_POLICY = $pullPolicy
-
-    Invoke-Compose up -d dev
-
-    $ps = Invoke-Compose ps -q --status running dev 2>$null
-    if ([string]::IsNullOrWhiteSpace("$ps")) {
-        Write-Error "Error: container 'dev' is not running."
-        exit 1
-    }
-
-    # No TTY in GitHub Actions
-    $tty = if ($env:CI) { @("-T") } else { @() }
-    Invoke-Compose exec @tty dev @CmdArgs
 }
 
 # ---------------------------------------------------------------------------
@@ -395,9 +528,16 @@ switch ($Mode) {
         if ($IMG2NUM_GPU) {
             # The base can come from `-- --build-arg IMG2NUM_BASE_IMAGE=...` or the IMG2NUM_BASE_IMAGE env var
             # (handy on Windows, where PowerShell may swallow `--`).
+            # Only --build-arg values count: `--label IMG2NUM_BASE_IMAGE=...` and the like don't set the base image.
             $baseImage = ""
+            $prevArg = ""
             foreach ($a in $passThroughArgs) {
-                if ($a -like "IMG2NUM_BASE_IMAGE=*") { $baseImage = $a.Substring("IMG2NUM_BASE_IMAGE=".Length) }
+                if ($prevArg -ceq "--build-arg" -and $a -clike "IMG2NUM_BASE_IMAGE=*") {
+                    $baseImage = $a.Substring("IMG2NUM_BASE_IMAGE=".Length)
+                } elseif ($a -clike "--build-arg=IMG2NUM_BASE_IMAGE=*") {
+                    $baseImage = $a.Substring("--build-arg=IMG2NUM_BASE_IMAGE=".Length)
+                }
+                $prevArg = $a
             }
             if (-not $baseImage -and $env:IMG2NUM_BASE_IMAGE) {
                 $baseImage = $env:IMG2NUM_BASE_IMAGE
@@ -527,12 +667,18 @@ Flags:
                           E.g.: ./img2num.ps1 sh --ghcr-img dev
                            Resolves Docker image to ghcr.io/ryan-millard/img2num-dev:dev
   --gpu                 Enable NVIDIA GPU access (for Dawn/WebGPU via Vulkan).
-                          For build, uses Dockerfile-gpu.dev and defaults the tag to $IMG2NUM_DEFAULT_GPU_IMAGE.
+                          For build, uses Dockerfile-gpu.dev and defaults the tag to img2num-dev:gpu.
                           The GPU image is layered on ryanmillard/img2num-dev:latest; to use a local base:
                             ./img2num.ps1 build --gpu -- --build-arg IMG2NUM_BASE_IMAGE=img2num-dev:local
                           or set the IMG2NUM_BASE_IMAGE env var. Registry base images are re-pulled on each GPU build.
-                          For run/exec/sh, adds docker-compose.gpu.yml (needs the NVIDIA Container Toolkit) and
-                          docker-compose.wsl.yml (WSL2 GPU passthrough: /dev/dxg, /usr/lib/wsl, LD_LIBRARY_PATH).
+                          For run/exec/sh, adds docker-compose.gpu.yml (needs the NVIDIA Container Toolkit).
+                          When Docker runs in WSL2 (e.g. Docker Desktop), also adds docker-compose.wsl.yml
+                          (/dev/dxg, /usr/lib/wsl, LD_LIBRARY_PATH).
+                          It also switches to the GPU image by itself, so no image flag is needed: by default
+                          $IMG2NUM_DEFAULT_GPU_IMAGE, pulled like the normal image and built locally from
+                          Dockerfile-gpu.dev when it can't be pulled. After ./img2num.ps1 build --gpu the local
+                          img2num-dev:gpu is used instead (rebuild it after Dockerfile-gpu.dev changes).
+                          Go back to the published image with: ./img2num.ps1 sh --dh-img gpu-dev
                           Persisted (with build/run/exec/sh): later commands keep GPU access until --no-gpu.
                             E.g.: ./img2num.ps1 build --gpu; ./img2num.ps1 sh
   --no-gpu              Disable GPU access (and persist that).

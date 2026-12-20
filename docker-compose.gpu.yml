@@ -3,9 +3,10 @@
 #   https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html
 services:
   dev:
-    # No GPU image is published; default to the one built by `./img2num build --gpu`.
-    # If that image doesn't exist yet, Compose builds it from Dockerfile-gpu.dev (pull_policy: missing),
-    # layered on IMG2NUM_BASE_IMAGE (the Dockerfile.dev image).
+    # Defaults to the local image built by `./img2num build --gpu`. If that image doesn't exist yet, Compose
+    # builds it from Dockerfile-gpu.dev (pull_policy: missing), layered on IMG2NUM_BASE_IMAGE (the Dockerfile.dev
+    # image). CI only publishes a prebuilt GPU image (`:gpu`) from `main`, so that one can't be the default until
+    # the first one exists.
     image: ${IMG2NUM_IMAGE:-img2num-dev:gpu}
     pull_policy: ${IMG2NUM_PULL_POLICY:-missing}
     build:
