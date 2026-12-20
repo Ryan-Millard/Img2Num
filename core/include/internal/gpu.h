@@ -72,9 +72,15 @@ class GPU {
 
   public:
     // makes a single global instance that other files can reference
+    //
+    // Heap-allocated and never destroyed ON PURPOSE! A `static GPU` would release the WebGPU
+    // instance during static destruction at process exit, and Dawn would then tear down its
+    // backend (on Vulkan: destroy the VkInstance and unload the Vulkan library) while the process
+    // is shutting down. That teardown segfaulted. This is not a growing leak: the object is
+    // allocated once and the OS reclaims it when the process ends.
     static GPU& getClassInstance() {
-        static GPU gpuInstance;
-        return gpuInstance;
+        static GPU* gpuInstance = new GPU();
+        return *gpuInstance;
     }
 
     // Device and queue belonging to the calling thread
@@ -278,10 +284,24 @@ class GPU {
             IMG2NUM_LOG_WARN("Fatal: Could not get WebGPU Adapter. Falling back to CPU.");
             return nullptr;
         }
-        if (wgpu::AdapterInfo info; adapter.GetInfo(&info) != wgpu::Status::Success ||
-                                    info.backendType == wgpu::BackendType::Null) {
+        wgpu::AdapterInfo info;
+        if (adapter.GetInfo(&info) != wgpu::Status::Success ||
+            info.backendType == wgpu::BackendType::Null) {
             IMG2NUM_LOG_WARN("No usable WebGPU adapter found. Falling back to CPU.");
             return nullptr;
+        }
+
+        // Name the adapter. Dawn also returns CPU rasterizers (e.g. llvmpipe), which would
+        // otherwise be indistinguishable from a real GPU in the logs.
+        IMG2NUM_LOG_INFO(
+            "Adapter: {} | {}",
+            std::string_view(info.device.data ? info.device.data : "", info.device.length),
+            std::string_view(
+                info.description.data ? info.description.data : "", info.description.length
+            )
+        );
+        if (info.adapterType == wgpu::AdapterType::CPU) {
+            IMG2NUM_LOG_WARN("WebGPU adapter is a software rasterizer, not a GPU.");
         }
         return adapter;
     }
