@@ -58,9 +58,9 @@ and run the app again:
 - `config.min_thickness` sets the minimum region thickness in pixels. Thinner
   regions are merged into their neighbours instead of becoming separate SVG
   shapes. `0` turns this filter off.
-- `min_cluster_area` (the 5th argument in `step_by_step`) sets the minimum
+- `min_cluster_area` (the 10th argument in `step_by_step`) sets the minimum
   colour area. Smaller colour areas are merged into their neighbours; a higher
-  value removes more small patches.
+  value removes more small patches. (`min_thickness` is the 11th argument.)
 
 To build your own app, follow the same order: load with `stbi_load`, call the
 C++ API, then write the result with `stbi_write_png` or `std::ofstream`.
