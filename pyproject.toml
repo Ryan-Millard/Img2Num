@@ -154,7 +154,7 @@ dev = [
     "img2num_dev_scripts",
     "img2num_benchmarks",
     "docspec>=2.2.1,<3",
-    "docspec-python>=2.2.1,<3",
+    "docspec-python>=2.2.2,<3",
     "pybind11-stubgen>=2.5.5,<4",
     "pydoc-markdown>=4.8.2,<5",
     "pytest>=8,<10",
