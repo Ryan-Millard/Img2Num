@@ -23,7 +23,7 @@ CIELAB ($L^*a^*b^*$) solves this, making it critical for accurate Bilateral Filt
 * **$a^*$ (Green-Red):** Negative to Positive floats.
 * **$b^*$ (Blue-Yellow):** Negative to Positive floats.
 
-:::info Example
+:::info[Example]
 A mathematical difference of the same magnitude looks stronger in green than in blue.
 
 import ColorSwatch from '@site/src/components/ColorSwatch';
