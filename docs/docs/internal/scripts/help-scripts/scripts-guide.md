@@ -58,7 +58,8 @@ A minimal example:
 
 - The validator enforces a strict 1:1 mapping; every `scripts` entry must have a corresponding `scriptsInfo` entry and vice versa.
   - This ensures the scripts are properly documented.
-    :::
+
+:::
 
 ## Adding or updating scripts
 
