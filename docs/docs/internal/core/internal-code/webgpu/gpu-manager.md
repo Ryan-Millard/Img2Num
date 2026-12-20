@@ -40,7 +40,7 @@ The `emscripten_sleep(10)` loop is required in WebAssembly builds to yield the m
 promises resolving the WebGPU hardware can actually fire.
 :::
 
-:::danger Not Thread-Safe
+:::danger[Not Thread-Safe]
 This implementation is a simple singleton that is not thread-safe.
 
 If you require a thread-safe singleton for this job, please first open an issue for it.

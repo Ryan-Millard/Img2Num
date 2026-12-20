@@ -10,7 +10,7 @@ sidebar_position: 8
 4. **Discrete manipulations match implementation** — convolution via multiplication in frequency domain, frequency-domain filters (Gaussian, high/low-pass) operate on bins.
 5. **Compatibility with image processing conventions** — 2D DFT is separable: apply 1D DFT across rows then columns (or vice versa); per-channel processing is straightforward.
 
-:::note Practical consequences to document in the repo
+:::note[Practical consequences to document in the repo]
 
 - Zero-padding to reduce circular convolution effects.
 - Windowing to reduce spectral leakage.

@@ -136,7 +136,7 @@ This is the foundation for FFT-based convolution, image kernels, Gaussian blurs,
 
 Fourier Transforms can be avoided, but avoiding them often results in more significant drawbacks - motivating their use.
 
-:::warning Time Complexity
+:::warning[Time Complexity]
 One of the most important concerns about not using them is the resultant time complexity of functions.
 :::
 

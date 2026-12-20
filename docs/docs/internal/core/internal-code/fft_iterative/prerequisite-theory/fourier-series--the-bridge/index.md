@@ -137,7 +137,7 @@ This is exactly how $X_k$ encodes both **strength** and **timing** of each harmo
 
 - $f_0 = 1/T$ is the **fundamental frequency**, the lowest frequency of the periodic signal.
 
-:::note Intuition
+:::note[Intuition]
 Every periodic signal can be “built” by adding together these harmonics. The series tells us exactly how much of each harmonic is present.
 :::
 
@@ -171,7 +171,7 @@ $$
   - $|X_k|$ gives the amplitude of the $k^\text{th}$ harmonic.
   - $\arg(X_k)$ gives its phase (how much it’s shifted in time).
 
-:::tip Visual analogy
+:::tip[Visual analogy]
 Imagine projecting your signal onto each sine/cosine component — the integral tells you the “shadow” of the signal along that harmonic.
 :::
 
