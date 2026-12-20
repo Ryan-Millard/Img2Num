@@ -55,16 +55,21 @@
  * bytes. Passing RGB (3 bytes/pixel) or grayscale (1 byte/pixel) buffers may cause
  * buffer overflows and corrupted memory.
  *
- * Img2Num plans to add support for RGB and grayscale images in the future, however we currently do not support them.
- * Note that SVG conversion functions (img2num_image_to_svg() and img2num_labels_to_svg()) use only the RGB channels and discard alpha, rendering paths as fully opaque.
+ * Img2Num plans to add support for RGB and grayscale images in the future,
+ * however we currently do not support them. Note that SVG conversion functions
+ * (img2num_image_to_svg() and img2num_labels_to_svg()) use only the RGB channels
+ * and discard alpha, rendering paths as fully opaque; choose an appropriate
+ * background or avoid these conversions for transparent images.
  *
  * \subsection memory_sec Memory Ownership
- * Functions that return strings, such as img2num_image_to_svg() and
- * img2num_labels_to_svg(), allocate the returned `char*` via `malloc()`.
+ * img2num_image_to_svg() and img2num_labels_to_svg() allocate their returned
+ * `char*` via `malloc()`.
  * **The caller owns the returned string and must release it using `free()`.**
  *
- * Note that img2num_get_last_error_message() returns a borrowed pointer to
- * thread-local storage; **do not free this pointer**.
+ * By contrast, img2num_get_last_error_message() returns a borrowed pointer to
+ * thread-local storage; **do not free this pointer**. The pointer may become
+ * invalid on the next img2num_get_last_error_message() call on the same thread
+ * or when that thread exits.
  *
  * \subsection error_sec Error Handling
  * When a function fails (e.g. returns `NULL`), error details can be retrieved

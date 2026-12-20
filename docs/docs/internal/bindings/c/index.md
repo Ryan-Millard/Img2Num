@@ -13,7 +13,7 @@ The **Img2Num C Bindings** provide a C-friendly interface to the core Img2Num im
 
 ## Overview
 
-The bindings wrap the underlying C++ functions (from [`core/`](../../core)) in a C interface using `extern "C"`. 
+The bindings wrap the underlying C++ functions (from [`core/`](../../core)) in a C interface using `extern "C"`.
 
 :::caution[Buffer Format: RGBA Only]
 All Img2Num functions operate on raw row-major image buffers (`uint8_t*`) and strictly require **RGBA format (4 bytes per pixel)**. A buffer of size `width * height` requires `(size_t)width * (size_t)height * 4` bytes. Passing RGB (3 bytes/pixel) or grayscale (1 byte/pixel) buffers will cause out-of-bounds memory corruption.
@@ -32,20 +32,35 @@ All Img2Num functions operate on raw row-major image buffers (`uint8_t*`) and st
 
 Each function is fully documented with Doxygen and mirrors the corresponding C++ function in `core/include/img2num.h`.
 
+## Building the C Bindings
+
+```bash title="Run this in the root of the project"
+cmake -B build .
+cmake --build build
+cmake --install build
+```
+
+> `cmake --install build` might need elevated permissions, but that shouldn't be a problem in the Docker container.
+
+* The library is installed under `lib/` and headers under `include/cimg2num`.
+* Ensure that the core `Img2Num` library is built and accessible.
+
 ## Memory Ownership
 
-Functions that return a dynamic string (`char*`), such as `img2num_image_to_svg()` and `img2num_labels_to_svg()`, allocate the returned buffer via `malloc()`. 
+`img2num_image_to_svg()` and `img2num_labels_to_svg()` allocate their returned `char*` strings via `malloc()`.
 
 **The caller owns the returned string and must release it using `free()`.**
 
-Note that `img2num_get_last_error_message()` returns a borrowed pointer to thread-local storage; **callers must not free this pointer**.
+By contrast, `img2num_get_last_error_message()` returns a borrowed pointer to thread-local storage; **callers must not free this pointer**. The pointer may become invalid on the next `img2num_get_last_error_message()` call on the same thread or when that thread exits.
 
 ## Error Handling
 
 Error codes and diagnostic messages are managed through `<cimg2num/img2num_error_t.h>`:
 - `img2num_get_last_error()` — Returns the last `img2num_error_t` status code (`IMG2NUM_OK`, `IMG2NUM_ERROR_BAD_ALLOC`, `IMG2NUM_ERROR_INVALID_ARGUMENT`, etc.).
-- `img2num_get_last_error_message()` — Returns a borrowed human-readable string describing the error (thread-local; do not free).
+- `img2num_get_last_error_message()` — Returns a borrowed human-readable string describing the error (thread-local; do not free). It may become invalid on the next call on the same thread or when that thread exits.
 - `img2num_clear_last_error()` — Resets the thread-local error state.
+
+If `img2num_image_to_svg()` returns `NULL` while `img2num_get_last_error()` is `IMG2NUM_OK`, this indicates an allocation failure for the output string buffer.
 
 ## CMake Integration
 
@@ -57,6 +72,10 @@ target_link_libraries(your_app PRIVATE CImg2Num::CImg2Num)
 ```
 
 ## Usage Example
+
+:::important[Proper Examples]
+See the [`example-apps/`](https://github.com/Ryan-Millard/Img2Num/tree/main/example-apps/) folder for the most up-to-date usage examples.
+:::
 
 ```c title="Converting an RGBA image to SVG using the C API"
 #include <cimg2num.h>
