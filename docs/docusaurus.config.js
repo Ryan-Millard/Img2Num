@@ -189,6 +189,7 @@ const config = {
           { from: "/docs/faq", to: "/faq" },
           { from: "/docs/core-concepts", to: "/docs/glossary" },
           { from: "/example-apps", to: "/showcase" },
+          { from: "/docs/js/docs", to: "/docs/js/bindings" },
         ],
       },
     ],
