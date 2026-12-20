@@ -40,12 +40,31 @@
  * - **Libraries** are installed to `lib/`
  * - **Headers** are installed to `include/cimg2num/`
  *
- * Link against `CImg2Num` in your CMake project:
+ * Link against `CImg2Num` in your CMake project. Using `add_subdirectory()` is
+ * recommended because Dawn WebGPU is built in-tree and linked automatically:
  *
  * \code{.cmake}
- * find_package(CImg2Num REQUIRED)
- * target_link_libraries(your_app PRIVATE CImg2Num::CImg2Num)
+ * # Option 1: In-tree / Git submodule (recommended — links Dawn automatically)
+ * project(your_app LANGUAGES C CXX)
+ * add_subdirectory(Img2Num)
+ * target_link_libraries(your_app PRIVATE CImg2Num)
+ *
+ * # Option 2: Installed static package (requires Threads and Dawn WebGPU)
+ * project(your_app LANGUAGES C CXX)
+ * find_package(Threads REQUIRED)
+ * find_package(Dawn REQUIRED)
+ * find_package(CImg2Num CONFIG REQUIRED)
+ * target_link_libraries(your_app PRIVATE CImg2Num::CImg2Num dawn::webgpu_dawn)
  * \endcode
+ *
+ * \note `CImg2Num` is implemented in C++, so `LANGUAGES C CXX` is required for
+ * the C++ runtime. In addition, static `Img2Num` builds link `dawn::webgpu_dawn`
+ * via `BUILD_INTERFACE` only and `Img2NumConfig.cmake` does not call
+ * `find_dependency(Dawn)` or `find_dependency(Threads)`. Static consumers using an
+ * installed package (`find_package(CImg2Num)`) for GPU-backed functions such as
+ * img2num_image_to_svg() must provide `Threads` and link `dawn::webgpu_dawn`
+ * separately (note: pre-built release archives do not include Dawn), or build
+ * from source via `add_subdirectory()`.
  *
  * \section usage_sec Usage Example
  *
