@@ -1,23 +1,35 @@
-add_subdirectory(
-  "${PROJECT_SOURCE_DIR}/third_party/tests"
-  "${CMAKE_CURRENT_BINARY_DIR}/catch2_build"
-  EXCLUDE_FROM_ALL
-)
-
 list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/third_party/tests/extras")
 include(Catch)
 
-add_executable(core_cpu_tests
-  smoke_test.cpp
-)
+# Every .cpp in this folder is compiled into the test executable, so a new test
+# file is picked up without editing this list.
+file(GLOB CORE_TEST_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp")
 
-target_include_directories(core_cpu_tests BEFORE PRIVATE
+add_executable(core_function_tests ${CORE_TEST_SOURCES})
+
+target_include_directories(core_function_tests BEFORE PRIVATE
   "${PROJECT_SOURCE_DIR}/core/include"
   "${PROJECT_SOURCE_DIR}/core/src"
+  "${CMAKE_BINARY_DIR}" # embedded_shaders.h, generated for internal/gpu.h
 )
 
-target_compile_options(core_cpu_tests PRIVATE ${IMG2NUM_STRICT_CXX_FLAGS})
-target_link_libraries(core_cpu_tests PUBLIC Img2Num)
-target_link_libraries(core_cpu_tests PRIVATE Catch2::Catch2WithMain spdlog::spdlog_header_only)
+target_compile_options(core_function_tests PRIVATE ${IMG2NUM_STRICT_CXX_FLAGS})
+# Tests include internal headers, so compile them with the library's own definitions
+# (its log level) to keep the shared inline code identical.
+target_compile_definitions(core_function_tests PRIVATE
+  $<TARGET_PROPERTY:Img2Num,COMPILE_DEFINITIONS>
+)
+target_link_libraries(core_function_tests PUBLIC Img2Num)
+target_link_libraries(core_function_tests PRIVATE Catch2::Catch2WithMain spdlog::spdlog_header_only)
 
-catch_discover_tests(core_cpu_tests DISCOVERY_MODE PRE_TEST)
+# internal/gpu.h includes Dawn's headers. Img2Num links Dawn privately, and an installed
+# Dawn's imported target is only visible in core's directory, so find it again here.
+if(TARGET webgpu_dawn)
+  target_link_libraries(core_function_tests PRIVATE webgpu_dawn)
+else()
+  find_package(Threads REQUIRED)
+  find_package(Dawn REQUIRED)
+  target_link_libraries(core_function_tests PRIVATE dawn::webgpu_dawn)
+endif()
+
+catch_discover_tests(core_function_tests DISCOVERY_MODE PRE_TEST)

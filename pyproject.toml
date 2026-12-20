@@ -57,6 +57,7 @@ sdist.include = [
   "LICENSE",
   "CMakeLists.txt",
   ".versions/cmake.json",
+  ".versions/dawn.json",
   "core/**",
   "bindings/py/**",
   "packages/py/**",
@@ -104,12 +105,14 @@ package = true
 [tool.uv.workspace]
 members = [
   "scripts/py",
+  "benchmarks",
   # All example apps with "-py" suffix
   "example-apps/*-py"
 ]
 
 [tool.uv.sources]
 img2num-dev-scripts = { workspace = true }
+img2num_benchmarks = { workspace = true }
 
 [tool.ruff]
 target-version = "py310"
@@ -131,6 +134,14 @@ ignore = []
 [tool.ruff.lint.per-file-ignores]
 "**/__init__.py" = ["F401"] # Allow re-exports in __init__.py
 
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["packages/py/tests", "bindings/py/tests"]
+# importlib mode stops pytest from putting packages/py on sys.path, which would
+# shadow the installed (compiled) img2num package with the source tree.
+addopts = ["--import-mode=importlib", "-ra", "--strict-markers", "--strict-config"]
+xfail_strict = true
+
 [tool.cibuildwheel]
 build-verbosity = 1
 
@@ -141,10 +152,12 @@ test = [
 ]
 dev = [
     "img2num_dev_scripts",
+    "img2num_benchmarks",
     "docspec>=2.2.1,<3",
     "docspec-python>=2.2.1,<3",
     "pybind11-stubgen>=2.5.5,<3",
     "pydoc-markdown>=4.8.2,<5",
+    "pytest>=8,<10",
 ]
 lint = [
     "ruff>=0.15,<0.16",
