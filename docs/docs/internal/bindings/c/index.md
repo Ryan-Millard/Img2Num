@@ -68,15 +68,20 @@ Link against `CImg2Num` in your `CMakeLists.txt`. Adding `Img2Num` via `add_subd
 
 ```cmake
 # Option 1: In-tree / Git submodule (recommended — links Dawn automatically)
+cmake_minimum_required(VERSION 3.25.3)
 project(your_app LANGUAGES C CXX)
+set(IMG2NUM_BUILD_EXAMPLES OFF)
 add_subdirectory(Img2Num)
+add_executable(your_app main.c)
 target_link_libraries(your_app PRIVATE CImg2Num)
 
 # Option 2: Installed static package (requires Threads and Dawn WebGPU)
+cmake_minimum_required(VERSION 3.19)
 project(your_app LANGUAGES C CXX)
 find_package(Threads REQUIRED)
 find_package(Dawn REQUIRED)
 find_package(CImg2Num CONFIG REQUIRED)
+add_executable(your_app main.c)
 target_link_libraries(your_app PRIVATE CImg2Num::CImg2Num dawn::webgpu_dawn)
 ```
 
