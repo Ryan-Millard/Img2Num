@@ -4,7 +4,8 @@ URL: https://img2num.dev/docs/internal/core/internal-code/bilateral_filter/imple
 
 This page maps the conceptual steps of the Bilateral Filter to the concrete implementation.
 
-:::important Opacity The opacity of individual pixels in this implementation are ignored. :::
+Opacity
+The opacity of individual pixels in this implementation are ignored.
 
 ## 1. Parameters & Kernel Size
 
@@ -18,13 +19,15 @@ const int kernel_width = 2 * radius + 1;
 We primarily use σ s p a t i a l ≈ 3.0 \sigma_{spatial} \approx 3.0 σ s p a t ia l≈ 3.0 , which results in a kernel radius of 9 + the center pixel (width 19x19).
 
 1 2 3 4 5 6 7 8 9
-:::important Kernel Dimensions The filter kernel is always square; width = height = 2 * radius + 1. :::
+Kernel Dimensions
+The filter kernel is always square; width = height = 2 * radius + 1.
 
 ## 2. Computing Weights
 
 To avoid computing `std::exp` millions of times per frame, we precompute the spatial and range weights in the RGB color space and only the spatial weights in the CIELAB color space.
 
-:::note CIELAB Color Space Range Weight Computation For the CIELAB color space, the range weights are computed "on the fly" to reduce processing time. :::
+CIELAB Color Space Range Weight Computation
+For the CIELAB color space, the range weights are computed "on the fly" to reduce processing time.
 
 info
 To calculate the weights, we use `gaussian` , a simple Gaussian function that performs the calculation: exp ⁡ ( − x 2 2 σ s p a t i a l 2 ) \exp\left(-\frac{x^2}{2\sigma_{spatial}^2}\right) exp( − 2 σ s p a t ia l 2x 2 )
@@ -42,7 +45,8 @@ The distance pattern is the same for every pixel, so we calculate the distance-b
 spatial_weights[(ky + radius) * kernel_diameter + (kx + radius)] = gaussian(dist, sigma_spatial);
 ```
 
-:::note Similarity Between Color Spaces Since the color spaces (CIELAB and RGB) represent the **range component** of the image and not the spatial component, the logic here is the same regardless of the color space (x & y are the spatial component present in every image). :::
+Similarity Between Color Spaces
+Since the color spaces (CIELAB and RGB) represent the **range component** of the image and not the spatial component, the logic here is the same regardless of the color space (x & y are the spatial component present in every image).
 
 ### Range Weights
 
@@ -54,9 +58,8 @@ In the RGB color space, I ( x i ) − I ( x ) I(x_i) - I(x) I ( x i )− I ( x )
 range_lut[i] = gaussian(static_cast<double>(std::sqrt(i)), sigma_range);
 ```
 
-:::important LUT Usage We precompute a lookup table for all possible differences (0–255 for each channel, or squared Euclidean differences 0–195075) in the RGB color space because it is small enough to store.
-
-See the corresponding information block for CIELAB to see why this differs between the color spaces. :::
+LUT Usage
+We precompute a lookup table for all possible differences (0–255 for each channel, or squared Euclidean differences 0–195075) in the RGB color space because it is small enough to store. See the corresponding information block for CIELAB to see why this differs between the color spaces.
 
 #### "On the Fly" CIELAB Range Weights
 
@@ -66,16 +69,15 @@ In the CIELAB color space, the pixels are not bounded [ 0 , 255 ] [0,255] [ 0 ,2
 w_range = gaussian(dist, sigma_range);
 ```
 
-:::important "On the fly" vs. LUT In **CIELAB** , the pixels are not bounded 0–255 per channel in the same way:
-
+"On the fly" vs. LUT
+In **CIELAB** , the pixels are not bounded 0–255 per channel in the same way:
 - L: [ 0 , 100 ] [0,100] [ 0 ,100 ]
 - a: roughly [ − 128 , 127 ] [−128,127] [ − 128 ,127 ]
 - b: roughly [ − 128 , 127 ] [−128,127] [ − 128 ,127 ]
 But more importantly:
-
 1. **Continuous values:** After conversion from RGB, the values are floating-point. The differences ( ∣ L ∗ a ∗ b ∗ − L ∗ a ∗ b ∗ ∣ 2 |L^*a^*b^* - L^*a^*b^*|^2 ∣ L ∗ a ∗ b ∗− L ∗ a ∗ b ∗ ∣ 2 ) are continuous, not integers. So the LUT would need to store **all possible floating-point differences** , which is essentially impossible.
 2. **Large dynamic range:** The squared Euclidean distance in Lab can be **much larger than in 8-bit RGB** , especially when using floating-point precision. Precomputing a LUT with sufficient precision would be huge.
-3. **Precision matters:** Small errors in range weights in Lab are more noticeable because the filter is very sensitive to perceptual color distances. A coarse LUT could lead to visible artifacts. :::
+3. **Precision matters:** Small errors in range weights in Lab are more noticeable because the filter is very sensitive to perceptual color distances. A coarse LUT could lead to visible artifacts.
 
 #### RGB LUT vs CIELAB On-the-Fly Weights
 

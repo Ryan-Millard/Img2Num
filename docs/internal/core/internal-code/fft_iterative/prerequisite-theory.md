@@ -2,17 +2,13 @@
 
 URL: https://img2num.dev/docs/internal/core/internal-code/fft_iterative/prerequisite-theory
 
-:::info Prerequisites
-
+Prerequisites
 This section assumes familiarity with the below:
-
 - `Complex numbers` (including Euler's formula)
 - Basic `trigonometry and calculus`
 - Introductory concepts in `signals`
 - Systems such as `periodicity and sampling`
 No advanced math beyond these basics is required, but some intuition for time and frequency domains will be helpful.
-
-:::
 
 The list of prerequisites and helpful resources can be found below.
 

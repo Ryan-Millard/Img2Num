@@ -41,14 +41,14 @@ You can change the underlying HTML element without losing any styling.
 </GlassCard>
 ```
 
-:::tip Common HTML elements that can be used
+Common HTML elements that can be used
 
 - div (default)
 - section
 - article
 - nav
 - main
-- aside :::
+- aside
 
 ## Passing Additional Props
 

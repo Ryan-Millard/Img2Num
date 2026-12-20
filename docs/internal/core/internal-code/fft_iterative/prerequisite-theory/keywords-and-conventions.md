@@ -28,9 +28,8 @@ URL: https://img2num.dev/docs/internal/core/internal-code/fft_iterative/prerequi
 
 ## Conventions Used in This Repository (engineering / FFT)
 
-:::warning Don't mix / confuse conventions The conventions mentioned below are **not interchangeable** - once one is chosen, it absolutely must be used otherwise the Fourier Transform won't provide good outputs.
-
-Img2Num follows the engineering convention for all FFT and DFT calculations. If you intend to contribute to this area of the project's code, please make sure to familiarise yourself with it before making any changes. :::
+Don't mix / confuse conventions
+The conventions mentioned below are **not interchangeable** - once one is chosen, it absolutely must be used otherwise the Fourier Transform won't provide good outputs. Img2Num follows the engineering convention for all FFT and DFT calculations. If you intend to contribute to this area of the project's code, please make sure to familiarise yourself with it before making any changes.
 
 - Engineering - Science
 
@@ -68,4 +67,5 @@ This is the most commonly used convention, so you might see it more frequently. 
 note
 Science convention flips the sign of the exponent in forward/inverse transforms compared to the engineering convention. Some libraries (scientific computing) may follow this.
 
-:::danger Don't get confused Both are simply *conventions* . It does not matter which one you follow (unless the convention is already established wherever you are working) because they both achieve the same outcomes. :::
+Don't get confused
+Both are simply *conventions* . It does not matter which one you follow (unless the convention is already established wherever you are working) because they both achieve the same outcomes.

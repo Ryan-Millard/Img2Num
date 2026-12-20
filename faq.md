@@ -8,7 +8,7 @@ Find answers to common questions about **Img2Num** , including what it is, raste
 
 ### What is Img2Num?
 
-Img2Num is an **open-source raster-to-SVG vectorization library** . It converts raster images such as PNG and JPEG files into clean, scalable SVG graphics made from flat color regions. Unlike many image vectorization libraries that primarily target synthetic or computer-generated images, Img2Num has **first-class support** for natural images captured with a camera. The core library is written in **C++** and provides official bindings for **C** , **Python** , and **JavaScript/WebAssembly** , allowing Img2Num to be used in native applications, scripts, servers, Node.js, and web browsers.
+Img2Num is an **open-source raster-to-SVG vectorization library** . It converts raster images such as PNG and JPEG files into clean, scalable SVG graphics made from flat color regions. Unlike many image vectorization libraries that primarily target synthetic or computer-generated images, Img2Num has **first-class support** for natural images captured with a camera. The core library is written in **C++** and provides official bindings for **C** , **Python** , and **JavaScript/TypeScript (WebAssembly)** , allowing Img2Num to be used in native applications, scripts, servers, Node.js, and web browsers. The npm package ships built-in TypeScript declarations, so it works from both JavaScript and TypeScript projects.
 
 ### What is raster-to-SVG vectorization?
 
@@ -46,10 +46,10 @@ Img2Num is maintained by [Ryan Millard](https://github.com/Ryan-Millard) with co
 
 ### Which languages and platforms does Img2Num support?
 
-- **C** : A stable C ABI wrapper around the core library.
-- **C++** : The core library, consumable via CMake.
-- **Python** : Installable with `pip install img2num` , with prebuilt wheels for major platforms and full type stubs ( `.pyi` + `py.typed` ).
-- **JavaScript/TypeScript** : Installable with `npm install img2num` ; the package uses WebAssembly and can run in browsers and Node.js.
+- **C** : A stable C ABI wrapper around the core library. See theC documentation .
+- **C++** : The core library, consumable via CMake. See theC++ documentation .
+- **Python** : Installable with `pip install img2num` , with prebuilt wheels for major platforms and full type stubs ( `.pyi` + `py.typed` ). See thePython documentation .
+- **JavaScript/TypeScript** : Installable with `npm install img2num` ; the package uses WebAssembly and can run in browsers and Node.js, and it ships built-in TypeScript declarations for use from TypeScript projects. See theJavaScript & TypeScript documentation .
 
 ### Which package should I use for my project?
 
@@ -87,11 +87,14 @@ The package ships multiple build formats and the correct one is selected automat
 Node.js version
 Node >= 18 is required for the Node builds.
 
+TypeScript
+The package ships built-in TypeScript declarations (selected per build through the same exports map), so no separate `@types/img2num` package is needed in TypeScript projects.
+
 ### Are prebuilt binaries available?
 
 Prebuilt artifacts are published for every release:
 - **Python** : Wheels are published on [PyPI](https://pypi.org/project/img2num/) .
-- **JavaScript** : The package is published on [npm](https://www.npmjs.com/) .
+- **JavaScript/TypeScript** : The package is published on [npm](https://www.npmjs.com/) .
 - **C/C++** : Archives are available through [GitHub Releases](https://github.com/Ryan-Millard/Img2Num/releases) .
 note
 You only need to build Img2Num from source for development or when using an unsupported platform.
@@ -114,11 +117,11 @@ For a minimal working example, see the [example apps](https://github.com/Ryan-Mi
 
 Img2Num supports raster images conforming to the **RGBA format** , with channel values in the range **[0,255]** . For guidance on preparing and validating image inputs for Img2Num functions, see the [Img2Num documentation](https://img2num.dev/docs/) .
 
-### Which JavaScript build should I import?
+### Which JavaScript/TypeScript build should I import?
 
-The npm package's **exports map** automatically selects the appropriate build when you `import` or `require("img2num")` . You only need to select a specific build when loading Img2Num through a plain `<script>` tag. In that case, use the **IIFE** or **UMD** bundle. See the [Img2Num JavaScript documentation](https://img2num.dev/docs/js) for the CDN snippet and more details.
+The npm package's **exports map** automatically selects the appropriate build when you `import` or `require("img2num")` . You only need to select a specific build when loading Img2Num through a plain `<script>` tag. In that case, use the **IIFE** or **UMD** bundle. See the [Img2Num JavaScript & TypeScript documentation](https://img2num.dev/docs/js) for the CDN snippet and more details.
 
-### Is the Img2Num JavaScript API synchronous or asynchronous?
+### Is the Img2Num JavaScript/TypeScript API synchronous or asynchronous?
 
 The processing API is technically **asynchronous** because of its WebAssembly calls, but it blocks the main thread while waiting for the actual vectorization call to complete. You therefore do not need to manage workers or promises around the vectorization call itself. tip
 For very large images in a browser UI, consider running Img2Num inside your own Web Worker so that the main thread remains responsive.
@@ -242,7 +245,7 @@ See the [Img2Num contributing guide](https://img2num.dev/docs/contributing/) for
 Img2Num uses **Conventional Commits** such as `feat:` , `fix:` , and `docs:` , together with component scopes. This convention is important because releases are fully automated using [release‑please](https://github.com/googleapis/release-please) . Release automation reads commit messages to determine version bumps and generate changelogs for the project's four release components:
 - Core
 - C bindings
-- JavaScript
+- JavaScript/TypeScript
 - Python
 note
 A mislabeled commit can therefore result in an incorrect changelog entry or version bump.

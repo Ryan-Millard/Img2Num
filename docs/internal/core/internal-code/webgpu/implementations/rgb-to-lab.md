@@ -14,7 +14,8 @@ Standard **RGB (sRGB) is not perceptually uniform** (see example below). CIELAB 
 - **L ∗ L^* L ∗ (Lightness):** 0.0 to 100.0
 - **a ∗ a^* a ∗ (Green-Red):** Negative to Positive floats.
 - **b ∗ b^* b ∗ (Blue-Yellow):** Negative to Positive floats.
-:::info Example A mathematical difference of the same magnitude looks stronger in green than in blue.
+Example
+A mathematical difference of the same magnitude looks stronger in green than in blue.
 
 > **Top Row (left-to-right)** :
 
@@ -26,8 +27,6 @@ Standard **RGB (sRGB) is not perceptually uniform** (see example below). CIELAB 
 - red = `rgb(150, 0, 0)`
 - green = `rgb(0, 150, 0)`
 - blue = `rgb(0, 0, 150)`
-
-:::
 
 ## Implementation Details
 

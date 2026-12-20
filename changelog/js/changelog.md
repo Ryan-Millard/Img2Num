@@ -1,4 +1,4 @@
-# JavaScript - Full Changelog
+# JavaScript & TypeScript - Full Changelog
 
 URL: https://img2num.dev/changelog/js/changelog
 

@@ -1,8 +1,8 @@
-# Changelog - JavaScript (img2num-js)
+# Changelog - JavaScript & TypeScript (img2num-js)
 
 URL: https://img2num.dev/changelog/js
 
-![JavaScript](https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg)
+![JavaScript & TypeScript](https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg)
 
 ## Latest Release
 

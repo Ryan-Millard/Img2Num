@@ -88,7 +88,8 @@ it("should mark the home link as active when on home page", () => {
 });
 ```
 
-:::note CSS Modules Since CSS modules transform class names, tests check for partial class name matches using regex instead of exact class names. :::
+CSS Modules
+Since CSS modules transform class names, tests check for partial class name matches using regex instead of exact class names.
 
 ### 3. Mobile Menu Interaction Tests
 

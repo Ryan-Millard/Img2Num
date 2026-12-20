@@ -1,4 +1,4 @@
-//#region src/imageToUint8ClampedArray.js
+// src/imageToUint8ClampedArray.js
 /**
 * @packageDocumentation
 * Convenience image conversion utility to ensure type compatibility with the library.
@@ -71,8 +71,7 @@ function imageToUint8ClampedArray(file) {
 		img.src = objectUrl;
 	});
 }
-//#endregion
-//#region \0@oxc-project+runtime@0.149.0/helpers/esm/typeof.js
+// \0@oxc-project+runtime@0.161.0/helpers/esm/typeof.js
 function _typeof(o) {
 	"@babel/helpers - typeof";
 	return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o) {
@@ -81,26 +80,23 @@ function _typeof(o) {
 		return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o;
 	}, _typeof(o);
 }
-//#endregion
-//#region \0@oxc-project+runtime@0.149.0/helpers/esm/toPrimitive.js
-function toPrimitive(t, r) {
+// \0@oxc-project+runtime@0.161.0/helpers/esm/toPrimitive.js
+function toPrimitive(t, e) {
 	if ("object" != _typeof(t) || !t) return t;
-	var e = t[Symbol.toPrimitive];
-	if (void 0 !== e) {
-		var i = e.call(t, r || "default");
+	var r;
+	if ("undefined" != typeof Symbol && void 0 !== (r = t[Symbol.toPrimitive])) {
+		var i = r.call(t, e || "default");
 		if ("object" != _typeof(i)) return i;
 		throw new TypeError("@@toPrimitive must return a primitive value.");
 	}
-	return ("string" === r ? String : Number)(t);
+	return ("string" === e ? String : Number)(t);
 }
-//#endregion
-//#region \0@oxc-project+runtime@0.149.0/helpers/esm/toPropertyKey.js
+// \0@oxc-project+runtime@0.161.0/helpers/esm/toPropertyKey.js
 function toPropertyKey(t) {
 	var i = toPrimitive(t, "string");
 	return "symbol" == _typeof(i) ? i : i + "";
 }
-//#endregion
-//#region \0@oxc-project+runtime@0.149.0/helpers/esm/defineProperty.js
+// \0@oxc-project+runtime@0.161.0/helpers/esm/defineProperty.js
 function _defineProperty(e, r, t) {
 	return (r = toPropertyKey(r)) in e ? Object.defineProperty(e, r, {
 		value: t,
@@ -109,8 +105,7 @@ function _defineProperty(e, r, t) {
 		writable: !0
 	}) : e[r] = t, e;
 }
-//#endregion
-//#region build-wasm/web/img2num.js
+// build-wasm/web/img2num.js
 async function createImg2NumModule(moduleArg = {}) {
 	var Module = moduleArg;
 	var ENVIRONMENT_IS_WEB = !!globalThis.window;
@@ -278,8 +273,8 @@ async function createImg2NumModule(moduleArg = {}) {
 	var stackSave = () => _emscripten_stack_get_current();
 	var exceptionCaught = [];
 	var uncaughtExceptionCount = 0;
-	var INT53_MAX = 9007199254740992;
-	var INT53_MIN = -9007199254740992;
+	var INT53_MAX = 0x20000000000000;
+	var INT53_MIN = -0x20000000000000;
 	var bigintToI53Checked = (num) => num < INT53_MIN || num > INT53_MAX ? NaN : Number(num);
 	function ___cxa_begin_catch(ptr) {
 		ptr >>>= 0;
@@ -486,7 +481,7 @@ async function createImg2NumModule(moduleArg = {}) {
 		}
 	};
 	var _emscripten_has_asyncify = () => 1;
-	var getHeapMax = () => 4294901760;
+	var getHeapMax = () => 0xffff0000;
 	var alignMemory = (size, alignment) => Math.ceil(size / alignment) * alignment;
 	var growMemory = (size) => {
 		var pages = (size - wasmMemory.buffer.byteLength + 65535) / 65536 | 0;
@@ -503,7 +498,7 @@ async function createImg2NumModule(moduleArg = {}) {
 		if (requestedSize > maxHeapSize) return false;
 		for (var cutDown = 1; cutDown <= 4; cutDown *= 2) {
 			var overGrownHeapSize = oldSize * (1 + .2 / cutDown);
-			overGrownHeapSize = Math.min(overGrownHeapSize, requestedSize + 100663296);
+			overGrownHeapSize = Math.min(overGrownHeapSize, requestedSize + 0x6000000);
 			if (growMemory(Math.min(maxHeapSize, alignMemory(Math.max(requestedSize, overGrownHeapSize), 65536)))) return true;
 		}
 		return false;
@@ -729,9 +724,7 @@ async function createImg2NumModule(moduleArg = {}) {
 			HEAPU32[ptr + 4 >>> 2 >>> 0] = length;
 		},
 		makeStringFromStringView: (stringViewPtr) => {
-			var ptr = HEAPU32[stringViewPtr >>> 2 >>> 0];
-			var length = HEAPU32[stringViewPtr + 4 >>> 2 >>> 0];
-			return UTF8ToString(ptr, length);
+			return UTF8ToString(HEAPU32[stringViewPtr >>> 2 >>> 0], HEAPU32[stringViewPtr + 4 >>> 2 >>> 0]);
 		},
 		makeStringFromOptionalStringView: (stringViewPtr) => {
 			var ptr = HEAPU32[stringViewPtr >>> 2 >>> 0];
@@ -769,8 +762,8 @@ async function createImg2NumModule(moduleArg = {}) {
 			var rowsPerImage = HEAPU32[ptr + 12 >>> 2 >>> 0];
 			return {
 				offset: readI53FromI64(ptr),
-				bytesPerRow: bytesPerRow === 4294967295 ? void 0 : bytesPerRow,
-				rowsPerImage: rowsPerImage === 4294967295 ? void 0 : rowsPerImage
+				bytesPerRow: bytesPerRow === 0xffffffff ? void 0 : bytesPerRow,
+				rowsPerImage: rowsPerImage === 0xffffffff ? void 0 : rowsPerImage
 			};
 		},
 		makeTexelCopyBufferInfo: (ptr) => {
@@ -1502,13 +1495,13 @@ async function createImg2NumModule(moduleArg = {}) {
 				function setLimitU32IfDefined(name, basePtr, limitOffset, ignoreIfZero = false) {
 					var ptr = basePtr + limitOffset;
 					var value = HEAPU32[ptr >>> 2 >>> 0];
-					if (value != 4294967295 && (!ignoreIfZero || value != 0)) requiredLimits[name] = value;
+					if (value != 0xffffffff && (!ignoreIfZero || value != 0)) requiredLimits[name] = value;
 				}
 				function setLimitU64IfDefined(name, basePtr, limitOffset) {
 					var ptr = basePtr + limitOffset;
 					var limitPart1 = HEAPU32[ptr >>> 2 >>> 0];
 					var limitPart2 = HEAPU32[ptr + 4 >>> 2 >>> 0];
-					if (limitPart1 != 4294967295 || limitPart2 != 4294967295) requiredLimits[name] = readI53FromI64(ptr);
+					if (limitPart1 != 0xffffffff || limitPart2 != 0xffffffff) requiredLimits[name] = readI53FromI64(ptr);
 				}
 				setLimitU32IfDefined("maxTextureDimension1D", limitsPtr, 4);
 				setLimitU32IfDefined("maxTextureDimension2D", limitsPtr, 8);
@@ -1608,7 +1601,7 @@ async function createImg2NumModule(moduleArg = {}) {
 		offset >>>= 0;
 		size >>>= 0;
 		var buffer = WebGPU.getJsObject(bufferPtr);
-		if (size == 4294967295) size = void 0;
+		if (size == 0xffffffff) size = void 0;
 		var mapped;
 		try {
 			mapped = buffer.getMappedRange(offset, size);
@@ -1628,7 +1621,7 @@ async function createImg2NumModule(moduleArg = {}) {
 		size >>>= 0;
 		var buffer = WebGPU.getJsObject(bufferPtr);
 		WebGPU.Internals.bufferOnUnmaps[bufferPtr] = [];
-		if (size == 4294967295) size = void 0;
+		if (size == 0xffffffff) size = void 0;
 		WebGPU.Internals.futureInsert(futureId, buffer.mapAsync(mode, offset, size).then(() => {
 			callUserCallback(() => {
 				_emwgpuOnMapAsyncCompleted(futureId, 1, 0);
@@ -1774,7 +1767,7 @@ async function createImg2NumModule(moduleArg = {}) {
 		for (var string of getEnvStrings()) {
 			var ptr = environ_buf + bufSize;
 			HEAPU32[__environ + envp >>> 2 >>> 0] = ptr;
-			bufSize += stringToUTF8(string, ptr, Infinity) + 1;
+			bufSize += stringToUTF8(string, ptr, 1e400) + 1;
 			envp += 4;
 		}
 		return 0;
@@ -2030,9 +2023,9 @@ async function createImg2NumModule(moduleArg = {}) {
 				format: WebGPU.TextureFormat[HEAP32[descriptor + 12 >>> 2 >>> 0]],
 				dimension: WebGPU.TextureViewDimension[HEAP32[descriptor + 16 >>> 2 >>> 0]],
 				baseMipLevel: HEAPU32[descriptor + 20 >>> 2 >>> 0],
-				mipLevelCount: mipLevelCount === 4294967295 ? void 0 : mipLevelCount,
+				mipLevelCount: mipLevelCount === 0xffffffff ? void 0 : mipLevelCount,
 				baseArrayLayer: HEAPU32[descriptor + 28 >>> 2 >>> 0],
-				arrayLayerCount: arrayLayerCount === 4294967295 ? void 0 : arrayLayerCount,
+				arrayLayerCount: arrayLayerCount === 0xffffffff ? void 0 : arrayLayerCount,
 				aspect: WebGPU.TextureAspect[HEAP32[descriptor + 36 >>> 2 >>> 0]],
 				usage: HEAPU32[descriptor + 40 >>> 2 >>> 0],
 				swizzle
@@ -2891,8 +2884,7 @@ async function createImg2NumModule(moduleArg = {}) {
 	await run();
 	return Module;
 }
-//#endregion
-//#region src/wasmModule.js
+// src/wasmModule.js
 /**
 * @internal
 */
@@ -2947,8 +2939,7 @@ async function terminateWasmModule() {
 	initialized = false;
 	readyPromise = void 0;
 }
-//#endregion
-//#region src/wasmTypes.js
+// src/wasmTypes.js
 /**
 * @internal
 */
@@ -3022,8 +3013,7 @@ var WASM_TYPES = {
 		}
 	}
 };
-//#endregion
-//#region src/ccall.js
+// src/ccall.js
 /**
 * @internal
 */
@@ -3050,8 +3040,7 @@ async function ccallAsync(funcName, argsMap, returnType) {
 	const retType = returnType === "void" ? null : "number";
 	return wasmModule.ccall(funcName, retType, argTypes, [...argsMap.values()], { async: true });
 }
-//#endregion
-//#region src/wasmClient.js
+// src/wasmClient.js
 /**
 * @packageDocumentation
 * Low-level interface for calling into the WASM (Img2Num) module directly.
@@ -3116,8 +3105,7 @@ async function callWasm({ funcName, args = {}, bufferKeys = [], returnType = "vo
 		for (const { ptr } of pointers.values()) wasmModule._free(ptr);
 	}
 }
-//#endregion
-//#region src/safeWasmWrappers.js
+// src/safeWasmWrappers.js
 /**
 * @packageDocumentation
 * High-level image operations exposed via WASM.
@@ -3533,7 +3521,6 @@ var imageToSvg = async ({ pixels, width, height, sigma_spatial = 3, sigma_range 
 		returnType: "string"
 	})).returnValue };
 };
-//#endregion
 export { bilateralFilter, blackThreshold, findContours, gaussianBlur, imageToSvg, imageToUint8ClampedArray, invertImage, kmeans, terminateWasmModule, thresholdImage };
 
 //# sourceMappingURL=img2num.js.map

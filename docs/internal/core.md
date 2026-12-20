@@ -22,4 +22,5 @@ This section documents all the major headers, functions, and classes in Img2Num'
 - Example usages (e.g. using namespaces)
 - Author name & date
 - Brief summary & longer description
-:::tip Contributor Tip Keep folders self-contained and organized by feature for future scalability. :::
+Contributor Tip
+Keep folders self-contained and organized by feature for future scalability.

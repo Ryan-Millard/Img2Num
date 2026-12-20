@@ -226,7 +226,8 @@ Images, audio, and signals are discrete. Any filtering or transformation done in
 
 Fourier Transforms can be avoided, but avoiding them often results in more significant drawbacks - motivating their use.
 
-:::warning Time Complexity One of the most important concerns about not using them is the resultant time complexity of functions. :::
+Time Complexity
+One of the most important concerns about not using them is the resultant time complexity of functions.
 
 Discussing all of the drawbacks is out of scope for this documentation, but it is worth mentioning one for the sake of your understanding:
 

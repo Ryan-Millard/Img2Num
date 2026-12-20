@@ -1,4 +1,4 @@
-# Img2Num JavaScript Requirements
+# Img2Num JavaScript & TypeScript Requirements
 
 URL: https://img2num.dev/docs/js/requirements
 
@@ -41,3 +41,4 @@ import wasmUrl from "img2num/wasm?url";
 - In plain Node, `require.resolve("img2num/wasm")` gives the absolute path on disk.
 - The package declares `sideEffects` so unused code can be tree-shaken safely.
 - No runtime JS dependencies are required — the package is pure JS + WASM. ( `webgpu` for Node is optional, as above.)
+- **TypeScript:** the package ships built-in type declarations for its ESM and CJS builds, so TypeScript projects need no additional `@types` package.

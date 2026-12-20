@@ -37,7 +37,8 @@ cmake --install build
 
 ## Usage Example
 
-:::important Proper Examples See the [`example-apps/`](https://github.com/Ryan-Millard/Img2Num/tree/main/example-apps/) folder for the most up-to-date usage examples. :::
+Proper Examples
+See the [`example-apps/`](https://github.com/Ryan-Millard/Img2Num/tree/main/example-apps/) folder for the most up-to-date usage examples.
 
 Applying basic image processing operations using the Python API
 

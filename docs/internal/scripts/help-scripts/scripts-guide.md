@@ -4,7 +4,8 @@ URL: https://img2num.dev/docs/internal/scripts/help-scripts/scripts-guide
 
 This page describes the changes introduced in [PR #135 — Add `scriptsInfo` metadata and CI validation for script documentation](https://github.com/Ryan-Millard/Img2Num/pull/135) and documents how to use the new `scriptsInfo` metadata, the `validate-scripts` tool, the refactored `help` CLIs, and the CI integration that validates script documentation on PRs.
 
-:::info Short Summary Package-level `scriptsInfo` is now the single source of truth for documenting custom npm scripts. The repo includes a `validate-scripts` check in `ci.yml` that enforces a strict 1:1 mapping between `scripts` and `scriptsInfo` . The `help` CLIs were refactored to read this metadata and a GitHub Actions workflow runs this validation on script-related changes and can annotate PRs when validation fails. :::
+Short Summary
+Package-level `scriptsInfo` is now the single source of truth for documenting custom npm scripts. The repo includes a `validate-scripts` check in `ci.yml` that enforces a strict 1:1 mapping between `scripts` and `scriptsInfo` . The `help` CLIs were refactored to read this metadata and a GitHub Actions workflow runs this validation on script-related changes and can annotate PRs when validation fails.
 
 ## What's in this page
 
@@ -44,7 +45,7 @@ scriptsInfo comes before scripts to serve as a clearer interface to anyone viewi
 }
 ```
 
-:::note Notes on the schema used in this PR:
+Notes on the schema used in this PR:
 
 - `scriptsInfo` is an object whose keys exactly match the `scripts` keys in `package.json` .
 - Each script entry may include:
@@ -54,7 +55,7 @@ scriptsInfo comes before scripts to serve as a clearer interface to anyone viewi
 - `args` — an array describing positional or named args the script accepts.
 - The validator enforces a strict 1:1 mapping; every `scripts` entry must have a corresponding `scriptsInfo` entry and vice versa.
 
-- This ensures the scripts are properly documented. :::
+- This ensures the scripts are properly documented.
 
 ## Adding or updating scripts
 
@@ -102,11 +103,11 @@ This ensures documentation for scripts can't be accidentally left out of a PR.
 
 ## Refactored `help` CLI
 
-:::info The old `help.js` was refactored to:
+The old `help.js` was refactored to:
 
 - Read `scripts` and `scriptsInfo` from `package.json` (the source of truth).
 - Delegate the fuzzy listing/search UI to a shared orchestrator ( `scripts/lib/cli-fuzzy.js` ).
-- Support multi-line descriptions and CLI args rendering. :::
+- Support multi-line descriptions and CLI args rendering.
 
 ### Usage Examples
 

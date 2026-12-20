@@ -23,6 +23,5 @@ The `init_gpu()` function handles the asynchronous handshake with the browser or
 note
 The `emscripten_sleep(10)` loop is required in WebAssembly builds to yield the main thread back to the browser so the JavaScript promises resolving the WebGPU hardware can actually fire.
 
-:::danger Not Thread-Safe This implementation is a simple singleton that is not thread-safe.
-
-If you require a thread-safe singleton for this job, please first open an issue for it. :::
+Not Thread-Safe
+This implementation is a simple singleton that is not thread-safe. If you require a thread-safe singleton for this job, please first open an issue for it.

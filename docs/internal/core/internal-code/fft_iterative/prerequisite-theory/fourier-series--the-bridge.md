@@ -247,7 +247,8 @@ plt.show()
 The real and imaginary parts tell you **how much cosine and sine** of that frequency are in the signal. Combining them using Pythagoras gives the **amplitude** , and the angle gives the **phase** , which shifts the waveform in time. This is exactly how X k X_k X k encodes both **strength** and **timing** of each harmonic.
 
 - f 0 = 1 / T f_0 = 1/T f 0= 1/ T is the **fundamental frequency** , the lowest frequency of the periodic signal.
-:::note Intuition Every periodic signal can be "built" by adding together these harmonics. The series tells us exactly how much of each harmonic is present. :::
+Intuition
+Every periodic signal can be "built" by adding together these harmonics. The series tells us exactly how much of each harmonic is present.
 
 ### Real Fourier Series Form
 
@@ -268,7 +269,8 @@ X k = 1 T ∫ 0 T x ( t ) ⋅ e − j 2 π k f 0 t d t X_k = \frac{1}{T} \int_{0
 - In practice:
 - ∣ X k ∣ |X_k| ∣ X k ∣ gives the amplitude of the k th k^\text{th} k th harmonic.
 - arg ⁡ ( X k ) \arg(X_k) ar g ( X k ) gives its phase (how much it's shifted in time).
-:::tip Visual analogy Imagine projecting your signal onto each sine/cosine component — the integral tells you the "shadow" of the signal along that harmonic. :::
+Visual analogy
+Imagine projecting your signal onto each sine/cosine component — the integral tells you the "shadow" of the signal along that harmonic.
 
 tip
 a k a_k a k and b k b_k b k can be converted to amplitude and phase using:

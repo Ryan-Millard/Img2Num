@@ -126,6 +126,92 @@ Equivalent to:
 ./img2num sh --img ghcr.io/ryan-millard/img2num-dev:latest
 ```
 
+## Using an NVIDIA GPU
+
+This section matters for work on the WebGPU code paths of the native builds. You can ignore this section if you don't plan to work on those parts of the project.
+
+By default the [`Dockerfile.dev`](https://github.com/Ryan-Millard/Img2Num/blob/main/Dockerfile.dev) container has no GPU, so native builds run their WebGPU code on a software renderer ( `llvmpipe` ). The `--gpu` flag gives the container access to your NVIDIA GPU instead. Browser and WASM builds are unaffected because they always use your browser's GPU via interfaces that are already accessible.
+
+### Requirements
+
+- An NVIDIA GPU with up-to-date drivers.
+- **Linux:** the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) .
+- **Windows:** Docker Desktop with the WSL 2 backend, or Docker Engine inside a WSL 2 distribution with the NVIDIA Container Toolkit installed.
+
+### Turn it on
+
+- Linux / WSL 2 - Windows CMD - PowerShell
+Paste this in your terminal
+
+```bash
+./img2num sh --gpu
+```
+
+Paste this in your terminal
+
+```bat
+.\img2num.bat sh --gpu
+```
+
+Paste this in your terminal
+
+```powershell
+.\img2num.ps1 sh --gpu
+```
+
+`--gpu` is the only flag you need. It gives the container access to the GPU and switches to the GPU image ( `img2num-dev:gpu` ) by itself. The first run builds that image from `Dockerfile-gpu.dev` , which takes a few minutes.
+
+The setting is remembered: later commands keep using the GPU until you turn it off again with `--no-gpu` .
+
+```bash
+./img2num sh --no-gpu
+```
+
+### Check that it works
+
+`nvidia-smi` is not enough
+`nvidia-smi` working inside the container only shows that the GPU is visible. It does **not** show that WebGPU is using it: Img2Num silently falls back to the software renderer when Vulkan cannot reach the GPU.
+
+Inside the container, ask Vulkan which devices it can see:
+
+Run inside the Docker container
+
+```bash
+vulkaninfo --summary
+```
+
+| `deviceName` in the output | Meaning | `NVIDIA GeForce ...` | Working (Linux). | `Microsoft Direct3D12 (NVIDIA GeForce ...)` | Working (Windows / WSL 2). | Only `llvmpipe (LLVM ...)` | Not working: only the software renderer exists. 
+
+Then confirm that Img2Num itself picked the GPU. Build with logging enabled and run an example app:
+
+Run inside the Docker container
+
+```bash
+just cmake build Release INFO
+just console-cpp path/to/image.jpg
+```
+
+The log contains an `Adapter:` line that names the device and driver in use, for example `Adapter: Microsoft Direct3D12 (NVIDIA GeForce RTX ...) | Dozen: Mesa ...` under WSL 2. If it names `llvmpipe` and is followed by a warning that the adapter "is a software rasterizer", the GPU is not being used.
+
+### Keeping the GPU image up to date
+
+The local GPU image is only built when it is missing, so it does **not** pick up later changes to `Dockerfile-gpu.dev` by itself. The script warns you when the image was built from a different version of that file. Rebuild it with:
+
+```bash
+./img2num build --gpu
+```
+
+### How it works
+
+- `--gpu` layers `docker-compose.gpu.yml` on top of `docker-compose.yml` , which asks Docker for the NVIDIA GPU and switches to the image built from `Dockerfile-gpu.dev` .
+- Under WSL 2 the script also adds `docker-compose.wsl.yml` . NVIDIA ships no Vulkan driver for WSL 2, so the GPU is reached through Mesa's `dzn` driver (Vulkan on Direct3D 12) instead. That driver is not a conformant Vulkan implementation: it is fine for development, but confirm GPU-specific results on native Linux before relying on them.
+- GPU and non-GPU modes remember their images separately, so switching with `--gpu` / `--no-gpu` also switches images.
+
+### Troubleshooting
+
+- **`could not select device driver "nvidia"`** : Docker cannot find the NVIDIA runtime. Install the NVIDIA Container Toolkit (Linux), or enable the WSL 2 backend in Docker Desktop (Windows).
+- **`vulkaninfo` only lists `llvmpipe`** : rebuild the GPU image with `./img2num build --gpu` . An image built before the last change to `Dockerfile-gpu.dev` can lack the driver setup your platform needs.
+
 ## More commands
 
 The script also supports commands such as:

@@ -46,10 +46,10 @@ CIELAB channels have different ranges:
 - **b*** : approximately `[-128, 127]` (blue-yellow)
 distance LAB = Δ L 2 + Δ a 2 + Δ b 2 \text{distance}_{\text{LAB}} = \sqrt{\Delta L^2 + \Delta a^2 + \Delta b^2} distance LAB= Δ L 2+Δ a 2+Δ b 2Maximum theoretical distance:
 
-max LAB = 100 2 + 255 2 + 255 2 ≈ 373.56 \text{max}_{\text{LAB}} = \sqrt{100^2 + 255^2 + 255^2} \approx 373.56 max LAB= 10 0 2+25 5 2+25 5 2≈ 373.56:::important Key Insight In practice, most real-world pixel differences are **much smaller** than the maximum possible distance. CIELAB distances for neighboring pixels are typically smaller than RGB distances due to:
-
+max LAB = 100 2 + 255 2 + 255 2 ≈ 373.56 \text{max}_{\text{LAB}} = \sqrt{100^2 + 255^2 + 255^2} \approx 373.56 max LAB= 10 0 2+25 5 2+25 5 2≈ 373.56Key Insight
+In practice, most real-world pixel differences are **much smaller** than the maximum possible distance. CIELAB distances for neighboring pixels are typically smaller than RGB distances due to:
 1. **Numerical compression** from the RGBLAB conversion
-2. **Perceptual scaling** — LAB is designed to reflect human vision, which perceives smaller differences :::
+2. **Perceptual scaling** — LAB is designed to reflect human vision, which perceives smaller differences
 
 ## Sigma_range Behavior Differences
 
@@ -88,11 +88,11 @@ if (color_space === COLOR_SPACE_RGB) {
 }
 ```
 
-:::important Scaling Factor The scaling factor of **~4.18** is empirically derived and works well for natural images. However:
-
+Scaling Factor
+The scaling factor of **~4.18** is empirically derived and works well for natural images. However:
 - It's **not universal** — depends on image statistics
 - It's **not mandatory** — the different behaviors are valid features of each color space
-- **Advanced users** may want different sigma_range values for each space :::
+- **Advanced users** may want different sigma_range values for each space
 
 ### Visual Example
 
@@ -172,11 +172,11 @@ k = E [ d R G B ] E [ d L A B ] k = \frac{\mathbb{E}[d_{RGB}]}{\mathbb{E}[d_{LAB
 - **Slower but optimized** : Conversion is done once; only distance calculation repeated
 **Performance Impact** : CIELAB is typically **2-4× slower** than RGB, depending on image size and kernel radius.
 
-:::tip Optimization Note Future optimizations may include:
-
+Optimization Note
+Future optimizations may include:
 - Taylor/Horner polynomial approximations for `exp(-x²)`
 - SIMD vectorization for distance calculations
-- Adaptive LUT for CIELAB (with quantization) :::
+- Adaptive LUT for CIELAB (with quantization)
 
 ## Implementation Details
 

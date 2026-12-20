@@ -18,23 +18,19 @@ e j θ = cos ⁡ θ + j sin ⁡ θ e^{j\theta} = \cos\theta + j\sin\theta e j θ
 
 - Positive and negative frequencies in the Fourier transform correspond to these two rotational directions.
 - In real-valued signals, the positive and negative frequency components are complex conjugates, ensuring the time-domain signal remains real.
-:::important The sign choice must be consistent between the forward and inverse transforms
-
+The sign choice must be consistent between the forward and inverse transforms
 The sign of the exponent in the Fourier kernel does not matter in isolation — what matters is that:
-
 1. One transform (forward or inverse) uses the positive exponent.
 2. The other transform uses the negative exponent.
 This ensures that the inverse transform *undoes* the phasor rotation applied by the forward transform.
-For example: if the forward FT uses the positive exponent (counterclockwise rotation), the inverse FT must use the negative exponent (clockwise rotation) to reverse that rotation and return to the original time-domain signal. :::
+For example: if the forward FT uses the positive exponent (counterclockwise rotation), the inverse FT must use the negative exponent (clockwise rotation) to reverse that rotation and return to the original time-domain signal.
 
-:::danger Common pitfalls
-
+Common pitfalls
 Rotational direction conventions differ between mathematics (typically counterclockwise as positive) and many science/engineering contexts (often clockwise as positive).
 This means that:
-
 - Mathematical treatments often use e + j 2 π f t e^{+j 2\pi f t} e + j 2 π f t (counterclockwise) in the forward FT.
 - Engineering treatments often use e − j 2 π f t e^{-j 2\pi f t} e − j 2 π f t (clockwise) in the forward FT.
-Both are correct as long as the forward and inverse transforms use opposite signs. :::
+Both are correct as long as the forward and inverse transforms use opposite signs.
 
 **Conclusion**
 

@@ -23,9 +23,8 @@ In practice, we compute approximate transforms digitally using the DFT/FFT, whic
 
 #### Figure 1: Gaussian pulse in time domain (top) and magnitude of its CFT (bottom)
 
-![Gaussian pulse CFT](/assets/images/cft_gaussian-67cfe69b82143b1f1381ed96b7e2406b.png):::danger You may have missed this In previous sections, frequency-domain graphs showed the magnitude on the y-axis. Here, |X(f)| represents the same concept: the amplitude of each frequency component.
-
-∣ X ( f ) ∣ |X(f)| ∣ X ( f ) ∣ is the same as what we referred to as **"magnitude"** in the previous sections. :::
+![Gaussian pulse CFT](/assets/images/cft_gaussian-67cfe69b82143b1f1381ed96b7e2406b.png)You may have missed this
+In previous sections, frequency-domain graphs showed the magnitude on the y-axis. Here, |X(f)| represents the same concept: the amplitude of each frequency component. ∣ X ( f ) ∣ |X(f)| ∣ X ( f ) ∣ is the same as what we referred to as **"magnitude"** in the previous sections.
 
 View Figure 1's code
 ```python

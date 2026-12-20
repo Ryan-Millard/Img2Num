@@ -14,13 +14,13 @@ URL: https://img2num.dev/docs/internal/example-apps/react-js/components/GlassSwi
 - ⌨️ **Keyboard navigation** - Tab to focus, Enter/Space to toggle
 - 🎭 **Smooth animations** - 0.3s ease transitions
 - 🛡️ **Type-safe** - PropTypes validation included
-:::tip Best Use Cases Perfect for:
-
+Best Use Cases
+Perfect for:
 - **Theme toggles** - Light/dark mode switching
 - **Feature flags** - Enable/disable features
 - **Settings switches** - User preferences and configurations
 - **Boolean states** - Any on/off toggle requirement
-See the Examples section for practical implementations. :::
+See the Examples section for practical implementations.
 
 ## Installation & Dependencies
 
@@ -131,7 +131,8 @@ The component uses CSS modules for scoped styling:
 **CSS Custom Properties:**
 
 - `--size: 32px` - Controls switch dimensions (width = 2× size)
-:::info Customization To override styles, target these classes in your own CSS or use inline styles on the wrapper element. :::
+Customization
+To override styles, target these classes in your own CSS or use inline styles on the wrapper element.
 
 ## Accessibility
 

@@ -38,6 +38,10 @@ Run this in your terminal
 bun add img2num
 ```
 
+## TypeScript
+
+No extra setup is needed for TypeScript: the `img2num` package ships its own type declarations (selected per build through the package's `exports` map), so there is no separate `@types/img2num` package to install. Imports such as `import { imageToSvg } from "img2num"` are fully typed in both ESM and CommonJS TypeScript projects. See the [console-ts-esm example app](https://github.com/Ryan-Millard/Img2Num/tree/main/example-apps/console-ts-esm) for a strict-TypeScript usage example.
+
 ## Using a CDN
 
 ### jsDelivr

@@ -6,9 +6,8 @@ This section of Img2Num is a centralized hub for developers, contributors, and c
 
 Whether you are looking for WebAssembly APIs, React component details, or utility functions, this section serves as your authoritative guide.
 
-:::warning Not Public API The content here is for **internal use only** , meaning that it won't be useful if you are looking to use the library in your own project.
-
-TheIntroduction Page will help you find the correct part of the site for you. :::
+Not Public API
+The content here is for **internal use only** , meaning that it won't be useful if you are looking to use the library in your own project. TheIntroduction Page will help you find the correct part of the site for you.
 
 ## Purpose
 

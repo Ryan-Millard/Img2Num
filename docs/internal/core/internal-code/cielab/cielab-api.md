@@ -134,7 +134,8 @@ void lab_to_rgb(
 
 #### Out-of-Gamut Handling
 
-:::warning Out-of-Gamut Colors Not all LAB colors are representable in sRGB. Colors outside the sRGB gamut are clamped to the nearest valid RGB value, which may result in color shifts or loss of hue. :::
+Out-of-Gamut Colors
+Not all LAB colors are representable in sRGB. Colors outside the sRGB gamut are clamped to the nearest valid RGB value, which may result in color shifts or loss of hue.
 
 #### Example
 
