@@ -1,7 +1,10 @@
 #include <catch2/catch_test_macros.hpp>
 #include <cimg2num.h>
+#include <cimg2num/img2num_error_t.h>
 #include <cstdlib>
 #include <cstring>
+#include <img2num/Error.h>
+#include <stdexcept>
 #include <string>
 
 TEST_CASE("C ABI labels_to_svg returns valid SVG") {
@@ -53,4 +56,20 @@ TEST_CASE("C ABI ImageToSvgConfig default matches library defaults") {
 
     // 0 = CIE LAB
     REQUIRE(config.color_space == 0);
+}
+
+// Every C wrapper runs its core call through img2num::clear_last_error_and_catch, so an
+// exception caught there is what the C error getters have to report.
+TEST_CASE("C ABI error getters report the error caught at the C++ boundary") {
+    const std::string diagnostic {"example invalid-argument diagnostic"};
+
+    img2num::clear_last_error_and_catch([&] { throw std::invalid_argument(diagnostic); });
+
+    REQUIRE(img2num_get_last_error() == IMG2NUM_ERROR_INVALID_ARGUMENT);
+    REQUIRE(img2num_get_last_error_message() == diagnostic);
+
+    img2num_clear_last_error();
+
+    REQUIRE(img2num_get_last_error() == IMG2NUM_OK);
+    REQUIRE(std::string(img2num_get_last_error_message()).empty());
 }

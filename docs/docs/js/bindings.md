@@ -1,3 +1,10 @@
+---
+title: Img2Num JavaScript Bindings
+sidebar_label: Bindings
+description: How the Img2Num JavaScript/TypeScript binding wraps the WASM core for browsers and Node.js, and how it handles WASM memory, the module lifecycle, and errors.
+keywords: [Img2Num, JavaScript bindings, TypeScript, WASM, WebAssembly, Emscripten, Node.js, WASM memory, module lifecycle, error handling]
+---
+
 # Bindings
 
 The JavaScript/TypeScript binding wraps Img2Num's WASM core in a clean, async API and ships built-in TypeScript declarations for typed use from TypeScript projects. It runs in browsers and Node.js. Every call

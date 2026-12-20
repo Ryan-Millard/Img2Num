@@ -141,10 +141,21 @@ Try one of our [example-apps](https://img2num.dev/showcase/)!
 ### C and C++
 
 > [!TIP]
-> You can install the library from our GitHub releases:
+> Follow the installation guide to add Img2Num to a CMake project:
 >
-> - [C](https://github.com/Ryan-Millard/Img2Num/releases?q=bindings-c&expanded=true)
-> - [C++](https://github.com/Ryan-Millard/Img2Num/releases?q=cpp&expanded=true)
+> - [C](https://img2num.dev/docs/c/installation/)
+> - [C++](https://img2num.dev/docs/cpp/installation/)
+
+<!-- TODO: remove after fixing #851 -->
+> [!WARNING]
+> The pre-built
+> [C](https://github.com/Ryan-Millard/Img2Num/releases?q=bindings-c&expanded=true)
+> and
+> [C++](https://github.com/Ryan-Millard/Img2Num/releases?q=cpp&expanded=true)
+> packages on GitHub Releases cannot link `image_to_svg` or the other
+> GPU-backed functions yet
+> ([#851](https://github.com/Ryan-Millard/Img2Num/issues/851)). Use the Git
+> submodule method from the guide until that issue is closed.
 
 <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/c/c-original.svg" width="28" alt="C" />
 
