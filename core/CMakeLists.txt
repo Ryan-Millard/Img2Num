@@ -223,7 +223,7 @@ else()
 endif()
 
 # --- Install targets for packaging ---
-
+if (NOT EMSCRIPTEN)
 # GNU ar / llvm-ar: use an MRI script. ADDLIB copies members directly,
 # so Dawn objects with duplicate names don't overwrite each other
 # (which `ar x` + repack would do).
@@ -245,7 +245,7 @@ add_custom_command(TARGET Img2Num POST_BUILD
           -P "${CMAKE_CURRENT_BINARY_DIR}/img2num_merge.cmake"
   COMMENT "Bundling Dawn into Img2Num"
   VERBATIM)
-
+endif()
 
 write_basic_package_version_file(
   "${CMAKE_CURRENT_BINARY_DIR}/Img2NumConfigVersion.cmake"
