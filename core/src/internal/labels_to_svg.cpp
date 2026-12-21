@@ -153,6 +153,27 @@ std::string contourToSVGPath(const std::vector<Point>& contour) {
     return path.str();
 }
 
+namespace {
+// Compact only the fixed two-decimal coordinates, after the existing rounding.
+std::string trimPathDecimals(std::string path) {
+    size_t written = 0;
+    for (size_t i = 0; i < path.size();) {
+        if (path[i] == '.' && i + 3 < path.size() && path[i + 1] >= '0' &&
+            path[i + 1] <= '9' && path[i + 2] == '0' && path[i + 3] == ' ') {
+            if (path[i + 1] != '0') {
+                path[written++] = '.';
+                path[written++] = path[i + 1];
+            }
+            i += 3;
+        } else {
+            path[written++] = path[i++];
+        }
+    }
+    path.resize(written);
+    return path;
+}
+} // namespace
+
 std::string contourToSVGCurve(const std::vector<QuadBezier>& curves) {
     if (curves.empty())
         return "";
@@ -169,7 +190,7 @@ std::string contourToSVGCurve(const std::vector<QuadBezier>& curves) {
 
     //  Close the path
     path << "Z";
-    return path.str();
+    return trimPathDecimals(path.str());
 }
 
 std::string contoursResultToSVG(const ColoredContours& result, const int width, const int height) {
