@@ -82,11 +82,12 @@ find_package(Threads REQUIRED)
 find_package(Dawn REQUIRED)
 find_package(CImg2Num CONFIG REQUIRED)
 add_executable(your_app main.c)
-target_link_libraries(your_app PRIVATE CImg2Num::CImg2Num dawn::webgpu_dawn)
+# List Img2Num::Img2Num before dawn::webgpu_dawn for single-pass static linkers
+target_link_libraries(your_app PRIVATE CImg2Num::CImg2Num Img2Num::Img2Num dawn::webgpu_dawn)
 ```
 
 :::note[Static Package Prerequisites]
-Because `CImg2Num` wraps a C++ library, `LANGUAGES C CXX` is required for the C++ runtime. Installed static `Img2Num` packages also do not export `dawn::webgpu_dawn` or `Threads::Threads` (`BUILD_INTERFACE`-only Dawn linkage), and pre-built release archives do not ship Dawn. Static consumers using `find_package(CImg2Num)` with `img2num_image_to_svg()` must provide `Threads` and link `dawn::webgpu_dawn` separately, or add `Img2Num` via `add_subdirectory()` (see the [C installation guide](/docs/c/installation)).
+Because `CImg2Num` wraps a C++ library, `LANGUAGES C CXX` is required for the C++ runtime. Installed static `Img2Num` packages also do not export `dawn::webgpu_dawn` or `Threads::Threads` (`BUILD_INTERFACE`-only Dawn linkage), and pre-built release archives do not ship Dawn. Static consumers using `find_package(CImg2Num)` with `img2num_image_to_svg()` must provide `Threads` and link `Img2Num::Img2Num` before `dawn::webgpu_dawn`, or add `Img2Num` via `add_subdirectory()` (see the [C installation guide](/docs/c/installation)).
 :::
 
 ## Usage Example
@@ -104,11 +105,11 @@ See the [`example-apps/`](https://github.com/Ryan-Millard/Img2Num/tree/main/exam
 int main(void) {
     const int width = 256, height = 256;
 
-    /* RGBA: 4 bytes per pixel */
+    // RGBA: 4 bytes per pixel
     uint8_t* image = calloc((size_t)width * (size_t)height * 4, 1);
     if (!image) return 1;
 
-    /* ... fill `image` with your pixel data ... */
+    // ... fill `image` with your pixel data ...
 
     img2num_ImageToSvgConfig config = img2num_ImageToSvgConfig_default();
     char* svg = img2num_image_to_svg(image, width, height, &config);
@@ -121,7 +122,7 @@ int main(void) {
     }
 
     puts(svg);
-    free(svg);   /* the caller owns the returned string */
+    free(svg);   // the caller owns the returned string
     free(image);
     return 0;
 }

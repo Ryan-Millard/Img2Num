@@ -59,7 +59,8 @@
  * find_package(Dawn REQUIRED)
  * find_package(CImg2Num CONFIG REQUIRED)
  * add_executable(your_app main.c)
- * target_link_libraries(your_app PRIVATE CImg2Num::CImg2Num dawn::webgpu_dawn)
+ * # List Img2Num::Img2Num before dawn::webgpu_dawn for single-pass static linkers
+ * target_link_libraries(your_app PRIVATE CImg2Num::CImg2Num Img2Num::Img2Num dawn::webgpu_dawn)
  * \endcode
  *
  * \note `CImg2Num` is implemented in C++, so `LANGUAGES C CXX` is required for
@@ -67,9 +68,9 @@
  * via `BUILD_INTERFACE` only and `Img2NumConfig.cmake` does not call
  * `find_dependency(Dawn)` or `find_dependency(Threads)`. Static consumers using an
  * installed package (`find_package(CImg2Num)`) for GPU-backed functions such as
- * img2num_image_to_svg() must provide `Threads` and link `dawn::webgpu_dawn`
- * separately (note: pre-built release archives do not include Dawn), or build
- * from source via `add_subdirectory()`.
+ * img2num_image_to_svg() must provide `Threads` and link `Img2Num::Img2Num` before
+ * `dawn::webgpu_dawn` (note: pre-built release archives do not include Dawn), or
+ * build from source via `add_subdirectory()`.
  *
  * \section usage_sec Usage Example
  *
@@ -111,11 +112,11 @@
  * int main(void) {
  *     const int width = 256, height = 256;
  *
- *     /* RGBA: 4 bytes per pixel */
+ *     // RGBA: 4 bytes per pixel
  *     uint8_t* image = calloc((size_t)width * (size_t)height * 4, 1);
  *     if (!image) return 1;
  *
- *     /* ... fill `image` with your pixel data ... */
+ *     // ... fill `image` with your pixel data ...
  *
  *     img2num_ImageToSvgConfig config = img2num_ImageToSvgConfig_default();
  *     char* svg = img2num_image_to_svg(image, width, height, &config);
@@ -128,7 +129,7 @@
  *     }
  *
  *     puts(svg);
- *     free(svg);   /* the caller owns the returned string */
+ *     free(svg);   // the caller owns the returned string
  *     free(image);
  *     return 0;
  * }
