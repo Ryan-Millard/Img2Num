@@ -236,15 +236,31 @@ if (NOT EMSCRIPTEN)
   file(RENAME "${TMP}" "${OUT}")
   ]=])
 
-  add_custom_command(TARGET Img2Num POST_BUILD
-    COMMAND "${CMAKE_COMMAND}"
-            "-DAR=${CMAKE_AR}"
-            "-DMRI=${CMAKE_CURRENT_BINARY_DIR}/img2num_merge_$<CONFIG>.mri"
-            "-DTMP=Img2Num.merged"
-            "-DOUT=$<TARGET_FILE:Img2Num>"
-            -P "${CMAKE_CURRENT_BINARY_DIR}/img2num_merge.cmake"
-    COMMENT "Bundling Dawn into Img2Num"
-    VERBATIM)
+  if(MSVC OR CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+    # MSVC, or clang-cl (archiver is lib.exe / llvm-lib)
+    add_custom_command(TARGET Img2Num POST_BUILD
+      COMMAND "${CMAKE_AR}" /NOLOGO /OUT:Img2Num.merged $<TARGET_FILE:Img2Num> $<TARGET_FILE:dawn::webgpu_dawn>
+      COMMAND "${CMAKE_COMMAND}" -E rename Img2Num.merged $<TARGET_FILE:Img2Num>
+      COMMENT "Bundling Dawn into Img2Num"
+      VERBATIM)
+  elseif(APPLE)
+    add_custom_command(TARGET Img2Num POST_BUILD
+      COMMAND libtool -static -no_warning_for_no_symbols
+              -o Img2Num.merged $<TARGET_FILE:Img2Num> $<TARGET_FILE:dawn::webgpu_dawn>
+      COMMAND "${CMAKE_COMMAND}" -E rename Img2Num.merged $<TARGET_FILE:Img2Num>
+      COMMENT "Bundling Dawn into Img2Num"
+      VERBATIM)
+  else()
+    add_custom_command(TARGET Img2Num POST_BUILD
+      COMMAND "${CMAKE_COMMAND}"
+              "-DAR=${CMAKE_AR}"
+              "-DMRI=${CMAKE_CURRENT_BINARY_DIR}/img2num_merge_$<CONFIG>.mri"
+              "-DTMP=Img2Num.merged"
+              "-DOUT=$<TARGET_FILE:Img2Num>"
+              -P "${CMAKE_CURRENT_BINARY_DIR}/img2num_merge.cmake"
+      COMMENT "Bundling Dawn into Img2Num"
+      VERBATIM)
+  endif()
 endif()
 
 write_basic_package_version_file(
