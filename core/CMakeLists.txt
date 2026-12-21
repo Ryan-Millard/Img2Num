@@ -105,7 +105,7 @@ block()
   add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../third_party/spdlog"
                     "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/spdlog/build/"
                     EXCLUDE_FROM_ALL)
-  target_link_libraries(Img2Num PRIVATE spdlog::spdlog_header_only)
+  target_link_libraries(Img2Num PRIVATE $<BUILD_INTERFACE:spdlog::spdlog_header_only>)
   set(IMG2NUM_LOG_LEVEL "AUTO" CACHE STRING "Compile-time spdlog level for Img2Num")
   set_property(CACHE IMG2NUM_LOG_LEVEL PROPERTY STRINGS
       AUTO TRACE DEBUG INFO WARN ERROR CRITICAL OFF)
@@ -135,7 +135,7 @@ block()
     SPDLOG_ACTIVE_LEVEL=${_IMG2NUM_SPDLOG_LEVEL}
   )
 
-  install(TARGETS spdlog_header_only EXPORT Img2NumTargets)
+  # install(TARGETS spdlog_header_only EXPORT Img2NumTargets)
 endblock()
 
 target_compile_options(Img2Num PRIVATE ${IMG2NUM_STRICT_CXX_FLAGS})
