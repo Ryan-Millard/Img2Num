@@ -224,27 +224,27 @@ endif()
 
 # --- Install targets for packaging ---
 if (NOT EMSCRIPTEN)
-# GNU ar / llvm-ar: use an MRI script. ADDLIB copies members directly,
-# so Dawn objects with duplicate names don't overwrite each other
-# (which `ar x` + repack would do).
-file(GENERATE
-  OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/img2num_merge_$<CONFIG>.mri"
-  CONTENT "CREATE Img2Num.merged\nADDLIB $<TARGET_FILE:Img2Num>\nADDLIB $<TARGET_FILE:dawn::webgpu_dawn>\nSAVE\nEND\n")
+  # GNU ar / llvm-ar: use an MRI script. ADDLIB copies members directly,
+  # so Dawn objects with duplicate names don't overwrite each other
+  # (which `ar x` + repack would do).
+  file(GENERATE
+    OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/img2num_merge_$<CONFIG>.mri"
+    CONTENT "CREATE Img2Num.merged\nADDLIB $<TARGET_FILE:Img2Num>\nADDLIB $<TARGET_FILE:dawn::webgpu_dawn>\nSAVE\nEND\n")
 
-file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/img2num_merge.cmake" [=[
-execute_process(COMMAND "${AR}" -M INPUT_FILE "${MRI}" COMMAND_ERROR_IS_FATAL ANY)
-file(RENAME "${TMP}" "${OUT}")
-]=])
+  file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/img2num_merge.cmake" [=[
+  execute_process(COMMAND "${AR}" -M INPUT_FILE "${MRI}" COMMAND_ERROR_IS_FATAL ANY)
+  file(RENAME "${TMP}" "${OUT}")
+  ]=])
 
-add_custom_command(TARGET Img2Num POST_BUILD
-  COMMAND "${CMAKE_COMMAND}"
-          "-DAR=${CMAKE_AR}"
-          "-DMRI=${CMAKE_CURRENT_BINARY_DIR}/img2num_merge_$<CONFIG>.mri"
-          "-DTMP=Img2Num.merged"
-          "-DOUT=$<TARGET_FILE:Img2Num>"
-          -P "${CMAKE_CURRENT_BINARY_DIR}/img2num_merge.cmake"
-  COMMENT "Bundling Dawn into Img2Num"
-  VERBATIM)
+  add_custom_command(TARGET Img2Num POST_BUILD
+    COMMAND "${CMAKE_COMMAND}"
+            "-DAR=${CMAKE_AR}"
+            "-DMRI=${CMAKE_CURRENT_BINARY_DIR}/img2num_merge_$<CONFIG>.mri"
+            "-DTMP=Img2Num.merged"
+            "-DOUT=$<TARGET_FILE:Img2Num>"
+            -P "${CMAKE_CURRENT_BINARY_DIR}/img2num_merge.cmake"
+    COMMENT "Bundling Dawn into Img2Num"
+    VERBATIM)
 endif()
 
 write_basic_package_version_file(
