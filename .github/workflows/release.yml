@@ -238,6 +238,20 @@ jobs:
           files: ${{ env.ARCHIVE }}
           draft: ${{ steps.component.outputs.created != 'true' }}
 
+      # TEMPORARY (testing #869): build and run a bare consumer against the package this job installed.
+      - name: Smoke-test the installed package
+        shell: bash
+        env:
+          COMPONENT: ${{ matrix.component }}
+        run: |
+          cmake -S "tests/package-consumer/$COMPONENT" -B smoke-build \
+            -DCMAKE_BUILD_TYPE=Release \
+            "-DCMAKE_PREFIX_PATH:PATH=$GITHUB_WORKSPACE/install"
+          cmake --build smoke-build --config Release
+          exe=smoke-build/my_app
+          if [[ -f smoke-build/Release/my_app.exe ]]; then exe=smoke-build/Release/my_app.exe; fi
+          "$exe"
+
   # WASM + JS
   build-js:
     needs: [release-please, core-cpp-tests]
