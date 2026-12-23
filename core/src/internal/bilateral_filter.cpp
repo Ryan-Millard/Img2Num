@@ -1,4 +1,5 @@
 #include "img2num.h"
+#include "internal/bilateral_filter_cpu.h"
 #include "internal/bilateral_filter_gpu.h"
 #include "internal/cielab.h"
 #include "internal/gpu.h"
@@ -89,10 +90,6 @@ void _process(
                     uint8_t g {image[neighbor_idx + 1]};
                     uint8_t b {image[neighbor_idx + 2]};
 
-                    double L {cie_image[neighbor_idx]};
-                    double A {cie_image[neighbor_idx + 1]};
-                    double B {cie_image[neighbor_idx + 2]};
-
                     w_space = spatial_weights[(ky + radius) * kernel_diameter + (kx + radius)];
 
                     switch (color_space) {
@@ -109,6 +106,10 @@ void _process(
                         break;
                     }
                     case COLOR_SPACE_OPTION_CIELAB: {
+                        const double L {cie_image[neighbor_idx]};
+                        const double A {cie_image[neighbor_idx + 1]};
+                        const double B {cie_image[neighbor_idx + 2]};
+
                         dL = L - L0;
                         dA = A - A0;
                         dB = B - B0;
