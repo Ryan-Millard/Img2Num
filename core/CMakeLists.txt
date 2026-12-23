@@ -222,6 +222,24 @@ else()
   endif()
 endif()
 
+# libImg2Num.a contains Dawn's objects, but a static archive cannot carry link
+# dependencies. Forward the system libraries Dawn needs to users of the installed
+# package. Keep in sync with conditional_private_platform_depends in
+# third_party/dawn/src/dawn/native/CMakeLists.txt.
+if(NOT EMSCRIPTEN)
+  set(_img2num_dawn_system_libs Threads::Threads ${CMAKE_DL_LIBS})
+  if(APPLE)
+    list(APPEND _img2num_dawn_system_libs
+      "-framework Metal" "-framework QuartzCore" "-framework IOSurface"
+      "-framework IOKit" "-framework Cocoa" "-framework Foundation")
+  elseif(WIN32)
+    list(APPEND _img2num_dawn_system_libs dxguid onecore_apiset user32)
+  endif()
+  foreach(_lib IN LISTS _img2num_dawn_system_libs)
+    target_link_libraries(Img2Num INTERFACE "$<INSTALL_INTERFACE:${_lib}>")
+  endforeach()
+endif()
+
 # --- Install targets for packaging ---
 if (NOT EMSCRIPTEN)
   # GNU ar / llvm-ar: use an MRI script. ADDLIB copies members directly,
