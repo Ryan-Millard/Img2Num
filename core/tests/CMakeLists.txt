@@ -33,3 +33,9 @@ else()
 endif()
 
 catch_discover_tests(core_function_tests DISCOVERY_MODE PRE_TEST)
+
+# The tests above link the build tree. This one builds package-consumer/ against the
+# installed package with nothing but find_package, the way a user would (issue #851).
+# The same check for the C++ as in the C package (see cmake/PackageConsumerTest.cmake).
+include("${PROJECT_SOURCE_DIR}/cmake/PackageConsumerTest.cmake")
+img2num_add_package_consumer_test(package_cpp_consumer "${CMAKE_CURRENT_SOURCE_DIR}/package-consumer")

@@ -15,3 +15,7 @@ target_link_libraries(test_cimg2num PRIVATE CImg2Num)
 target_link_libraries(test_cimg2num PRIVATE Catch2::Catch2WithMain)
 
 catch_discover_tests(test_cimg2num DISCOVERY_MODE PRE_TEST)
+
+# The same check for the C as in the C++ package (see cmake/PackageConsumerTest.cmake).
+include("${PROJECT_SOURCE_DIR}/cmake/PackageConsumerTest.cmake")
+img2num_add_package_consumer_test(package_c_consumer "${CMAKE_CURRENT_SOURCE_DIR}/package-consumer")

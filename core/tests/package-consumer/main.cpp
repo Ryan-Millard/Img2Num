@@ -22,7 +22,7 @@ int main() {
     try {
         // image_to_svg is GPU-backed, so linking it needs Dawn
         const std::string svg =
-            img2num::image_to_svg(pixels.data(), width, height, img2num::ImageToSvgConfig{});
+            img2num::image_to_svg(pixels.data(), width, height, img2num::ImageToSvgConfig {});
         std::cout << "image_to_svg returned " << svg.size() << " bytes\n";
         return svg.empty() ? 1 : 0;
     } catch (const std::exception& error) {

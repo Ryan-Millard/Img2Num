@@ -238,19 +238,38 @@ jobs:
           files: ${{ env.ARCHIVE }}
           draft: ${{ steps.component.outputs.created != 'true' }}
 
-      # TEMPORARY (testing #869): build and run a bare consumer against the package this job installed.
+      # Build and run a bare consumer against the package this job just installed (issue #851).
       - name: Smoke-test the installed package
         shell: bash
+        timeout-minutes: 15
         env:
           COMPONENT: ${{ matrix.component }}
         run: |
-          cmake -S "tests/package-consumer/$COMPONENT" -B smoke-build \
+          consumer=core/tests/package-consumer
+          if [[ "$COMPONENT" == c ]]; then consumer=bindings/c/tests/package-consumer; fi
+          cmake -S "$consumer" -B smoke-build \
             -DCMAKE_BUILD_TYPE=Release \
             "-DCMAKE_PREFIX_PATH:PATH=$GITHUB_WORKSPACE/install"
           cmake --build smoke-build --config Release
           exe=smoke-build/my_app
           if [[ -f smoke-build/Release/my_app.exe ]]; then exe=smoke-build/Release/my_app.exe; fi
           "$exe"
+
+          # TEMPORARY experiment, never fails the job:
+          #    Can other build types of a user's app use this Release-only package on Windows?
+          # The answers should show up as annotations on the run page.
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            if cmake --build smoke-build --config RelWithDebInfo && smoke-build/RelWithDebInfo/my_app.exe; then
+              echo "::notice title=RelWithDebInfo app ($COMPONENT)::builds and runs with the Release-only package"
+            else
+              echo "::warning title=RelWithDebInfo app ($COMPONENT)::does NOT work with the Release-only package"
+            fi
+            if cmake --build smoke-build --config Debug; then
+              echo "::notice title=Debug app ($COMPONENT)::links against the Release-only package (not run)"
+            else
+              echo "::warning title=Debug app ($COMPONENT)::does NOT link against the Release-only package"
+            fi
+          fi
 
   # WASM + JS
   build-js:
