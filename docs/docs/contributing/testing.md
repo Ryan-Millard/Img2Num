@@ -19,9 +19,9 @@ Img2Num provides commands through `just` to run tests across subsystems.
 
 ### Core and C API tests
 
-The tests build the real `Img2Num` and `CImg2Num` libraries, so they need Dawn. The dev container has a prebuilt one in `/usr/local`. Anywhere else, CMake compiles `third_party/dawn`, which takes a while the first time.
+The tests build the real `Img2Num` and `CImg2Num` libraries, so they need [Dawn](https://github.com/google/dawn). The dev container has a prebuilt one in `/usr/local`. Anywhere else, CMake compiles `third_party/dawn`, which takes a while the first time.
 
-Catch2 v3 is tracked as a Git submodule under `third_party/tests`. Ensure the submodule is initialized:
+[Catch2](http://github.com/catchorg/Catch2) v3 is tracked as a Git submodule under `third_party/tests`. Ensure the submodule is initialized:
 
 ```bash title="Initialize test submodule"
 git submodule update --init third_party/tests
@@ -51,21 +51,21 @@ just cmake test-clean
 
 | Tests                                                   | What they check                                                                                                                                                                                          |
 | :------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The Catch2 cases in `core/tests` and `bindings/c/tests` | The libraries in the build tree.                                                                                                                                                                         |
+| The [Catch2](http://github.com/catchorg/Catch2) cases in `core/tests` and `bindings/c/tests` | The libraries in the build tree.                                                                                                                                                                         |
 | `package_install`                                       | Installs the build into a scratch folder inside `build-tests/`. `package_contents` and the two consumer tests use that folder.                                                                           |
-| `package_contents`                                      | The installed files: the licence notices, the Dawn commit, and no reference to another Dawn. The checks are in `cmake/PackageContentsCheck.cmake`.                                                       |
+| `package_contents`                                      | The installed files: the licence notices, the [Dawn](https://github.com/google/dawn) commit, and no reference to another [Dawn](https://github.com/google/dawn). The checks are in `cmake/PackageContentsCheck.cmake`.                                                       |
 | `package_cpp_consumer` and `package_c_consumer`         | Build `core/tests/package-consumer` and `bindings/c/tests/package-consumer` against the installed package with nothing but `find_package`, then run them. This is what a user of a release archive does. |
-| `dawn_bundle_paths`                                     | The step that adds Dawn to the library, run on its own in a folder whose name has spaces and brackets. It is registered only where that step uses an archiver script (GNU ar and llvm-ar, so Linux).     |
+| `dawn_bundle_paths`                                     | The step that adds [Dawn](https://github.com/google/dawn) to the library, run on its own in a folder whose name has spaces and brackets. It is registered only where that step uses an archiver script (GNU ar and llvm-ar, so Linux).     |
 
-### Which Dawn is used
+### Which [Dawn](https://github.com/google/dawn) is used
 
-Img2Num is built against the Dawn commit that `.versions/dawn.json` pins, and CMake checks that. For `third_party/dawn` it reads the commit from the checkout's git metadata, so the one case it cannot check is a source tree without any, such as the Python source distribution. `scripts/build_dawn.py` builds the pinned commit for the dev image, and records the commit and the checksum of the library next to the installed Dawn. CMake uses a prebuilt Dawn only when that record matches both the pin and the library. When the image and your checkout disagree, configuring stops and says why:
+Img2Num is built against the [Dawn](https://github.com/google/dawn) commit that `.versions/dawn.json` pins, and CMake checks that. For `third_party/dawn` it reads the commit from the checkout's git metadata, so the one case it cannot check is a source tree without any, such as the Python source distribution. `scripts/build_dawn.py` builds the pinned commit for the dev image, and records the commit and the checksum of the library next to the installed [Dawn](https://github.com/google/dawn). CMake uses a prebuilt [Dawn](https://github.com/google/dawn) only when that record matches both the pin and the library. When the image and your checkout disagree, configuring stops and says why:
 
 | The message starts with                                                                                 | What it means and what to do                                                            |
 | :------------------------------------------------------------------------------------------------------ | :-------------------------------------------------------------------------------------- |
-| "The Dawn installed here has no record", or "The record in ... does not say which library it describes" | The image is older than the checks in your checkout. Pull the current image.            |
-| "The prebuilt Dawn in ... was built from commit"                                                        | The image has a different Dawn from the one your checkout pins. Pull the current image. |
-| "This library is not the one that the record in ... describes"                                          | Something replaced the Dawn library after it was installed. Pull the image again.       |
+| "The [Dawn](https://github.com/google/dawn) installed here has no record", or "The record in ... does not say which library it describes" | The image is older than the checks in your checkout. Pull the current image.            |
+| "The prebuilt [Dawn](https://github.com/google/dawn) in ... was built from commit"                                                        | The image has a different [Dawn](https://github.com/google/dawn) from the one your checkout pins. Pull the current image. |
+| "This library is not the one that the record in ... describes"                                          | Something replaced the [Dawn](https://github.com/google/dawn) library after it was installed. Pull the image again.       |
 
 A pull request that changes the pin or `scripts/build_dawn.py` needs an image of its own: comment `/docker-build <sha>` on it. CI picks the image in its first job, `Set Docker image`, so once the image is built, run all jobs again and not only the failed ones.
 
