@@ -29,6 +29,8 @@ function(img2num_add_package_consumer_test name source_dir)
     add_test(NAME package_contents
       COMMAND "${CMAKE_COMMAND}"
         "-DPACKAGE_DIR=${prefix}"
+        "-DPACKAGE_DATADIR=${CMAKE_INSTALL_DATADIR}"
+        "-DPACKAGE_LIBDIR=${CMAKE_INSTALL_LIBDIR}"
         "-DDAWN_JSON=${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../.versions/dawn.json"
         -P "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/PackageContentsCheck.cmake"
     )
@@ -44,8 +46,16 @@ function(img2num_add_package_consumer_test name source_dir)
   if(CMAKE_GENERATOR_TOOLSET)
     list(APPEND generator_args --build-generator-toolset "${CMAKE_GENERATOR_TOOLSET}")
   endif()
+  # The consumer gets the package through CMAKE_PREFIX_PATH alone, as the installation docs tell
+  # users to. find_package does not look in every folder that a build can have as its
+  # CMAKE_INSTALL_LIBDIR (not in lib64 on Debian and Ubuntu, for one), so a build with another
+  # one than lib also names the folder that holds the CMake package files.
+  set(prefix_path "${prefix}")
+  if(NOT CMAKE_INSTALL_LIBDIR STREQUAL "lib")
+    string(APPEND prefix_path "\\;${prefix}/${CMAKE_INSTALL_LIBDIR}/cmake")
+  endif()
   set(build_options
-    "-DCMAKE_PREFIX_PATH:PATH=${prefix}"
+    "-DCMAKE_PREFIX_PATH:PATH=${prefix_path}"
     "-DIMG2NUM_TESTED_PACKAGE:PATH=${prefix}"
     "-DCMAKE_BUILD_TYPE=$<CONFIG>")
   if(CMAKE_GENERATOR MATCHES "Makefiles|Ninja")

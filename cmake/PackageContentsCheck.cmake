@@ -3,6 +3,10 @@
 #
 #   cmake -DPACKAGE_DIR=<package> -DDAWN_JSON=<.versions/dawn.json> -P PackageContentsCheck.cmake
 #
+# A build can install into other folders than the usual ones, so the check takes those too:
+#   -DPACKAGE_DATADIR=<CMAKE_INSTALL_DATADIR>  where the licence notices are (default: share)
+#   -DPACKAGE_LIBDIR=<CMAKE_INSTALL_LIBDIR>    where the CMake package files are (default: any lib*)
+#
 # `just cmake test` runs it as the package_contents test (see PackageConsumerTest.cmake), and
 # .github/workflows/release.yml runs it against every archive before it is published.
 cmake_minimum_required(VERSION 3.19)
@@ -16,7 +20,16 @@ endforeach()
 get_filename_component(PACKAGE_DIR "${PACKAGE_DIR}" ABSOLUTE)
 get_filename_component(DAWN_JSON "${DAWN_JSON}" ABSOLUTE)
 
-set(_licenses "${PACKAGE_DIR}/share/licenses/Img2Num")
+if(NOT DEFINED PACKAGE_DATADIR OR "${PACKAGE_DATADIR}" STREQUAL "")
+  set(PACKAGE_DATADIR share)
+endif()
+if(NOT DEFINED PACKAGE_LIBDIR OR "${PACKAGE_LIBDIR}" STREQUAL "")
+  set(PACKAGE_LIBDIR "lib*")
+endif()
+
+set(_licenses_shown "${PACKAGE_DATADIR}/licenses/Img2Num")
+# An install folder is normally relative to the package, but CMake also allows an absolute one.
+get_filename_component(_licenses "${_licenses_shown}" ABSOLUTE BASE_DIR "${PACKAGE_DIR}")
 set(_problems "")
 
 # 1. The licence notices of everything that is compiled into the library.
@@ -29,7 +42,7 @@ foreach(_notice
     # file shows that the notices of the third-party code Dawn bundles were picked up too.
     third_party/dawn/third_party/abseil-cpp/LICENSE)
   if(NOT EXISTS "${_licenses}/${_notice}")
-    list(APPEND _problems "share/licenses/Img2Num/${_notice} is missing")
+    list(APPEND _problems "${_licenses_shown}/${_notice} is missing")
   endif()
 endforeach()
 
@@ -45,9 +58,10 @@ if(NOT _bundled STREQUAL _pinned)
 endif()
 
 # 3. The package cannot pick up another Dawn: none of its CMake files mentions one.
-file(GLOB_RECURSE _cmake_files "${PACKAGE_DIR}/lib*/cmake/*.cmake")
+get_filename_component(_cmake_dir "${PACKAGE_LIBDIR}/cmake" ABSOLUTE BASE_DIR "${PACKAGE_DIR}")
+file(GLOB_RECURSE _cmake_files "${_cmake_dir}/*.cmake")
 if(NOT _cmake_files)
-  list(APPEND _problems "no CMake package files under lib*/cmake")
+  list(APPEND _problems "no CMake package files under ${PACKAGE_LIBDIR}/cmake")
 endif()
 foreach(_cmake_file IN LISTS _cmake_files)
   file(STRINGS "${_cmake_file}" _mentions REGEX "[Dd][Aa][Ww][Nn]")
