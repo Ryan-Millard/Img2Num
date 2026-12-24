@@ -6,12 +6,14 @@
 # The Catch tests link targets inside the build tree, where Dawn's own target supplies its
 # system libraries. A user only has the installed files, so these tests use only those:
 #   package_install   installs this build into a scratch prefix (shared CTest fixture)
+#   package_contents  checks the files in that prefix (see PackageContentsCheck.cmake)
 #   <name>            configures, builds and runs <source_dir> against that prefix
 #
 # <source_dir> must be a stand-alone find_package() project that builds an executable
 # called my_app.
 # Never add it with add_subdirectory() as that would defeat the purpose of the test.
 include_guard(GLOBAL)
+include(GNUInstallDirs)
 
 function(img2num_add_package_consumer_test name source_dir)
   set(work_dir "${CMAKE_BINARY_DIR}/package-test")
@@ -24,6 +26,13 @@ function(img2num_add_package_consumer_test name source_dir)
       COMMAND "${CMAKE_COMMAND}" --install "${CMAKE_BINARY_DIR}" --config $<CONFIG> --prefix "${prefix}"
     )
     set_tests_properties(package_install PROPERTIES FIXTURES_SETUP img2num_package)
+    add_test(NAME package_contents
+      COMMAND "${CMAKE_COMMAND}"
+        "-DPACKAGE_DIR=${prefix}"
+        "-DDAWN_JSON=${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../.versions/dawn.json"
+        -P "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/PackageContentsCheck.cmake"
+    )
+    set_tests_properties(package_contents PROPERTIES FIXTURES_REQUIRED img2num_package)
     set_property(GLOBAL PROPERTY IMG2NUM_PACKAGE_INSTALL_TEST_ADDED TRUE)
   endif()
 
@@ -50,4 +59,8 @@ function(img2num_add_package_consumer_test name source_dir)
       --test-command my_app
   )
   set_tests_properties(${name} PROPERTIES FIXTURES_REQUIRED img2num_package)
+  # Only matters when the libraries were built shared: Linux does not look next to one shared
+  # library for the next one, and the scratch prefix is not a system folder.
+  set_property(TEST ${name} PROPERTY
+    ENVIRONMENT_MODIFICATION "LD_LIBRARY_PATH=path_list_prepend:${prefix}/${CMAKE_INSTALL_LIBDIR}")
 endfunction()

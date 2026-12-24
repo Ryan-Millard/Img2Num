@@ -39,3 +39,17 @@ catch_discover_tests(core_function_tests DISCOVERY_MODE PRE_TEST)
 # The same check for the C++ as in the C package (see cmake/PackageConsumerTest.cmake).
 include("${PROJECT_SOURCE_DIR}/cmake/PackageConsumerTest.cmake")
 img2num_add_package_consumer_test(package_cpp_consumer "${CMAKE_CURRENT_SOURCE_DIR}/package-consumer")
+
+# Where an MRI script adds Dawn to the library (GNU ar and llvm-ar), run that step on its own in
+# a folder whose name such a script cannot hold (see DawnBundlePathsTest.cmake).
+get_target_property(_dawn_merge_archiver Img2Num IMG2NUM_DAWN_MERGE_ARCHIVER)
+if(_dawn_merge_archiver)
+  add_test(NAME dawn_bundle_paths
+    COMMAND "${CMAKE_COMMAND}"
+      "-DAR=${_dawn_merge_archiver}"
+      "-DLIBRARY=$<TARGET_FILE:Img2Num>"
+      "-DBUNDLE_SCRIPT=${PROJECT_SOURCE_DIR}/core/cmake/DawnBundle.cmake"
+      "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/dawn-bundle-paths"
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/DawnBundlePathsTest.cmake"
+  )
+endif()

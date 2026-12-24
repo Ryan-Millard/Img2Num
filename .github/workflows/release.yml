@@ -230,8 +230,9 @@ jobs:
           "ARCHIVE=$archive" | Out-File -FilePath $env:GITHUB_ENV -Append
 
       # Nothing is published from this job. The archive goes to test-c-cpp-archives as a
-      # workflow artifact, together with the small project that job builds against it.
-      - name: Stage the archive and its test consumer
+      # workflow artifact, together with what that job needs to test it: the small project it
+      # builds against the archive, the contents check, and the Dawn pin to compare with.
+      - name: Stage the archive and its tests
         shell: bash
         env:
           COMPONENT: ${{ matrix.component }}
@@ -240,6 +241,7 @@ jobs:
           if [[ "$COMPONENT" == c ]]; then consumer=bindings/c/tests/package-consumer; fi
           mkdir -p package-test/consumer
           cp -R "$consumer/." package-test/consumer/
+          cp cmake/PackageContentsCheck.cmake .versions/dawn.json package-test/
           mv "$ARCHIVE" package-test/
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
@@ -279,7 +281,7 @@ jobs:
           name: native-${{ matrix.component }}-${{ matrix.plat }}
           path: package-test
 
-      - name: Build and run a consumer against the extracted archive
+      - name: Check the extracted archive, then build and run a consumer against it
         shell: bash
         timeout-minutes: 15
         working-directory: package-test
@@ -294,6 +296,8 @@ jobs:
           if [[ -z "$archive" ]]; then echo "No archive found in the artifact" >&2; exit 1; fi
           mkdir package
           (cd package && cmake -E tar xf "../$archive")
+          # Licence notices, the pinned Dawn commit, and no reference to another Dawn.
+          cmake -DPACKAGE_DIR=package -DDAWN_JSON=dawn.json -P PackageContentsCheck.cmake
           cmake -S consumer -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_PREFIX_PATH:PATH=$ROOT/package"
           cmake --build build --config Release
           exe=build/my_app
