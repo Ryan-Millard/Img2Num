@@ -7,6 +7,7 @@ import PackageWithDawn from "./native-package-with-dawn.md";
 
 {/* Shared by docs/c/installation.md and docs/cpp/installation.md, so write for both languages. */}
 {/* Props: an object from @site/src/data/nativeLibraries.js, plus `firstProgram` (the source code shown in step 3). */}
+{/* `firstProgram` is the source of the program that the package tests build and run (the package-consumer folders). There it is a test, so what makes it a first program is said on this page and not in that file. Keep it free of other dependencies. */}
 {/* Prettier: keep the ignore markers around code blocks that contain blank lines, and never start a paragraph with a JSX tag. */}
 {/* `props.releaseHasDawn` is false until the first release with Dawn inside its archives is out. What the page says about those archives has to be true in both cases. */}
 
@@ -75,23 +76,23 @@ Keep the `IMG2NUM_BUILD_EXAMPLES` line. With the examples on, your build stops a
 
 ### 3. Write your first program
 
-Img2Num takes raw pixels rather than image files: 8-bit RGBA, four bytes per pixel, in row-major order. This program decodes the input with [stb_image](https://github.com/nothings/stb), the single-header library that Img2Num's example apps use. Copy `Img2Num/third_party/stb/stb_image.h` next to <code>{props.sourceFile}</code>, then save the following:
+Img2Num takes raw pixels rather than image files: 8-bit RGBA, four bytes per pixel, in row-major order. Your first program makes a small image in memory, converts it and prints the SVG, so it needs nothing besides Img2Num. It is the program that Img2Num's own package tests build and run. Save it as <code>{props.sourceFile}</code>:
 
 <CodeBlock language={props.codeLanguage} title={props.sourceFile}>
   {props.firstProgram}
 </CodeBlock>
 
-The call to <code>{props.imageToSvg}</code> runs the whole pipeline. The <Link to={props.exampleAppUrl}><code>{props.exampleApp}</code> example app</Link> also runs it one stage at a time (bilateral filter, k-means, then SVG output), which is where to look when you need the intermediate results.
+The call to <code>{props.imageToSvg}</code> runs the whole pipeline. The <Link to={props.exampleAppUrl}><code>{props.exampleApp}</code> example app</Link> also runs it one stage at a time (bilateral filter, k-means, then SVG output), which is where to look when you need the intermediate results. It also reads the image from a file, with [stb_image](https://github.com/nothings/stb).
 
 ### 4. Build and run
 
 ```bash
 cmake -S . -B build
 cmake --build build --config Release --parallel 4
-./build/my_app photo.jpg photo.svg
+./build/my_app > first.svg
 ```
 
-The first build compiles Dawn, so expect it to take far longer than the builds after it. `--parallel 4` runs four compile jobs at once: raise it if your machine has the cores and memory to spare. With a Visual Studio generator the program is at `build\Release\my_app.exe`.
+Open `first.svg` in a browser to see the result. The first build compiles Dawn, so expect it to take far longer than the builds after it. `--parallel 4` runs four compile jobs at once: raise it if your machine has the cores and memory to spare. With a Visual Studio generator the program is at `build\Release\my_app.exe`.
 
 ### After a fresh clone
 
@@ -182,7 +183,7 @@ cmake --build build --config Release`}
 
 The archives contain a `Release` build only, so build your program as `Release` or `RelWithDebInfo`. This matters most on Windows, where a `Debug` program uses a different MSVC runtime from the archive: a C++ program then fails to link, and a C program would free Img2Num's results with the wrong runtime.
 
-For <code>{props.sourceFile}</code>, use [the first program above](#3-write-your-first-program) as it is. Download [`stb_image.h`](https://github.com/nothings/stb/blob/master/stb_image.h) and save it next to that file.{props.releaseHasDawn ? null : <span> With the {props.name} {props.release.version} archive this program does not link, because it calls <code>{props.imageToSvg}</code>. It does link against a package that you <Link to="#build-the-package-yourself">built yourself</Link>.</span>}
+For <code>{props.sourceFile}</code>, use [the first program above](#3-write-your-first-program) as it is, and run it the same way: `./build/my_app > first.svg`.{props.releaseHasDawn ? null : <span> With the {props.name} {props.release.version} archive this program does not link, because it calls <code>{props.imageToSvg}</code>. It does link against a package that you <Link to="#build-the-package-yourself">built yourself</Link>.</span>}
 
 ### Platform notes
 
