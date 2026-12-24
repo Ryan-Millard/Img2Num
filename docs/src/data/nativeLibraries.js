@@ -48,6 +48,7 @@ export const c = {
   packageDir: "img2num-c",
   release: describeRelease({ tagPrefix: "bindings-c", archivePrefix: "img2num-c", version: manifest["bindings/c"] }),
   releasesUrl: `${REPOSITORY}/releases?q=bindings-c&expanded=true`,
+  lastReleaseWithoutDawn: "0.2.2", // every later archive has Dawn inside it
 
   // Links
   installationPath: "/docs/c/installation",
@@ -77,6 +78,7 @@ export const cpp = {
   packageDir: "img2num-cpp",
   release: describeRelease({ tagPrefix: "cpp", archivePrefix: "img2num-cpp", version: manifest.core }),
   releasesUrl: `${REPOSITORY}/releases?q=cpp&expanded=true`,
+  lastReleaseWithoutDawn: "0.5.0", // every later archive has Dawn inside it
 
   // Links
   installationPath: "/docs/cpp/installation",
