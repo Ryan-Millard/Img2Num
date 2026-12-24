@@ -15,7 +15,8 @@ TEST_CASE("SVG export omits redundant trailing zeros in path coordinates", "[cor
 
     CHECK(
         contoursResultToSVG(result, 576, 24) ==
-        "<svg xmlns=\"http://www.w3.org/2000/svg\" fill-rule=\"evenodd\" width=\"576\" height=\"24\">\n"
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" fill-rule=\"evenodd\" width=\"576\" "
+        "height=\"24\">\n"
         "  <path d=\"M 571 9 Q 571.24 9.2 571.47 9.4 Q 572.92 9.62 571 9 Z\" fill=\"#303946\" />\n"
         "</svg>\n"
     );
