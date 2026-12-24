@@ -28,6 +28,14 @@ function describeRelease({ tagPrefix, archivePrefix, version }) {
   };
 }
 
+// The archives have Dawn inside them from the release after `lastReleaseWithoutDawn` on. Until that release is out,
+// the version in the manifest is still this last one, and `releaseHasDawn` lets a page say so instead of promising
+// what the archives it links to do not have. If another release is cut before the change that added Dawn is merged,
+// raise the two versions passed to this function below.
+function describeDawn(version, lastReleaseWithoutDawn) {
+  return { lastReleaseWithoutDawn, releaseHasDawn: version !== lastReleaseWithoutDawn };
+}
+
 export const c = {
   name: "C",
 
@@ -48,7 +56,7 @@ export const c = {
   packageDir: "img2num-c",
   release: describeRelease({ tagPrefix: "bindings-c", archivePrefix: "img2num-c", version: manifest["bindings/c"] }),
   releasesUrl: `${REPOSITORY}/releases?q=bindings-c&expanded=true`,
-  lastReleaseWithoutDawn: "0.2.2", // every later archive has Dawn inside it
+  ...describeDawn(manifest["bindings/c"], "0.2.2"),
 
   // Links
   installationPath: "/docs/c/installation",
@@ -78,7 +86,7 @@ export const cpp = {
   packageDir: "img2num-cpp",
   release: describeRelease({ tagPrefix: "cpp", archivePrefix: "img2num-cpp", version: manifest.core }),
   releasesUrl: `${REPOSITORY}/releases?q=cpp&expanded=true`,
-  lastReleaseWithoutDawn: "0.5.0", // every later archive has Dawn inside it
+  ...describeDawn(manifest.core, "0.5.0"),
 
   // Links
   installationPath: "/docs/cpp/installation",

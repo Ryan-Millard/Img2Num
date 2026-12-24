@@ -59,12 +59,15 @@ just cmake test-clean
 
 ### Which Dawn is used
 
-Img2Num is only built against the Dawn commit that `.versions/dawn.json` pins. `scripts/build_dawn.py` builds that commit for the dev image and records it next to the installed Dawn, and CMake uses a prebuilt Dawn only when its record matches the pin. Two messages tell you that the image and your checkout disagree:
+Img2Num is only built against the Dawn commit that `.versions/dawn.json` pins. `scripts/build_dawn.py` builds that commit for the dev image, and records the commit and the checksum of the library next to the installed Dawn. CMake uses a prebuilt Dawn only when that record matches both the pin and the library. When the image and your checkout disagree, configuring stops and says why:
 
-| Message                                                                    | What it means and what to do                                                                                                                                                                                                                                         |
-| :------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A warning that starts with "Not using the Dawn installed here"             | The image is older than the record. The build still works, because CMake compiles `third_party/dawn` instead, but it is slow. Pull the current image to get the fast path back.                                                                                      |
-| An error that starts with "The prebuilt Dawn in ... was built from commit" | The image has a different Dawn from the one your checkout pins. Pull the current image. In a pull request that changes the pin, build an image for it with `/docker-build <sha>`. To carry on without a new image, configure with `-DIMG2NUM_USE_PREBUILT_DAWN=OFF`. |
+| The message starts with                                                                                 | What it means and what to do                                                            |
+| :------------------------------------------------------------------------------------------------------ | :-------------------------------------------------------------------------------------- |
+| "The Dawn installed here has no record", or "The record in ... does not say which library it describes" | The image is older than the checks in your checkout. Pull the current image.            |
+| "The prebuilt Dawn in ... was built from commit"                                                        | The image has a different Dawn from the one your checkout pins. Pull the current image. |
+| "This library is not the one that the record in ... describes"                                          | Something replaced the Dawn library after it was installed. Pull the image again.       |
+
+A pull request that changes the pin or `scripts/build_dawn.py` needs an image of its own: comment `/docker-build <sha>` on it. CI picks the image in its first job, `Set Docker image`, so once the image is built, run all jobs again and not only the failed ones.
 
   </TabItem>
 

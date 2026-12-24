@@ -2,25 +2,28 @@ import CodeBlock from "@theme/CodeBlock";
 import Link from "@docusaurus/Link";
 import Tabs from "@theme/Tabs";
 import TabItem from "@theme/TabItem";
+import PackageBeforeDawn from "./native-package-before-dawn.md";
+import PackageWithDawn from "./native-package-with-dawn.md";
 
 {/* Shared by docs/c/installation.md and docs/cpp/installation.md, so write for both languages. */}
 {/* Props: an object from @site/src/data/nativeLibraries.js, plus `firstProgram` (the source code shown in step 3). */}
 {/* Prettier: keep the ignore markers around code blocks that contain blank lines, and never start a paragraph with a JSX tag. */}
+{/* `props.releaseHasDawn` is false until the first release with Dawn inside its archives is out. What the page says about those archives has to be true in both cases. */}
 
 Img2Num is a CMake project. There are three ways to add it to yours:
 
-| Method                                                   | Choose it when                                                     | What you need                                                                  |
-| :------------------------------------------------------- | :----------------------------------------------------------------- | :----------------------------------------------------------------------------- |
-| [Git submodule](#git-submodule-recommended)              | Your project builds with CMake. **Recommended.**                   | Everything under [Requirements](#requirements). The first build compiles Dawn. |
-| [Pre-built release package](#pre-built-release-package)  | You would rather not compile Img2Num yourself.                     | A C++17 compiler and CMake. Nothing else.                                      |
-| [Package built from source](#build-the-package-yourself) | You need a package for another platform or for unreleased changes. | The same as the Git submodule method.                                          |
+| Method                                                   | Choose it when                                                     | What you need                                                                                         |
+| :------------------------------------------------------- | :----------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------- |
+| [Git submodule](#git-submodule-recommended)              | Your project builds with CMake. **Recommended.**                   | Everything under [Requirements](#requirements). The first build compiles Dawn.                        |
+| [Pre-built release package](#pre-built-release-package)  | You would rather not compile Img2Num yourself.                     | A C++17 compiler and CMake. Nothing else.{props.releaseHasDawn ? "" : " (From the next release on.)"} |
+| [Package built from source](#build-the-package-yourself) | You need a package for another platform or for unreleased changes. | The same as the Git submodule method.                                                                 |
 
 ## Requirements
 
 - A **C++17 compiler**: GCC, Clang or MSVC. C projects need one too, because the C API is implemented in C++.
 - **CMake 3.25.3 or newer** to build Img2Num from source. A pre-built package also works with older versions.
 
-A [pre-built release package](#pre-built-release-package) needs nothing more than those two. [Dawn](https://github.com/google/dawn), the WebGPU library behind Img2Num's GPU code, is inside the package. A program built with it also runs on a machine without a GPU, where Img2Num falls back to the CPU.
+A [pre-built release package](#pre-built-release-package) needs nothing more than those two. [Dawn](https://github.com/google/dawn), the WebGPU library behind Img2Num's GPU code, is inside the package. A program built with it also runs on a machine without a GPU, where Img2Num falls back to the CPU.{props.releaseHasDawn ? "" : " All of this starts with the next release: read the warning in that section first."}
 
 Building Img2Num from source, as a Git submodule or as [your own package](#build-the-package-yourself), also needs:
 
@@ -113,17 +116,13 @@ Set an option with `set(<OPTION> OFF)` before `add_subdirectory(Img2Num)`, or pa
 
 Img2Num also sets `CMAKE_BUILD_TYPE` to `Release` for the whole build when you leave it empty.
 
-Img2Num is only ever built against the Dawn commit that `.versions/dawn.json` pins. That is the one in `third_party/dawn`, or a copy that `python3 scripts/build_dawn.py --prefix <folder>` built from it and that CMake finds through `CMAKE_PREFIX_PATH`. Any other Dawn on your machine is ignored.
+Img2Num is only ever built against the Dawn commit that `.versions/dawn.json` pins. That is the one in `third_party/dawn`, or a copy that `python3 scripts/build_dawn.py --prefix <folder>` built from it and that CMake finds through `CMAKE_PREFIX_PATH`. No other Dawn is ever used: if CMake finds one, it stops and tells you how to carry on.
 
 ## Pre-built release package
 
-Every release publishes a static `Release` build for Linux x64, macOS ARM64 and Windows x64. An archive holds Img2Num together with the Dawn it was built against, so a C++17 compiler and CMake are all you need. There is nothing else to install.
+Every release publishes a static `Release` build for Linux x64, macOS ARM64 and Windows x64.
 
-:::note[Older releases]
-
-The {props.name} {props.lastReleaseWithoutDawn} archives, and the ones of every release before that, were published without Dawn. A program that calls `image_to_svg` or another GPU-backed function does not link against them. Use a newer release, or the [Git submodule](#git-submodule-recommended) method.
-
-:::
+{props.releaseHasDawn ? <PackageWithDawn {...props} /> : <PackageBeforeDawn {...props} />}
 
 ### 1. Download and extract an archive
 
@@ -152,7 +151,7 @@ Expand-Archive ${props.release.windowsArchive} -DestinationPath ${props.packageD
   </TabItem>
 </Tabs>
 
-The <code>{props.packageDir}</code> folder now holds `include/`, `lib/` and `share/`. The CMake package files are under `lib/cmake/`. `share/licenses/Img2Num/` has the licence notices of Img2Num and of what is compiled into it: spdlog, Dawn and the third-party code inside Dawn. The file `third_party/dawn/COMMIT` in that folder names the Dawn commit.
+The <code>{props.packageDir}</code> folder now holds the package: the headers are in `include/`, and the library and the CMake package files are in `lib/`.
 
 ### 2. Use the package from CMake
 
@@ -223,15 +222,15 @@ Without `--prefix`, the package is installed system-wide. On Linux and macOS tha
 
 ## Troubleshooting
 
-| What you see                                                                                     | Cause and fix                                                                                                                                                                  |
-| :----------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A `third_party` folder "does not contain a CMakeLists.txt file", or "Dawn's sources are missing" | Img2Num's own submodules are missing. Run `git -C Img2Num submodule update --init --depth 1`.                                                                                  |
-| "`third_party/dawn` is at commit ... but `.versions/dawn.json` pins ..."                         | The Dawn submodule is not at the commit this version of Img2Num needs, usually after you updated Img2Num. Run `git -C Img2Num submodule update --init --depth 1`.              |
-| A warning that starts with "Not using the Dawn installed here"                                   | CMake found a Dawn that `scripts/build_dawn.py` did not install. Img2Num skips it and builds `third_party/dawn`. Nothing is wrong.                                             |
-| `stb/stb_image.h: No such file or directory` while Img2Num builds                                | CMake is building Img2Num's example apps as part of your project. Add `set(IMG2NUM_BUILD_EXAMPLES OFF)` before `add_subdirectory(Img2Num)`.                                    |
-| Undefined `std::` symbols when a C program links                                                 | The C API is implemented in C++, so the link needs the C++ runtime. List both languages in `project(my_app LANGUAGES C CXX)` and CMake links with the C++ compiler on its own. |
-| `Threads::Threads` "target was not found", or undefined `wgpu` symbols at link time              | The archive is from an [older release](#pre-built-release-package) that has no Dawn inside it. Use a newer one.                                                                |
-| "Not installing Img2Num, because this library is not the one that Dawn was added to"             | The build did not finish, so `cmake --install` refuses to make a package without Dawn. Run `cmake --build` again and fix the error it reports.                                 |
+| What you see                                                                                     | Cause and fix                                                                                                                                                                                                                                                                                         |
+| :----------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A `third_party` folder "does not contain a CMakeLists.txt file", or "Dawn's sources are missing" | Img2Num's own submodules are missing. Run `git -C Img2Num submodule update --init --depth 1`.                                                                                                                                                                                                         |
+| "`third_party/dawn` is at commit ... but `.versions/dawn.json` pins ..."                         | The Dawn submodule is not at the commit this version of Img2Num needs, usually after you updated Img2Num. Run `git -C Img2Num submodule update --init --depth 1`.                                                                                                                                     |
+| An error that starts with "The Dawn installed here has no record"                                | CMake found a Dawn that the current `scripts/build_dawn.py` did not install. Img2Num does not use a Dawn it cannot check, and it does not start a long build without being asked. To compile `third_party/dawn` instead, add `set(IMG2NUM_USE_PREBUILT_DAWN OFF)` before `add_subdirectory(Img2Num)`. |
+| `stb/stb_image.h: No such file or directory` while Img2Num builds                                | CMake is building Img2Num's example apps as part of your project. Add `set(IMG2NUM_BUILD_EXAMPLES OFF)` before `add_subdirectory(Img2Num)`.                                                                                                                                                           |
+| Undefined `std::` symbols when a C program links                                                 | The C API is implemented in C++, so the link needs the C++ runtime. List both languages in `project(my_app LANGUAGES C CXX)` and CMake links with the C++ compiler on its own.                                                                                                                        |
+| `Threads::Threads` "target was not found", or undefined `wgpu` symbols at link time              | The archive has no Dawn inside it. [Pre-built release package](#pre-built-release-package) says which releases do: use one of those, or the [Git submodule](#git-submodule-recommended) method.                                                                                                       |
+| An error that starts with "Not installing Img2Num"                                               | The library is not finished, or it was built before the pinned Dawn commit changed, so `cmake --install` refuses to make a package from it. Run `cmake --build` again and fix any error it reports.                                                                                                   |
 
 ## Next steps
 

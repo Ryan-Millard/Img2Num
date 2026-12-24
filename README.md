@@ -151,10 +151,12 @@ Try one of our [example-apps](https://img2num.dev/showcase/)!
 > [C](https://github.com/Ryan-Millard/Img2Num/releases?q=bindings-c&expanded=true)
 > and
 > [C++](https://github.com/Ryan-Millard/Img2Num/releases?q=cpp&expanded=true)
-> packages on GitHub Releases contain Img2Num and Dawn. A C++17 compiler and
-> CMake are all you need: there is nothing else to install. The archives of
-> C 0.2.2, C++ 0.5.0 and older releases were published without Dawn, and
-> cannot link `image_to_svg` or the other GPU-backed functions.
+> packages on GitHub Releases have Dawn inside them from the releases after
+> C 0.2.2 and C++ 0.5.0 on. With those, a C++17 compiler and CMake are all you
+> need: there is nothing else to install. The archives of C 0.2.2, C++ 0.5.0
+> and older releases have no Dawn, and cannot link `image_to_svg` or the other
+> GPU-backed functions. With those, use the Git submodule method from the
+> guide.
 
 <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/c/c-original.svg" width="28" alt="C" />
 
