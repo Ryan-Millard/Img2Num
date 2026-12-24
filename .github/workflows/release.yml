@@ -139,7 +139,7 @@ jobs:
     needs: [release-please, core-cpp-tests]
     runs-on: ${{ matrix.os }}
     permissions:
-      contents: write
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -229,47 +229,135 @@ jobs:
           Compress-Archive -Path "${{ github.workspace }}\install\*" -DestinationPath $archive
           "ARCHIVE=$archive" | Out-File -FilePath $env:GITHUB_ENV -Append
 
+      # Nothing is published from this job. The archive goes to test-c-cpp-archives as a
+      # workflow artifact, together with the small project that job builds against it.
+      - name: Stage the archive and its test consumer
+        shell: bash
+        env:
+          COMPONENT: ${{ matrix.component }}
+        run: |
+          consumer=core/tests/package-consumer
+          if [[ "$COMPONENT" == c ]]; then consumer=bindings/c/tests/package-consumer; fi
+          mkdir -p package-test/consumer
+          cp -R "$consumer/." package-test/consumer/
+          mv "$ARCHIVE" package-test/
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: native-${{ matrix.component }}-${{ matrix.plat }}
+          path: package-test/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+          compression-level: 0
+
+  # Issue #851: every archive is tested before it is published. This job has no checkout on
+  # purpose, so it can only use what a user gets: the archive, a compiler and CMake.
+  test-c-cpp-archives:
+    needs: [build-c-cpp-native]
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        component:
+          - c
+          - cpp
+        include:
+          - os: ubuntu-latest
+            plat: linux-x64
+          - os: macos-latest
+            plat: macos-arm64
+          - os: windows-latest
+            plat: windows-x64
+
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+        with:
+          name: native-${{ matrix.component }}-${{ matrix.plat }}
+          path: package-test
+
+      - name: Build and run a consumer against the extracted archive
+        shell: bash
+        timeout-minutes: 15
+        working-directory: package-test
+        run: |
+          cat > run-consumer.sh <<'SCRIPT'
+          set -euo pipefail
+          # ROOT is this folder as CMake sees it: /work in the container, a Windows path on Windows.
+          archive=
+          for candidate in img2num-*.tar.gz img2num-*.zip; do
+            if [[ -f "$candidate" ]]; then archive=$candidate; fi
+          done
+          if [[ -z "$archive" ]]; then echo "No archive found in the artifact" >&2; exit 1; fi
+          mkdir package
+          (cd package && cmake -E tar xf "../$archive")
+          cmake -S consumer -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_PREFIX_PATH:PATH=$ROOT/package"
+          cmake --build build --config Release
+          exe=build/my_app
+          if [[ -f build/Release/my_app.exe ]]; then exe=build/Release/my_app.exe; fi
+          "$exe"
+          SCRIPT
+
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            # A bare Ubuntu with only a compiler and CMake, as in the issue's steps to reproduce.
+            docker run --rm -v "$PWD:/work" -w /work -e ROOT=/work -e DEBIAN_FRONTEND=noninteractive \
+              ubuntu:24.04 bash -c \
+              'apt-get update -qq && apt-get install -y -qq build-essential cmake >/dev/null && bash run-consumer.sh'
+          else
+            ROOT="$GITHUB_WORKSPACE/package-test" bash run-consumer.sh
+          fi
+
+  # Publishing waits for every archive test above: one failure blocks all six archives.
+  publish-c-cpp-native:
+    needs: [release-please, test-c-cpp-archives]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        component:
+          - c
+          - cpp
+
+    steps:
+      - name: Set component metadata
+        id: component
+        env:
+          COMPONENT:   ${{ matrix.component }}
+          C_CREATED:   ${{ needs.release-please.outputs.c_created }}
+          C_TAG:       ${{ needs.release-please.outputs.c_tag }}
+          CPP_CREATED: ${{ needs.release-please.outputs.cpp_created }}
+          CPP_TAG:     ${{ needs.release-please.outputs.cpp_tag }}
+        run: |
+          if [[ "$COMPONENT" == "c" ]]; then
+            echo "created=${C_CREATED}"   >> "$GITHUB_OUTPUT"
+            echo "tag=${C_TAG}"           >> "$GITHUB_OUTPUT"
+          else
+            echo "created=${CPP_CREATED}" >> "$GITHUB_OUTPUT"
+            echo "tag=${CPP_TAG}"         >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+        with:
+          pattern: native-${{ matrix.component }}-*
+          path: dist
+          merge-multiple: true
+
       # Real release when release-please created one for this component; otherwise a
       # (deletable, non-public) draft that still exercises the full release path.
       # Drafts are garbage-collected by the cleanup-drafts job
       - uses: softprops/action-gh-release@403a5240f3837fa857f642062e05aad6bb3391ca
         with:
           tag_name: ${{ steps.component.outputs.created == 'true' && steps.component.outputs.tag || format('{0}@{1}-{2}', github.ref_name, github.sha, matrix.component) }}
-          files: ${{ env.ARCHIVE }}
+          files: |
+            dist/img2num-*.tar.gz
+            dist/img2num-*.zip
+          fail_on_unmatched_files: true
           draft: ${{ steps.component.outputs.created != 'true' }}
-
-      # Build and run a bare consumer against the package this job just installed (issue #851).
-      - name: Smoke-test the installed package
-        shell: bash
-        timeout-minutes: 15
-        env:
-          COMPONENT: ${{ matrix.component }}
-        run: |
-          consumer=core/tests/package-consumer
-          if [[ "$COMPONENT" == c ]]; then consumer=bindings/c/tests/package-consumer; fi
-          cmake -S "$consumer" -B smoke-build \
-            -DCMAKE_BUILD_TYPE=Release \
-            "-DCMAKE_PREFIX_PATH:PATH=$GITHUB_WORKSPACE/install"
-          cmake --build smoke-build --config Release
-          exe=smoke-build/my_app
-          if [[ -f smoke-build/Release/my_app.exe ]]; then exe=smoke-build/Release/my_app.exe; fi
-          "$exe"
-
-          # TEMPORARY experiment, never fails the job:
-          #    Can other build types of a user's app use this Release-only package on Windows?
-          # The answers should show up as annotations on the run page.
-          if [[ "$RUNNER_OS" == Windows ]]; then
-            if cmake --build smoke-build --config RelWithDebInfo && smoke-build/RelWithDebInfo/my_app.exe; then
-              echo "::notice title=RelWithDebInfo app ($COMPONENT)::builds and runs with the Release-only package"
-            else
-              echo "::warning title=RelWithDebInfo app ($COMPONENT)::does NOT work with the Release-only package"
-            fi
-            if cmake --build smoke-build --config Debug; then
-              echo "::notice title=Debug app ($COMPONENT)::links against the Release-only package (not run)"
-            else
-              echo "::warning title=Debug app ($COMPONENT)::does NOT link against the Release-only package"
-            fi
-          fi
 
   # WASM + JS
   build-js:
@@ -472,7 +560,7 @@ jobs:
   # Only drafts whose tag matches the fallback format (contains '@') are
   # touched - real releases and manually created drafts are never deleted.
   cleanup-drafts:
-    needs: [build-c-cpp-native, build-js, publish-py]
+    needs: [publish-c-cpp-native, build-js, publish-py]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     permissions:
