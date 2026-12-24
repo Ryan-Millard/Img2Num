@@ -134,271 +134,30 @@ jobs:
           echo "$OUTPUTS" | jq -r 'to_entries[] | "\(.key): \(.value)"'
           echo "Fallback version: $FALLBACK_VERSION"
 
-  # C/C++ native artifacts
-  build-c-cpp-native:
+  # C/C++ native artifacts: built, tested and published by release-native-archives.yml.
+  # One call per component, so that neither has to wait for the other: a component is
+  # published when its own three archives pass.
+  c-native:
     needs: [release-please, core-cpp-tests]
-    runs-on: ${{ matrix.os }}
-    permissions:
-      contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-        component:
-          - c
-          - cpp
-        include:
-          - os: ubuntu-latest
-            plat: linux-x64
-          - os: macos-latest
-            plat: macos-arm64
-          - os: windows-latest
-            plat: windows-x64
-
-    steps:
-      - name: Set component metadata
-        id: component
-        shell: bash
-        env:
-          COMPONENT:        ${{ matrix.component }}
-          C_CREATED:        ${{ needs.release-please.outputs.c_created }}
-          C_TAG:            ${{ needs.release-please.outputs.c_tag }}
-          C_VERSION:        ${{ needs.release-please.outputs.c_version }}
-          CPP_CREATED:      ${{ needs.release-please.outputs.cpp_created }}
-          CPP_TAG:          ${{ needs.release-please.outputs.cpp_tag }}
-          CPP_VERSION:      ${{ needs.release-please.outputs.cpp_version }}
-          FALLBACK_VERSION: ${{ needs.release-please.outputs.fallback_version }}
-        run: |
-          if [[ "$COMPONENT" == "c" ]]; then
-            echo "IMG2NUM_BUILD_C_VAL=ON"                          >> $GITHUB_OUTPUT
-            echo "created=${C_CREATED}"                            >> $GITHUB_OUTPUT
-            echo "tag=${C_TAG}"                                    >> $GITHUB_OUTPUT
-            echo "version=${C_VERSION:-$FALLBACK_VERSION}"         >> $GITHUB_OUTPUT
-          else
-            echo "IMG2NUM_BUILD_C_VAL=OFF"                         >> $GITHUB_OUTPUT
-            echo "created=${CPP_CREATED}"                          >> $GITHUB_OUTPUT
-            echo "tag=${CPP_TAG}"                                  >> $GITHUB_OUTPUT
-            echo "version=${CPP_VERSION:-$FALLBACK_VERSION}"       >> $GITHUB_OUTPUT
-          fi
-
-      - uses: actions/checkout@900f2210b1d28bbbd0bd22d17926b9e224e8f231
-        with:
-          ref: ${{ steps.component.outputs.created == 'true' && steps.component.outputs.tag || github.sha }}
-          submodules: true
-          persist-credentials: false
-
-      # Recovery mode can name a tag from before archives were tested. Such a tag has none of the
-      # files that test-c-cpp-archives needs, and its archive has no Dawn inside, so it cannot
-      # pass. Say so here, before the build, instead of failing on a missing file after it.
-      - name: Check that this ref's archive can be tested
-        shell: bash
-        env:
-          COMPONENT: ${{ matrix.component }}
-          REF: ${{ steps.component.outputs.created == 'true' && steps.component.outputs.tag || github.sha }}
-        run: |
-          consumer=core/tests/package-consumer
-          if [[ "$COMPONENT" == c ]]; then consumer=bindings/c/tests/package-consumer; fi
-          for needed in "$consumer/CMakeLists.txt" cmake/PackageContentsCheck.cmake; do
-            if [[ ! -f "$needed" ]]; then
-              echo "::error::$REF has no $needed, so it was made before this workflow tested its archives, and no archive is published untested. To publish that tag's archive the way it was built then, run the workflow file of the tag itself: gh workflow run release.yml --ref $REF -f force_publish_component=$COMPONENT -f force_publish_tag=$REF"
-              exit 1
-            fi
-          done
-
-      - name: Configure
-        shell: bash
-        run: |
-          cmake -B build \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DIMG2NUM_BUILD_C=${{ steps.component.outputs.IMG2NUM_BUILD_C_VAL }} \
-            -DIMG2NUM_BUILD_PYTHON=OFF \
-            -DIMG2NUM_BUILD_EXAMPLES=OFF \
-            -DIMG2NUM_DEBUG_CACHE_VARIABLES_DUMP=ON \
-            -DIMG2NUM_LOG_LEVEL=OFF \
-            .
-
-      - name: Build
-        run: cmake --build build --config Release
-
-      - name: Install
-        shell: bash
-        run: cmake --install build --config Release --prefix install
-
-      - name: Package (Linux/macOS)
-        if: runner.os != 'Windows'
-        env:
-          VERSION: ${{ steps.component.outputs.version }}
-          COMPONENT: ${{ matrix.component }}
-          PLAT: ${{ matrix.plat }}
-        run: |
-          ARCHIVE="img2num-${COMPONENT}-v${VERSION}-${PLAT}.tar.gz"
-          tar -czf "$ARCHIVE" -C install .
-          echo "ARCHIVE=$ARCHIVE" >> $GITHUB_ENV
-
-      - name: Package (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        env:
-          VERSION: ${{ steps.component.outputs.version }}
-          COMPONENT: ${{ matrix.component }}
-          PLAT: ${{ matrix.plat }}
-        run: |
-          $archive = "img2num-$env:COMPONENT-v$env:VERSION-$env:PLAT.zip"
-          Compress-Archive -Path "${{ github.workspace }}\install\*" -DestinationPath $archive
-          "ARCHIVE=$archive" | Out-File -FilePath $env:GITHUB_ENV -Append
-
-      # Nothing is published from this job. The archive goes to test-c-cpp-archives as a
-      # workflow artifact, together with what that job needs to test it: the small project it
-      # builds against the archive, the contents check, and the Dawn pin to compare with.
-      - name: Stage the archive and its tests
-        shell: bash
-        env:
-          COMPONENT: ${{ matrix.component }}
-        run: |
-          consumer=core/tests/package-consumer
-          if [[ "$COMPONENT" == c ]]; then consumer=bindings/c/tests/package-consumer; fi
-          mkdir -p package-test/consumer
-          cp -R "$consumer/." package-test/consumer/
-          cp cmake/PackageContentsCheck.cmake .versions/dawn.json package-test/
-          mv "$ARCHIVE" package-test/
-
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
-        with:
-          name: native-${{ matrix.component }}-${{ matrix.plat }}
-          path: package-test/
-          if-no-files-found: error
-          overwrite: true
-          retention-days: 7
-          compression-level: 0
-
-  # Issue #851: every archive is tested before it is published. This job has no checkout on
-  # purpose, so it can only use what a user gets: the archive, a compiler and CMake.
-  test-c-cpp-archives:
-    needs: [build-c-cpp-native]
-    runs-on: ${{ matrix.os }}
-    permissions:
-      contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-        component:
-          - c
-          - cpp
-        include:
-          - os: ubuntu-latest
-            plat: linux-x64
-          - os: macos-latest
-            plat: macos-arm64
-          - os: windows-latest
-            plat: windows-x64
-
-    steps:
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
-        with:
-          name: native-${{ matrix.component }}-${{ matrix.plat }}
-          path: package-test
-
-      - name: Check the extracted archive, then build and run a consumer against it
-        shell: bash
-        timeout-minutes: 15
-        working-directory: package-test
-        run: |
-          cat > run-consumer.sh <<'SCRIPT'
-          set -euo pipefail
-          # ROOT is this folder as CMake sees it: /work in the container, a Windows path on Windows.
-          archive=
-          for candidate in img2num-*.tar.gz img2num-*.zip; do
-            if [[ -f "$candidate" ]]; then archive=$candidate; fi
-          done
-          if [[ -z "$archive" ]]; then echo "No archive found in the artifact" >&2; exit 1; fi
-          mkdir package
-          (cd package && cmake -E tar xf "../$archive")
-          # Licence notices, the pinned Dawn commit, and no reference to another Dawn.
-          cmake -DPACKAGE_DIR=package -DDAWN_JSON=dawn.json -P PackageContentsCheck.cmake
-          # The consumer stops unless the package it finds is the one extracted above.
-          cmake -S consumer -B build -DCMAKE_BUILD_TYPE=Release \
-            "-DCMAKE_PREFIX_PATH:PATH=$ROOT/package" "-DIMG2NUM_TESTED_PACKAGE:PATH=$ROOT/package"
-          cmake --build build --config Release
-          exe=build/my_app
-          if [[ -f build/Release/my_app.exe ]]; then exe=build/Release/my_app.exe; fi
-          "$exe"
-          SCRIPT
-
-          if [[ "$RUNNER_OS" == Linux ]]; then
-            # A bare Ubuntu with only a compiler and CMake, as in the issue's steps to reproduce.
-            docker run --rm -v "$PWD:/work" -w /work -e ROOT=/work -e DEBIAN_FRONTEND=noninteractive \
-              ubuntu:24.04 bash -c \
-              'apt-get update -qq && apt-get install -y -qq build-essential cmake >/dev/null && bash run-consumer.sh'
-          else
-            ROOT="$GITHUB_WORKSPACE/package-test" bash run-consumer.sh
-          fi
-
-  # Publishing waits for every archive test above: one failure blocks all six archives.
-  publish-c-cpp-native:
-    needs: [release-please, test-c-cpp-archives]
-    runs-on: ubuntu-latest
     permissions:
       contents: write
-    strategy:
-      fail-fast: false
-      matrix:
-        component:
-          - c
-          - cpp
+    uses: ./.github/workflows/release-native-archives.yml
+    with:
+      component: c
+      created: ${{ needs.release-please.outputs.c_created == 'true' }}
+      tag: ${{ needs.release-please.outputs.c_tag }}
+      version: ${{ needs.release-please.outputs.c_version || needs.release-please.outputs.fallback_version }}
 
-    steps:
-      - name: Set component metadata
-        id: component
-        env:
-          COMPONENT:   ${{ matrix.component }}
-          C_CREATED:   ${{ needs.release-please.outputs.c_created }}
-          C_TAG:       ${{ needs.release-please.outputs.c_tag }}
-          CPP_CREATED: ${{ needs.release-please.outputs.cpp_created }}
-          CPP_TAG:     ${{ needs.release-please.outputs.cpp_tag }}
-        run: |
-          if [[ "$COMPONENT" == "c" ]]; then
-            echo "created=${C_CREATED}"   >> "$GITHUB_OUTPUT"
-            echo "tag=${C_TAG}"           >> "$GITHUB_OUTPUT"
-          else
-            echo "created=${CPP_CREATED}" >> "$GITHUB_OUTPUT"
-            echo "tag=${CPP_TAG}"         >> "$GITHUB_OUTPUT"
-          fi
-
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
-        with:
-          pattern: native-${{ matrix.component }}-*
-          path: dist
-          merge-multiple: true
-
-      # The download above takes whatever artifacts exist. When this job runs again on its own
-      # after one of them has expired or been deleted, the rest would be published without it.
-      # Keep the list in step with the matrix of build-c-cpp-native.
-      - name: Check that the archive of every platform is here
-        env:
-          COMPONENT: ${{ matrix.component }}
-        run: |
-          complete=true
-          for platform in linux-x64.tar.gz macos-arm64.tar.gz windows-x64.zip; do
-            found=$(find dist -maxdepth 1 -type f -name "img2num-${COMPONENT}-v*-${platform}" | wc -l)
-            if [[ "$found" -ne 1 ]]; then
-              echo "::error::Expected one tested img2num-${COMPONENT}-v*-${platform}, found ${found}. Nothing is published."
-              complete=false
-            fi
-          done
-          [[ "$complete" == true ]]
-
-      # Real release when release-please created one for this component; otherwise a
-      # (deletable, non-public) draft that still exercises the full release path.
-      # Drafts are garbage-collected by the cleanup-drafts job
-      - uses: softprops/action-gh-release@403a5240f3837fa857f642062e05aad6bb3391ca
-        with:
-          tag_name: ${{ steps.component.outputs.created == 'true' && steps.component.outputs.tag || format('{0}@{1}-{2}', github.ref_name, github.sha, matrix.component) }}
-          files: |
-            dist/img2num-*.tar.gz
-            dist/img2num-*.zip
-          fail_on_unmatched_files: true
-          draft: ${{ steps.component.outputs.created != 'true' }}
+  cpp-native:
+    needs: [release-please, core-cpp-tests]
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release-native-archives.yml
+    with:
+      component: cpp
+      created: ${{ needs.release-please.outputs.cpp_created == 'true' }}
+      tag: ${{ needs.release-please.outputs.cpp_tag }}
+      version: ${{ needs.release-please.outputs.cpp_version || needs.release-please.outputs.fallback_version }}
 
   # WASM + JS
   build-js:
@@ -601,7 +360,7 @@ jobs:
   # Only drafts whose tag matches the fallback format (contains '@') are
   # touched - real releases and manually created drafts are never deleted.
   cleanup-drafts:
-    needs: [publish-c-cpp-native, build-js, publish-py]
+    needs: [c-native, cpp-native, build-js, publish-py]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     permissions:

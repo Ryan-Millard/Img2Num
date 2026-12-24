@@ -8,7 +8,8 @@
 #   -DPACKAGE_LIBDIR=<CMAKE_INSTALL_LIBDIR>    where the CMake package files are (default: any lib*)
 #
 # `just cmake test` runs it as the package_contents test (see PackageConsumerTest.cmake), and
-# .github/workflows/release.yml runs it against every archive before it is published.
+# .github/workflows/release-native-archives.yml runs it against every archive before it is
+# published.
 cmake_minimum_required(VERSION 3.19)
 
 foreach(_variable PACKAGE_DIR DAWN_JSON)

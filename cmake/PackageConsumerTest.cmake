@@ -1,6 +1,6 @@
 # Registers CTest tests that use the *installed* package the way a user would (issue #851).
 # They run wherever `just cmake test` runs, which in CI is the Linux dev container only.
-# macOS and Windows are covered by the test-c-cpp-archives job in .github/workflows/release.yml,
+# macOS and Windows are covered by the test job in .github/workflows/release-native-archives.yml,
 # which builds the same package-consumer projects against every release archive.
 #
 # The Catch tests link targets inside the build tree, where Dawn's own target supplies its

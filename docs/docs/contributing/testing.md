@@ -92,4 +92,4 @@ This runs pytest against
 
 In GitHub Actions, core tests run inside the dev container on Ubuntu via `.github/workflows/cmake-tests.yml`. In release builds, any test failure blocks building downstream binary artifacts across operating systems.
 
-The release workflow also tests every C and C++ archive on Linux, macOS and Windows before it publishes any of them. A job without a checkout of the repository extracts the archive, runs the contents check, and builds and runs the same consumer project against it. One failing archive blocks all six.
+The release workflow also tests every C and C++ archive on Linux, macOS and Windows before it publishes it. A job without a checkout of the repository extracts the archive, runs the contents check, and builds and runs the same consumer project against it. C and C++ are published separately: one failing archive holds back the three archives of its own library, and not those of the other.

@@ -12,7 +12,7 @@ import manifest from "../../../.release-please-manifest.json";
 
 const REPOSITORY = "https://github.com/Ryan-Millard/Img2Num";
 
-// Tag and archive names are defined by .github/workflows/release.yml.
+// Tag names are defined by .github/workflows/release.yml, archive names by release-native-archives.yml next to it.
 function describeRelease({ tagPrefix, archivePrefix, version }) {
   const tag = `${tagPrefix}-v${version}`;
   const archive = (platform, extension) => `${archivePrefix}-v${version}-${platform}.${extension}`;
