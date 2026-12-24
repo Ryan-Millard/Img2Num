@@ -187,6 +187,24 @@ jobs:
           submodules: true
           persist-credentials: false
 
+      # Recovery mode can name a tag from before archives were tested. Such a tag has none of the
+      # files that test-c-cpp-archives needs, and its archive has no Dawn inside, so it cannot
+      # pass. Say so here, before the build, instead of failing on a missing file after it.
+      - name: Check that this ref's archive can be tested
+        shell: bash
+        env:
+          COMPONENT: ${{ matrix.component }}
+          REF: ${{ steps.component.outputs.created == 'true' && steps.component.outputs.tag || github.sha }}
+        run: |
+          consumer=core/tests/package-consumer
+          if [[ "$COMPONENT" == c ]]; then consumer=bindings/c/tests/package-consumer; fi
+          for needed in "$consumer/CMakeLists.txt" cmake/PackageContentsCheck.cmake; do
+            if [[ ! -f "$needed" ]]; then
+              echo "::error::$REF has no $needed, so it was made before this workflow tested its archives, and no archive is published untested. To publish that tag's archive the way it was built then, run the workflow file of the tag itself: gh workflow run release.yml --ref $REF -f force_publish_component=$COMPONENT -f force_publish_tag=$REF"
+              exit 1
+            fi
+          done
+
       - name: Configure
         shell: bash
         run: |
@@ -298,7 +316,9 @@ jobs:
           (cd package && cmake -E tar xf "../$archive")
           # Licence notices, the pinned Dawn commit, and no reference to another Dawn.
           cmake -DPACKAGE_DIR=package -DDAWN_JSON=dawn.json -P PackageContentsCheck.cmake
-          cmake -S consumer -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_PREFIX_PATH:PATH=$ROOT/package"
+          # The consumer stops unless the package it finds is the one extracted above.
+          cmake -S consumer -B build -DCMAKE_BUILD_TYPE=Release \
+            "-DCMAKE_PREFIX_PATH:PATH=$ROOT/package" "-DIMG2NUM_TESTED_PACKAGE:PATH=$ROOT/package"
           cmake --build build --config Release
           exe=build/my_app
           if [[ -f build/Release/my_app.exe ]]; then exe=build/Release/my_app.exe; fi
@@ -350,6 +370,23 @@ jobs:
           pattern: native-${{ matrix.component }}-*
           path: dist
           merge-multiple: true
+
+      # The download above takes whatever artifacts exist. When this job runs again on its own
+      # after one of them has expired or been deleted, the rest would be published without it.
+      # Keep the list in step with the matrix of build-c-cpp-native.
+      - name: Check that the archive of every platform is here
+        env:
+          COMPONENT: ${{ matrix.component }}
+        run: |
+          complete=true
+          for platform in linux-x64.tar.gz macos-arm64.tar.gz windows-x64.zip; do
+            found=$(find dist -maxdepth 1 -type f -name "img2num-${COMPONENT}-v*-${platform}" | wc -l)
+            if [[ "$found" -ne 1 ]]; then
+              echo "::error::Expected one tested img2num-${COMPONENT}-v*-${platform}, found ${found}. Nothing is published."
+              complete=false
+            fi
+          done
+          [[ "$complete" == true ]]
 
       # Real release when release-please created one for this component; otherwise a
       # (deletable, non-public) draft that still exercises the full release path.

@@ -10,7 +10,7 @@
 #   <name>            configures, builds and runs <source_dir> against that prefix
 #
 # <source_dir> must be a stand-alone find_package() project that builds an executable
-# called my_app.
+# called my_app, and that stops when the package it found is not inside IMG2NUM_TESTED_PACKAGE.
 # Never add it with add_subdirectory() as that would defeat the purpose of the test.
 include_guard(GLOBAL)
 include(GNUInstallDirs)
@@ -44,7 +44,10 @@ function(img2num_add_package_consumer_test name source_dir)
   if(CMAKE_GENERATOR_TOOLSET)
     list(APPEND generator_args --build-generator-toolset "${CMAKE_GENERATOR_TOOLSET}")
   endif()
-  set(build_options "-DCMAKE_PREFIX_PATH:PATH=${prefix}" "-DCMAKE_BUILD_TYPE=$<CONFIG>")
+  set(build_options
+    "-DCMAKE_PREFIX_PATH:PATH=${prefix}"
+    "-DIMG2NUM_TESTED_PACKAGE:PATH=${prefix}"
+    "-DCMAKE_BUILD_TYPE=$<CONFIG>")
   if(CMAKE_GENERATOR MATCHES "Makefiles|Ninja")
     list(APPEND build_options "-DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}")
   endif()
