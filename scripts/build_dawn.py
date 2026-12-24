@@ -10,11 +10,13 @@ the sources is read from their git metadata. Sources without any (the copy insid
 the Docker image build) need --source-commit instead.
 
 The installed Dawn gets a small CMake package next to it, Img2NumDawn, that records
-the commit and holds Dawn's licence files. core/CMakeLists.txt only uses a prebuilt
-Dawn that has this record, and only when the commit is the pinned one.
+the commit and the checksum of the installed library, and holds Dawn's licence
+files. core/CMakeLists.txt only uses a prebuilt Dawn that has this record, and only
+when the commit is the pinned one and the library is still the recorded one.
 """
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -48,9 +50,11 @@ FLAGS = (
 TOGGLES = FLAGS[4:]
 
 # The CMake package that records what was installed. core/CMakeLists.txt looks for it
-# by this name and reads the three variables written in write_record().
+# by this name and reads the variables written in write_record().
 RECORD_PACKAGE = "Img2NumDawn"
 COMMIT_HASH = re.compile(r"[0-9a-f]{40}([0-9a-f]{24})?")
+# The one library that Dawn installs: libwebgpu_dawn.a, or webgpu_dawn.lib with MSVC.
+DAWN_LIBRARY = re.compile(r"(lib)?webgpu_dawn\.(a|lib)")
 UPDATE_HINT = "git submodule update --init --depth 1 third_party/dawn"
 
 
@@ -80,32 +84,74 @@ def read_text(path):
         return ""
 
 
-def checked_out_commit(src):
-    """Return the commit checked out in src, or "" without usable git metadata.
+def git_folders(src):
+    """Return the two folders that hold the git metadata of the checkout in src.
 
-    This reads git's own files instead of running git, so it also works where git
-    is missing or refuses to answer (a repository owned by another user, which is
-    what a bind-mounted checkout looks like inside a container).
+    The first has HEAD. The second has the branches, and is another folder only
+    for a linked worktree. Returns None when src has no git metadata.
     """
     git_dir = src / ".git"
     if git_dir.is_file():
         # A submodule's .git is a file that points at the real folder.
         pointer = read_text(git_dir)
         if not pointer.startswith("gitdir:"):
-            return ""
+            return None
         git_dir = src / pointer.removeprefix("gitdir:").strip()
+    if not (git_dir / "HEAD").is_file():
+        return None
+    # A linked worktree has a HEAD of its own, but its branches are kept in the
+    # repository it belongs to, which the commondir file names.
+    common = read_text(git_dir / "commondir")
+    return git_dir, git_dir / common if common else git_dir
+
+
+def ask_git(src):
+    """Return the commit that git reports for the checkout in src."""
+    # A git hook exports these two, and they would point git at another repository.
+    env = {
+        key: value
+        for key, value in os.environ.items()
+        if key not in ("GIT_DIR", "GIT_WORK_TREE")
+    }
+    command = ["git", "-C", str(src), "rev-parse", "--verify", "HEAD"]
+    try:
+        result = subprocess.run(
+            command, capture_output=True, text=True, env=env, check=False
+        )
+    except OSError as exc:
+        raise ValueError(f"Cannot tell which commit {src} is at: {exc}") from exc
+    commit = result.stdout.strip()
+    if result.returncode != 0 or not COMMIT_HASH.fullmatch(commit):
+        reason = " ".join(result.stderr.split()) or f"unexpected output: {commit!r}"
+        raise ValueError(f"Cannot tell which commit {src} is at. git says: {reason}")
+    return commit
+
+
+def checked_out_commit(src):
+    """Return the commit checked out in src, or "" when src has no git metadata.
+
+    This reads git's own files first, so it also works where git is missing or
+    refuses to answer (a repository owned by another user, which is what a
+    bind-mounted checkout looks like inside a container). Git itself is asked only
+    when those files do not hold the commit as plain text, which is the case for a
+    repository in the reftable format. Raises ValueError when that fails too.
+    """
+    folders = git_folders(src)
+    if folders is None:
+        return ""
+    git_dir, common_dir = folders
     head = read_text(git_dir / "HEAD")
     if head.startswith("ref:"):
         # On a branch: the commit is in the branch's own file or in packed-refs.
         ref = head.removeprefix("ref:").strip()
-        head = read_text(git_dir / ref)
+        head = read_text(git_dir / ref) or read_text(common_dir / ref)
         if not head:
-            for line in read_text(git_dir / "packed-refs").splitlines():
+            for line in read_text(common_dir / "packed-refs").splitlines():
                 commit, _, name = line.partition(" ")
                 if name == ref:
                     head = commit
                     break
-    return head if COMMIT_HASH.fullmatch(head) else ""
+    return head if COMMIT_HASH.fullmatch(head) else ask_git(src)
 
 
 def source_commit(src, claimed):
@@ -113,26 +159,26 @@ def source_commit(src, claimed):
 
     claimed is the value of --source-commit, or None when it was not given.
     """
-    found = checked_out_commit(src)
+    hint = "If you know the commit, pass it with --source-commit <sha>."
     if claimed is None:
+        try:
+            found = checked_out_commit(src)
+        except ValueError as exc:
+            raise ValueError(f"{exc}\n{hint}") from exc
         if not found:
             raise ValueError(
-                f"Cannot tell which commit {src} is: it has no git metadata. "
-                "Pass the commit with --source-commit <sha>."
+                f"Cannot tell which commit {src} is at: it has no git metadata.\n{hint}"
             )
         return found
 
     claimed = claimed.strip()
     if not COMMIT_HASH.fullmatch(claimed):
-        hint = ""
-        if claimed.startswith("ref:"):
-            hint = (
-                " The Dawn checkout is on a branch: run"
-                ' "git -C third_party/dawn checkout --detach" and try again.'
-            )
-        raise ValueError(
-            f'--source-commit must be a full commit hash, not "{claimed}".{hint}'
-        )
+        raise ValueError(f'--source-commit must be a full commit hash, not "{claimed}"')
+    try:
+        found = checked_out_commit(src)
+    except ValueError:
+        # The checkout cannot say, so the caller's word is all there is.
+        found = ""
     if found and found != claimed:
         raise ValueError(f"--source-commit says {claimed}, but {src} is at {found}")
     return claimed
@@ -161,32 +207,59 @@ def copy_licenses(src, build_dir, dest):
         raise ValueError(f"Found no LICENSE file in {src}")
 
 
+def sha256_of(path):
+    digest = hashlib.sha256()
+    with path.open("rb") as file:
+        for chunk in iter(lambda: file.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def record_dir_in(prefix):
+    return prefix / "share" / "cmake" / RECORD_PACKAGE
+
+
 def write_record(prefix, src, build_dir, commit):
     """Record in the prefix which Dawn was installed, with its licence files."""
     manifest = build_dir / "install_manifest.txt"
     installed = [Path(line) for line in manifest.read_text("utf-8").splitlines()]
-    configs = [path for path in installed if path.name == "DawnConfig.cmake"]
-    if len(configs) != 1:
-        raise ValueError(
-            f"Expected {manifest} to list one DawnConfig.cmake, found {len(configs)}"
-        )
 
-    record_dir = prefix / "share" / "cmake" / RECORD_PACKAGE
+    def only(what, paths):
+        if len(paths) != 1:
+            raise ValueError(
+                f"Expected {manifest} to list one {what}, found {len(paths)}"
+            )
+        return paths[0]
+
+    config = only(
+        "DawnConfig.cmake", [p for p in installed if p.name == "DawnConfig.cmake"]
+    )
+    library = only(
+        "webgpu_dawn library", [p for p in installed if DAWN_LIBRARY.fullmatch(p.name)]
+    )
+
+    record_dir = record_dir_in(prefix)
     shutil.rmtree(record_dir, ignore_errors=True)
     copy_licenses(src, build_dir, record_dir / "licenses")
 
-    dawn_dir = Path(os.path.relpath(configs[0].parent, record_dir)).as_posix()
+    def from_record(path):
+        relative = Path(os.path.relpath(path, record_dir)).as_posix()
+        return f"${{CMAKE_CURRENT_LIST_DIR}}/{relative}"
+
     lines = [
         "# Written by Img2Num's scripts/build_dawn.py. Do not edit.",
         "# core/CMakeLists.txt uses the Dawn in this prefix only when this commit is",
-        '# the "dawn_sha" in .versions/dawn.json.',
+        '# the "dawn_sha" in .versions/dawn.json and the library has this checksum.',
         f'set({RECORD_PACKAGE}_COMMIT "{commit}")',
-        f'set({RECORD_PACKAGE}_DAWN_DIR "${{CMAKE_CURRENT_LIST_DIR}}/{dawn_dir}")',
+        f'set({RECORD_PACKAGE}_DAWN_DIR "{from_record(config.parent)}")',
+        f'set({RECORD_PACKAGE}_LIBRARY "{from_record(library)}")',
+        f'set({RECORD_PACKAGE}_LIBRARY_SHA256 "{sha256_of(library)}")',
         f'set({RECORD_PACKAGE}_LICENSE_DIR "${{CMAKE_CURRENT_LIST_DIR}}/licenses")',
     ]
-    config = record_dir / f"{RECORD_PACKAGE}Config.cmake"
-    config.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"Recorded Dawn {commit} in {config}")
+    # The record is complete only once this file exists, so it is written last.
+    record = record_dir / f"{RECORD_PACKAGE}Config.cmake"
+    record.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"Recorded Dawn {commit} in {record}")
 
 
 def main():
@@ -248,6 +321,10 @@ def main():
         ["cmake", "--build", str(build_dir), "--config", build_type, "--parallel"],
         check=True,
     )
+    # From here until write_record() is done, the prefix holds a Dawn that nothing
+    # vouches for. Take the old record away first: an install that stops halfway then
+    # leaves a Dawn without a record, which core/CMakeLists.txt refuses to use.
+    shutil.rmtree(record_dir_in(prefix), ignore_errors=True)
     subprocess.run(
         [
             "cmake",

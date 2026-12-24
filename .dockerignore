@@ -6,7 +6,11 @@ build/*
 docs/build/*
 .vscode
 .git
-# Dockerfile.dev reads the commit of third_party/dawn from this file (see its Dawn build step)
+# Dockerfile.dev asks git which commit third_party/dawn is at (see its dawn-commit stage), and
+# these are the files that say so. The config file next to them stays out: it can hold credentials.
 !.git/modules/third_party/dawn/HEAD
+!.git/modules/third_party/dawn/packed-refs
+!.git/modules/third_party/dawn/refs
+!.git/modules/third_party/dawn/reftable
 .gitignore
 .DS_Store
