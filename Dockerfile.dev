@@ -106,8 +106,14 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
 COPY .versions/dawn.json .versions/dawn.json
 COPY scripts/build_dawn.py scripts/build_dawn.py
 COPY third_party/dawn third_party/dawn
+# build_dawn.py only builds the commit pinned in .versions/dawn.json, and records it next to the
+# installed Dawn so that CMake can check it later. The copy above has no git folder to read the
+# commit from, so it is read from the submodule's HEAD file instead: the one file under .git
+# that .dockerignore lets into the build context. A linked git worktree keeps that file somewhere
+# else, so build the image from the main checkout.
+COPY .git/modules/third_party/dawn/HEAD /tmp/dawn-HEAD
 
-RUN python3 scripts/build_dawn.py --prefix /usr/local
+RUN python3 scripts/build_dawn.py --prefix /usr/local --source-commit "$(cat /tmp/dawn-HEAD)"
 
 # --------------------------------------------------------------------------------------------------------------
 # Doxygen

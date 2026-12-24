@@ -6,5 +6,7 @@ build/*
 docs/build/*
 .vscode
 .git
+# Dockerfile.dev reads the commit of third_party/dawn from this file (see its Dawn build step)
+!.git/modules/third_party/dawn/HEAD
 .gitignore
 .DS_Store
