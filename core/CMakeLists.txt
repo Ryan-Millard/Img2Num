@@ -170,8 +170,9 @@ else()
   # Img2Num is only built against the Dawn commit pinned as "dawn_sha" in .versions/dawn.json.
   # That Dawn comes from one of two places, and no other Dawn on the machine is ever used:
   #   1. A Dawn prebuilt by scripts/build_dawn.py (the dev image has one in /usr/local). The
-  #      script records the commit it built in a small CMake package next to it, Img2NumDawn,
-  #      and that Dawn is used only when the recorded commit is the pinned one.
+  #      script records the commit it built and the checksum of the library in a small CMake
+  #      package next to it, Img2NumDawn. That Dawn is used only when the recorded commit is the
+  #      pinned one and the library still has the recorded checksum.
   #   2. third_party/dawn, built as part of this build.
   # Build flags are the IMG2NUM_<flag> options declared at the top of this file.
   # DAWN_ENABLE_INSTALL stays script-side: the in-tree build never installs Dawn.
@@ -184,11 +185,18 @@ else()
     message(FATAL_ERROR "Could not read a full commit hash for dawn_sha from .versions/dawn.json: ${_dawn_err}")
   endif()
 
-  # Sets <out> to the commit checked out in <dir>, or to "" when <dir> has no usable git metadata.
-  # It reads git's own files instead of running git, so it also works where git is missing or
-  # refuses to answer (a checkout owned by another user, as in a container).
+  # Sets <out> to the commit checked out in <dir>.
+  # <out> is "" when the commit cannot be told. <out>_HAS_GIT then says whether <dir> has git
+  # metadata at all (a source distribution has none), and <out>_PROBLEM says what went wrong.
+  #
+  # Git's own files are read first, so this also works where git is missing or refuses to
+  # answer (a checkout owned by another user, as in a container). Git itself is asked only when
+  # those files do not hold the commit as plain text, which is the case for a repository in the
+  # reftable format.
   function(img2num_checked_out_commit dir out)
     set(${out} "" PARENT_SCOPE)
+    set(${out}_HAS_GIT FALSE PARENT_SCOPE)
+    set(${out}_PROBLEM "" PARENT_SCOPE)
     set(git_dir "${dir}/.git")
     if(EXISTS "${git_dir}" AND NOT IS_DIRECTORY "${git_dir}")
       # A submodule's .git is a file that points at the real folder.
@@ -201,20 +209,34 @@ else()
     if(NOT EXISTS "${git_dir}/HEAD")
       return()
     endif()
-    # The files read below are inputs of this configuration: when the checkout moves to another
-    # commit, the next build runs CMake again and the commit is checked again.
+    set(${out}_HAS_GIT TRUE PARENT_SCOPE)
+
+    # A linked worktree has a HEAD of its own, but its branches are kept in the repository it
+    # belongs to, which the commondir file names.
+    set(common_dir "${git_dir}")
+    if(EXISTS "${git_dir}/commondir")
+      file(STRINGS "${git_dir}/commondir" common_dir LIMIT_COUNT 1)
+      get_filename_component(common_dir "${common_dir}" ABSOLUTE BASE_DIR "${git_dir}")
+    endif()
+
+    # Everything in `watched` becomes an input of this configuration at the end: when the
+    # checkout moves to another commit, the next build runs CMake again and checks it again.
+    set(watched "${git_dir}/HEAD")
     file(STRINGS "${git_dir}/HEAD" head LIMIT_COUNT 1)
-    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${git_dir}/HEAD")
     if(head MATCHES "^ref: (.+)$")
       # On a branch: the commit is in the branch's own file or in packed-refs.
       set(ref "${CMAKE_MATCH_1}")
       set(head "")
+      set(ref_file "${common_dir}/${ref}")
       if(EXISTS "${git_dir}/${ref}")
-        file(STRINGS "${git_dir}/${ref}" head LIMIT_COUNT 1)
-        set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${git_dir}/${ref}")
-      elseif(EXISTS "${git_dir}/packed-refs")
-        file(STRINGS "${git_dir}/packed-refs" packed_refs)
-        set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${git_dir}/packed-refs")
+        set(ref_file "${git_dir}/${ref}")
+      endif()
+      if(EXISTS "${ref_file}" AND NOT IS_DIRECTORY "${ref_file}")
+        file(STRINGS "${ref_file}" head LIMIT_COUNT 1)
+        list(APPEND watched "${ref_file}")
+      elseif(EXISTS "${common_dir}/packed-refs")
+        file(STRINGS "${common_dir}/packed-refs" packed_refs)
+        list(APPEND watched "${common_dir}/packed-refs")
         foreach(line IN LISTS packed_refs)
           if(line MATCHES "^([0-9a-f]+) (.+)$")
             if(CMAKE_MATCH_2 STREQUAL ref)
@@ -223,11 +245,53 @@ else()
           endif()
         endforeach()
       endif()
+      # Git gives a branch a file of its own the next time the branch moves, and takes the file
+      # away again when it packs its refs. Both change the folder that holds the file, so that
+      # folder is watched too (or the nearest one that exists).
+      get_filename_component(ref_folder "${ref_file}" DIRECTORY)
+      while(NOT IS_DIRECTORY "${ref_folder}")
+        get_filename_component(parent "${ref_folder}" DIRECTORY)
+        if(parent STREQUAL ref_folder)
+          break()
+        endif()
+        set(ref_folder "${parent}")
+      endwhile()
+      list(APPEND watched "${ref_folder}")
     endif()
+
     string(LENGTH "${head}" length)
-    if(head MATCHES "^[0-9a-f]+$" AND (length EQUAL 40 OR length EQUAL 64))
-      set(${out} "${head}" PARENT_SCOPE)
+    if(NOT head MATCHES "^[0-9a-f]+$" OR NOT (length EQUAL 40 OR length EQUAL 64))
+      # Not there as plain text. The reftable format keeps every ref in the tables that this
+      # list names, and only git reads those.
+      set(head "")
+      foreach(tables "${git_dir}/reftable/tables.list" "${common_dir}/reftable/tables.list")
+        if(EXISTS "${tables}")
+          list(APPEND watched "${tables}")
+        endif()
+      endforeach()
+      find_package(Git QUIET)
+      if(Git_FOUND)
+        # A git hook exports GIT_DIR and GIT_WORK_TREE, and they would point git at another repository.
+        execute_process(
+          COMMAND "${CMAKE_COMMAND}" -E env --unset=GIT_DIR --unset=GIT_WORK_TREE
+                  "${GIT_EXECUTABLE}" -C "${dir}" rev-parse --verify HEAD
+          OUTPUT_VARIABLE head OUTPUT_STRIP_TRAILING_WHITESPACE
+          ERROR_VARIABLE problem ERROR_STRIP_TRAILING_WHITESPACE
+          RESULT_VARIABLE result)
+        string(LENGTH "${head}" length)
+        if(NOT result STREQUAL "0" OR NOT head MATCHES "^[0-9a-f]+$" OR NOT (length EQUAL 40 OR length EQUAL 64))
+          set(head "")
+          string(REGEX REPLACE "[ \t\r\n]+" " " problem "${problem}")
+          set(${out}_PROBLEM "git says: ${problem}" PARENT_SCOPE)
+        endif()
+      else()
+        set(${out}_PROBLEM "git was not found" PARENT_SCOPE)
+      endif()
     endif()
+
+    list(REMOVE_DUPLICATES watched)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${watched})
+    set(${out} "${head}" PARENT_SCOPE)
   endfunction()
 
   # dawn::webgpu_dawn links Threads::Threads; the imported target fails
@@ -236,6 +300,12 @@ else()
 
   get_filename_component(_img2num_root "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
   set(_dawn_source_dir "${_img2num_root}/third_party/dawn")
+  # The end of every message about a prebuilt Dawn that cannot be used.
+  string(CONCAT _dawn_what_to_do
+    "Install Dawn again with scripts/build_dawn.py. In the dev image that means: pull the current image, or "
+    "build one for your pull request with /docker-build <sha>.\n"
+    "Outside the dev image you can also compile the pinned Dawn from third_party/dawn, which takes a long "
+    "time: configure with -DIMG2NUM_USE_PREBUILT_DAWN=OFF.")
 
   set(_dawn_prebuilt OFF)
   if(IMG2NUM_USE_PREBUILT_DAWN)
@@ -247,24 +317,54 @@ else()
           "  ${Img2NumDawn_COMMIT}\n"
           "but .versions/dawn.json pins\n"
           "  ${IMG2NUM_DAWN_COMMIT}\n"
-          "Rebuild it with scripts/build_dawn.py (for the dev image: pull or rebuild the image), or configure "
-          "with -DIMG2NUM_USE_PREBUILT_DAWN=OFF to build the pinned Dawn from third_party/dawn instead.")
+          "${_dawn_what_to_do}")
       endif()
       set(_dawn_prebuilt ON)
     endif()
   endif()
 
   if(_dawn_prebuilt)
-    get_filename_component(_dawn_dir "${Img2NumDawn_DAWN_DIR}" ABSOLUTE)
-    if(NOT EXISTS "${_dawn_dir}/DawnConfig.cmake" OR NOT EXISTS "${Img2NumDawn_LICENSE_DIR}/LICENSE")
+    # The record names one library file and its checksum. Anything else in its place is not the
+    # Dawn that was recorded, whatever the commit in the record says.
+    if("${Img2NumDawn_LIBRARY}" STREQUAL "" OR "${Img2NumDawn_LIBRARY_SHA256}" STREQUAL "")
       message(FATAL_ERROR
-        "The record in ${Img2NumDawn_DIR} does not match what is installed next to it.\n"
-        "Rebuild Dawn with scripts/build_dawn.py, or configure with -DIMG2NUM_USE_PREBUILT_DAWN=OFF "
-        "to build the pinned Dawn from third_party/dawn instead.")
+        "The record in ${Img2NumDawn_DIR} does not say which library it describes. An older "
+        "scripts/build_dawn.py wrote it.\n"
+        "${_dawn_what_to_do}")
     endif()
+    get_filename_component(_dawn_dir "${Img2NumDawn_DAWN_DIR}" ABSOLUTE)
+    get_filename_component(_dawn_recorded_library "${Img2NumDawn_LIBRARY}" REALPATH)
+    if(NOT EXISTS "${_dawn_dir}/DawnConfig.cmake" OR NOT EXISTS "${Img2NumDawn_LICENSE_DIR}/LICENSE"
+        OR NOT EXISTS "${_dawn_recorded_library}")
+      message(FATAL_ERROR
+        "The record in ${Img2NumDawn_DIR} names files that are not installed next to it.\n"
+        "${_dawn_what_to_do}")
+    endif()
+    # When the library is replaced later, the next build runs CMake again and checks it again.
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_dawn_recorded_library}")
+    file(SHA256 "${_dawn_recorded_library}" _dawn_checksum)
+    if(NOT _dawn_checksum STREQUAL Img2NumDawn_LIBRARY_SHA256)
+      message(FATAL_ERROR
+        "This library is not the one that the record in ${Img2NumDawn_DIR} describes:\n"
+        "  ${_dawn_recorded_library}\n"
+        "Something replaced it after scripts/build_dawn.py installed it, so it cannot be shown to be the "
+        "Dawn pinned in .versions/dawn.json.\n"
+        "${_dawn_what_to_do}")
+    endif()
+
     # Load the Dawn the record belongs to, whatever Dawn_DIR pointed at before.
     set(Dawn_DIR "${_dawn_dir}" CACHE PATH "The Dawn that Img2NumDawn records" FORCE)
     find_package(Dawn CONFIG REQUIRED NO_DEFAULT_PATH)
+    get_target_property(_dawn_used_library dawn::webgpu_dawn LOCATION)
+    get_filename_component(_dawn_used_library "${_dawn_used_library}" REALPATH)
+    if(NOT _dawn_used_library STREQUAL _dawn_recorded_library)
+      message(FATAL_ERROR
+        "The Dawn package in ${Dawn_DIR} links\n"
+        "  ${_dawn_used_library}\n"
+        "but the record in ${Img2NumDawn_DIR} describes\n"
+        "  ${_dawn_recorded_library}\n"
+        "${_dawn_what_to_do}")
+    endif()
     set(IMG2NUM_BUNDLED_DAWN_COMMIT "${Img2NumDawn_COMMIT}")
     message(STATUS "Using the prebuilt Dawn in ${Dawn_DIR} (commit ${Img2NumDawn_COMMIT})")
   else()
@@ -275,7 +375,9 @@ else()
         "  git -C \"${_img2num_root}\" submodule update --init --depth 1")
     endif()
 
-    # A Dawn without a record cannot be shown to be the pinned commit. Say that it is being skipped.
+    # A Dawn without a record cannot be shown to be the pinned commit, so it is never used. Stop
+    # here instead of compiling third_party/dawn without being asked: that build is long, and in
+    # the dev image a Dawn without a record only means that the image is out of date.
     if(IMG2NUM_USE_PREBUILT_DAWN)
       set(_dawn_unrecorded "")
       foreach(_dawn_prefix IN LISTS CMAKE_PREFIX_PATH CMAKE_SYSTEM_PREFIX_PATH)
@@ -288,23 +390,19 @@ else()
       list(REMOVE_DUPLICATES _dawn_unrecorded)
       if(_dawn_unrecorded)
         list(JOIN _dawn_unrecorded "\n  " _dawn_unrecorded)
-        message(WARNING
-          "Not using the Dawn installed here:\n  ${_dawn_unrecorded}\n"
-          "It has no record of the commit it was built from, so it cannot be shown to be the one pinned in "
-          ".versions/dawn.json. Building third_party/dawn instead, which takes a while. A Dawn installed by "
-          "scripts/build_dawn.py has the record (older dev images do not: pull or rebuild the image).")
+        message(FATAL_ERROR
+          "The Dawn installed here has no record of the commit it was built from, so it cannot be shown to be "
+          "the one pinned in .versions/dawn.json:\n"
+          "  ${_dawn_unrecorded}\n"
+          "${_dawn_what_to_do}")
       endif()
     endif()
 
     img2num_checked_out_commit("${_dawn_source_dir}" _dawn_checked_out)
-    if(_dawn_checked_out STREQUAL "")
-      # A source distribution has no git metadata. There is nothing to compare, and no other Dawn in play.
-      set(IMG2NUM_BUNDLED_DAWN_COMMIT "unknown")
-      message(STATUS "Building Dawn from third_party/dawn (no git metadata, so its commit is not checked)")
-    elseif(_dawn_checked_out STREQUAL IMG2NUM_DAWN_COMMIT)
+    if(_dawn_checked_out STREQUAL IMG2NUM_DAWN_COMMIT)
       set(IMG2NUM_BUNDLED_DAWN_COMMIT "${_dawn_checked_out}")
       message(STATUS "Building Dawn from third_party/dawn (commit ${_dawn_checked_out})")
-    else()
+    elseif(NOT _dawn_checked_out STREQUAL "")
       message(FATAL_ERROR
         "third_party/dawn is at commit\n"
         "  ${_dawn_checked_out}\n"
@@ -312,6 +410,14 @@ else()
         "  ${IMG2NUM_DAWN_COMMIT}\n"
         "Check out the pinned commit with:\n"
         "  git -C \"${_img2num_root}\" submodule update --init --depth 1 third_party/dawn")
+    elseif(_dawn_checked_out_HAS_GIT)
+      message(FATAL_ERROR
+        "Cannot tell which commit third_party/dawn is at, so it cannot be shown to be the one pinned in "
+        ".versions/dawn.json (${_dawn_checked_out_PROBLEM}).")
+    else()
+      # A source distribution has no git metadata. There is nothing to compare, and no other Dawn in play.
+      set(IMG2NUM_BUNDLED_DAWN_COMMIT "unknown")
+      message(STATUS "Building Dawn from third_party/dawn (no git metadata, so its commit is not checked)")
     endif()
 
     # Dawn stops with an error of its own when BUILD_SHARED_LIBS is on. Explain it in Img2Num's terms.
@@ -485,20 +591,24 @@ if(_img2num_bundles_dawn)
   endif()
 
   # If the step above fails, the library without Dawn is still on disk. Note what the finished
-  # library looks like, so that `cmake --install` can tell the two apart (see cmake/DawnBundle.cmake).
-  set(_img2num_bundle_record "${CMAKE_CURRENT_BINARY_DIR}/img2num_dawn_bundled_$<CONFIG>.sha256")
+  # library looks like and which Dawn went into it, so that `cmake --install` can tell a finished
+  # library from an unfinished one, and from one built before the pinned commit changed
+  # (see cmake/DawnBundle.cmake).
+  set(_img2num_bundle_record "${CMAKE_CURRENT_BINARY_DIR}/img2num_dawn_bundled_$<CONFIG>.txt")
   add_custom_command(TARGET Img2Num POST_BUILD
     COMMAND "${CMAKE_COMMAND}"
             -DIMG2NUM_BUNDLE_STEP=record
             "-DIMG2NUM_LIBRARY=$<TARGET_FILE:Img2Num>"
+            "-DIMG2NUM_DAWN_COMMIT=${IMG2NUM_BUNDLED_DAWN_COMMIT}"
             "-DIMG2NUM_BUNDLE_RECORD=${_img2num_bundle_record}"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/DawnBundle.cmake"
     VERBATIM)
 
-  # This is the first install rule, so nothing is copied when the library has no Dawn in it.
+  # This is the first install rule, so nothing is copied when the library is not that one.
   install(CODE "
     set(IMG2NUM_BUNDLE_STEP verify)
     set(IMG2NUM_LIBRARY \"$<TARGET_FILE:Img2Num>\")
+    set(IMG2NUM_DAWN_COMMIT \"${IMG2NUM_BUNDLED_DAWN_COMMIT}\")
     set(IMG2NUM_BUNDLE_RECORD \"${_img2num_bundle_record}\")")
   install(SCRIPT "${CMAKE_CURRENT_SOURCE_DIR}/cmake/DawnBundle.cmake")
 endif()
