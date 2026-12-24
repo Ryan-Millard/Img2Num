@@ -116,7 +116,9 @@ Set an option with `set(<OPTION> OFF)` before `add_subdirectory(Img2Num)`, or pa
 
 Img2Num also sets `CMAKE_BUILD_TYPE` to `Release` for the whole build when you leave it empty.
 
-Img2Num is only ever built against the Dawn commit that `.versions/dawn.json` pins. That is the one in `third_party/dawn`, or a copy that `python3 scripts/build_dawn.py --prefix <folder>` built from it and that CMake finds through `CMAKE_PREFIX_PATH`. No other Dawn is ever used: if CMake finds one, it stops and tells you how to carry on.
+Img2Num is built against the Dawn commit that `.versions/dawn.json` pins, and CMake checks that before it builds anything. The Dawn is the one in `third_party/dawn`, or a copy that `python3 scripts/build_dawn.py --prefix <folder>` built from it and that CMake finds through `CMAKE_PREFIX_PATH`. No other Dawn is ever used: if CMake finds one, it stops and tells you how to carry on.
+
+CMake reads the commit of `third_party/dawn` from its git metadata. A source tree that has none, such as the Python source distribution, is the one case it cannot check: it builds the `third_party/dawn` that came with the tree and says so while configuring. A package installed from such a build names its Dawn commit as `unknown`.
 
 ## Pre-built release package
 
@@ -180,11 +182,11 @@ cmake --build build --config Release`}
 
 The archives contain a `Release` build only, so build your program as `Release` or `RelWithDebInfo`. This matters most on Windows, where a `Debug` program uses a different MSVC runtime from the archive: a C++ program then fails to link, and a C program would free Img2Num's results with the wrong runtime.
 
-For <code>{props.sourceFile}</code>, use [the first program above](#3-write-your-first-program) as it is. Download [`stb_image.h`](https://github.com/nothings/stb/blob/master/stb_image.h) and save it next to that file.
+For <code>{props.sourceFile}</code>, use [the first program above](#3-write-your-first-program) as it is. Download [`stb_image.h`](https://github.com/nothings/stb/blob/master/stb_image.h) and save it next to that file.{props.releaseHasDawn ? null : <span> With the {props.name} {props.release.version} archive this program does not link, because it calls <code>{props.imageToSvg}</code>. It does link against a package that you <Link to="#build-the-package-yourself">built yourself</Link>.</span>}
 
 ### Platform notes
 
-- **Linux x64:** every archive is tested on Ubuntu 24.04 with its default GCC before it is published. An older distribution may have a C++ standard library that is too old for it.
+- **Linux x64:** {props.releaseHasDawn ? "every archive is" : "from the next release on, every archive is"} tested on Ubuntu 24.04 with its default GCC before it is published. An older distribution may have a C++ standard library that is too old for it.
 - **macOS ARM64:** for Apple Silicon. There is no Intel archive.
 - **Windows x64:** MSVC links a static library only with [a toolset at least as new as the one that built it](https://learn.microsoft.com/cpp/porting/binary-compat-2015-2017). The archive is built with the Visual Studio on GitHub's `windows-latest` runner, which was Visual Studio 2026 when this was written, so keep yours up to date.
 

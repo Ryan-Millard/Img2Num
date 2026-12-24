@@ -59,7 +59,7 @@ just cmake test-clean
 
 ### Which Dawn is used
 
-Img2Num is only built against the Dawn commit that `.versions/dawn.json` pins. `scripts/build_dawn.py` builds that commit for the dev image, and records the commit and the checksum of the library next to the installed Dawn. CMake uses a prebuilt Dawn only when that record matches both the pin and the library. When the image and your checkout disagree, configuring stops and says why:
+Img2Num is built against the Dawn commit that `.versions/dawn.json` pins, and CMake checks that. For `third_party/dawn` it reads the commit from the checkout's git metadata, so the one case it cannot check is a source tree without any, such as the Python source distribution. `scripts/build_dawn.py` builds the pinned commit for the dev image, and records the commit and the checksum of the library next to the installed Dawn. CMake uses a prebuilt Dawn only when that record matches both the pin and the library. When the image and your checkout disagree, configuring stops and says why:
 
 | The message starts with                                                                                 | What it means and what to do                                                            |
 | :------------------------------------------------------------------------------------------------------ | :-------------------------------------------------------------------------------------- |
