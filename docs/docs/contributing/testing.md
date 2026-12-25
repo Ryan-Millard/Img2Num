@@ -68,7 +68,7 @@ Img2Num is built against the [Dawn](https://github.com/google/dawn) commit that 
 | "The prebuilt [Dawn](https://github.com/google/dawn) in ... was built from commit"                                                        | The image has a different [Dawn](https://github.com/google/dawn) from the one your checkout pins. Pull the current image. |
 | "This library is not the one that the record in ... describes"                                                                            | Something replaced the [Dawn](https://github.com/google/dawn) library after it was installed. Pull the image again.       |
 
-A pull request that changes the pin or `scripts/build_dawn.py` needs an image of its own: comment `/docker-build <sha>` on it. CI picks the image in its first job, `Set Docker image`, so once the image is built, run all jobs again and not only the failed ones.
+A pull request that changes the pin or `scripts/build_dawn.py` needs an image of its own: comment `/docker-build <sha>` on it. CI picks the image in its first job, `Set Docker image`, so once the image is built, run all jobs again and not only the failed ones. The steps for moving to another [Dawn](https://github.com/google/dawn) commit are in the [internal documentation](/docs/internal/third-party/dawn/#updating-dawn).
 
   </TabItem>
 
