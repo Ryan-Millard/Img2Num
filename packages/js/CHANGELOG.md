@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.5.1](https://github.com/Ryan-Millard/Img2Num/compare/packages-js-v0.5.0...packages-js-v0.5.1) (2026-12-25)
+
+
+### 🐛 Bug Fixes
+
+* **Dawn platform allocation:** Allow Dawn to pick the platform default WebGPU backend in Node ([#778](https://github.com/Ryan-Millard/Img2Num/issues/778)) ([51cad4e](https://github.com/Ryan-Millard/Img2Num/commit/51cad4eb9cfaa7511a418256a4d85c45665660fd))
+
+
+### 📚 Documentation
+
+* **Website:** Update website to display TypeScript alongside JavaScript ([#848](https://github.com/Ryan-Millard/Img2Num/issues/848)) ([3df0919](https://github.com/Ryan-Millard/Img2Num/commit/3df09192df37bb2e74b60ffe33043d6f93cac8cb))
+
+
+### 🔧 Miscellaneous
+
+* **deps:** bump the all-deps group across 1 directory with 13 updates ([#866](https://github.com/Ryan-Millard/Img2Num/issues/866)) ([aef974a](https://github.com/Ryan-Millard/Img2Num/commit/aef974a7f1d047fcddb8e3bb2489afba7c93dd4c))
+* **deps:** bump the all-deps group across 1 directory with 31 updates ([#854](https://github.com/Ryan-Millard/Img2Num/issues/854)) ([80fd061](https://github.com/Ryan-Millard/Img2Num/commit/80fd061b8b117dccf592c96b1c8337c1d131cca6))
+
 ## [0.5.0](https://github.com/Ryan-Millard/Img2Num/compare/packages-js-v0.4.2...packages-js-v0.5.0) (2026-12-19)
 
 
