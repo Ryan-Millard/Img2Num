@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/Ryan-Millard/Img2Num/compare/packages-py-v0.4.0...packages-py-v0.4.1) (2026-12-25)
+
+
+### 📚 Documentation
+
+* **Website:** Update website to display TypeScript alongside JavaScript ([#848](https://github.com/Ryan-Millard/Img2Num/issues/848)) ([3df0919](https://github.com/Ryan-Millard/Img2Num/commit/3df09192df37bb2e74b60ffe33043d6f93cac8cb))
+
 ## [0.4.0](https://github.com/Ryan-Millard/Img2Num/compare/packages-py-v0.3.1...packages-py-v0.4.0) (2026-12-19)
 
 
