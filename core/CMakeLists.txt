@@ -105,7 +105,7 @@ block()
   add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../third_party/spdlog"
                     "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/spdlog/build/"
                     EXCLUDE_FROM_ALL)
-  target_link_libraries(Img2Num PRIVATE spdlog::spdlog_header_only)
+  target_link_libraries(Img2Num PRIVATE $<BUILD_INTERFACE:spdlog::spdlog_header_only>)
   set(IMG2NUM_LOG_LEVEL "AUTO" CACHE STRING "Compile-time spdlog level for Img2Num")
   set_property(CACHE IMG2NUM_LOG_LEVEL PROPERTY STRINGS
       AUTO TRACE DEBUG INFO WARN ERROR CRITICAL OFF)
@@ -135,7 +135,7 @@ block()
     SPDLOG_ACTIVE_LEVEL=${_IMG2NUM_SPDLOG_LEVEL}
   )
 
-  install(TARGETS spdlog_header_only EXPORT Img2NumTargets)
+  # install(TARGETS spdlog_header_only EXPORT Img2NumTargets)
 endblock()
 
 target_compile_options(Img2Num PRIVATE ${IMG2NUM_STRICT_CXX_FLAGS})
@@ -223,6 +223,46 @@ else()
 endif()
 
 # --- Install targets for packaging ---
+if (NOT EMSCRIPTEN)
+  # GNU ar / llvm-ar: use an MRI script. ADDLIB copies members directly,
+  # so Dawn objects with duplicate names don't overwrite each other
+  # (which `ar x` + repack would do).
+  file(GENERATE
+    OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/img2num_merge_$<CONFIG>.mri"
+    CONTENT "CREATE Img2Num.merged\nADDLIB $<TARGET_FILE:Img2Num>\nADDLIB $<TARGET_FILE:dawn::webgpu_dawn>\nSAVE\nEND\n")
+
+  file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/img2num_merge.cmake" [=[
+  execute_process(COMMAND "${AR}" -M INPUT_FILE "${MRI}" COMMAND_ERROR_IS_FATAL ANY)
+  file(RENAME "${TMP}" "${OUT}")
+  ]=])
+
+  if(MSVC OR CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+    # MSVC, or clang-cl (archiver is lib.exe / llvm-lib)
+    add_custom_command(TARGET Img2Num POST_BUILD
+      COMMAND "${CMAKE_AR}" /NOLOGO /OUT:Img2Num.merged $<TARGET_FILE:Img2Num> $<TARGET_FILE:dawn::webgpu_dawn>
+      COMMAND "${CMAKE_COMMAND}" -E rename Img2Num.merged $<TARGET_FILE:Img2Num>
+      COMMENT "Bundling Dawn into Img2Num"
+      VERBATIM)
+  elseif(APPLE)
+    add_custom_command(TARGET Img2Num POST_BUILD
+      COMMAND libtool -static -no_warning_for_no_symbols
+              -o Img2Num.merged $<TARGET_FILE:Img2Num> $<TARGET_FILE:dawn::webgpu_dawn>
+      COMMAND "${CMAKE_COMMAND}" -E rename Img2Num.merged $<TARGET_FILE:Img2Num>
+      COMMENT "Bundling Dawn into Img2Num"
+      VERBATIM)
+  else()
+    add_custom_command(TARGET Img2Num POST_BUILD
+      COMMAND "${CMAKE_COMMAND}"
+              "-DAR=${CMAKE_AR}"
+              "-DMRI=${CMAKE_CURRENT_BINARY_DIR}/img2num_merge_$<CONFIG>.mri"
+              "-DTMP=Img2Num.merged"
+              "-DOUT=$<TARGET_FILE:Img2Num>"
+              -P "${CMAKE_CURRENT_BINARY_DIR}/img2num_merge.cmake"
+      COMMENT "Bundling Dawn into Img2Num"
+      VERBATIM)
+  endif()
+endif()
+
 write_basic_package_version_file(
   "${CMAKE_CURRENT_BINARY_DIR}/Img2NumConfigVersion.cmake"
   VERSION ${PROJECT_VERSION}
