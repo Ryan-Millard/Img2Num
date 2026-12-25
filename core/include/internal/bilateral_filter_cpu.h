@@ -6,6 +6,11 @@
 
 /**
  * @brief Apply the bilateral filter on the CPU, modifying an RGBA image in place.
+ *
+ * @warning This function is exposed in the header solely for internal testing
+ * and must not be called outside of Img2Num's testing suite and the CPU path
+ * of the `bilateral_filter` function.
+ *
  * @param image Pixel buffer containing width * height * 4 bytes.
  * @param width Image width in pixels.
  * @param height Image height in pixels.
