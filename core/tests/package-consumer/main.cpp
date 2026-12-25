@@ -1,4 +1,3 @@
-// Makes a small image, converts it to SVG with Img2Num and prints the SVG.
 #include <cstdint>
 #include <exception>
 #include <img2num.h>
@@ -6,6 +5,11 @@
 #include <string>
 #include <vector>
 
+/**
+ * @brief Makes a small image, converts it to SVG with Img2Num and prints the SVG.
+ *
+ * @return 0 when the SVG was printed, and 1 when Img2Num failed or the SVG was empty.
+ */
 int main() {
     // Img2Num takes raw RGBA pixels: four bytes per pixel, row after row.
     // This image is an opaque gradient: red grows to the right and green downwards.

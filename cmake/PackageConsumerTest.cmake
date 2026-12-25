@@ -5,7 +5,8 @@
 #
 # The Catch tests link targets inside the build tree, where Dawn's own target supplies its
 # system libraries. A user only has the installed files, so these tests use only those:
-#   package_install   installs this build into a scratch prefix (shared CTest fixture)
+#   package_clean     empties the scratch prefix, so that no file of an earlier run is left in it
+#   package_install   installs this build into the scratch prefix (shared CTest fixture)
 #   package_contents  checks the files in that prefix (see PackageContentsCheck.cmake)
 #   <name>            configures, builds and runs <source_dir> against that prefix
 #
@@ -22,10 +23,18 @@ function(img2num_add_package_consumer_test name source_dir)
   # CTest fixtures are global but tests belong to a directory, so add the install step once.
   get_property(install_added GLOBAL PROPERTY IMG2NUM_PACKAGE_INSTALL_TEST_ADDED)
   if(NOT install_added)
+    # `cmake --install` does not remove what an earlier run installed. Without this step, a file
+    # that the build no longer installs would still be in the prefix, and a test could pass on it.
+    add_test(NAME package_clean
+      COMMAND "${CMAKE_COMMAND}" -E rm -rf "${prefix}"
+    )
+    set_tests_properties(package_clean PROPERTIES FIXTURES_SETUP img2num_package_clean)
     add_test(NAME package_install
       COMMAND "${CMAKE_COMMAND}" --install "${CMAKE_BINARY_DIR}" --config $<CONFIG> --prefix "${prefix}"
     )
-    set_tests_properties(package_install PROPERTIES FIXTURES_SETUP img2num_package)
+    set_tests_properties(package_install PROPERTIES
+      FIXTURES_SETUP img2num_package
+      FIXTURES_REQUIRED img2num_package_clean)
     add_test(NAME package_contents
       COMMAND "${CMAKE_COMMAND}"
         "-DPACKAGE_DIR=${prefix}"

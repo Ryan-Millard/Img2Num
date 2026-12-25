@@ -62,7 +62,7 @@ reviews:
           memory-safety and style standards as the core. Formatting via `./img2num format-cpp`.
         - Doxygen docstrings are required.
 
-    - path: "**/CMakeLists.txt"
+    - path: "**/{CMakeLists.txt,*.cmake}"
       instructions: |
         Review target-scoped compile, include, and link requirements; generated-file
         dependencies; native versus Emscripten conditions; and CTest registration and

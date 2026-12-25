@@ -1,4 +1,3 @@
-/* Makes a small image, converts it to SVG with Img2Num and prints the SVG. */
 #include <cimg2num.h>
 #include <cimg2num/img2num_error_t.h>
 #include <stdint.h>
@@ -8,6 +7,11 @@
 #define WIDTH 64
 #define HEIGHT 64
 
+/**
+ * @brief Makes a small image, converts it to SVG with Img2Num and prints the SVG.
+ *
+ * @return 0 when the SVG was printed, and 1 when Img2Num failed.
+ */
 int main(void) {
     /* Img2Num takes raw RGBA pixels: four bytes per pixel, row after row.
      * This image is an opaque gradient: red grows to the right and green downwards. */
