@@ -10,14 +10,17 @@ is always exported):
     just js build    -> build-wasm/            (linted when the Emscripten
                                                 sysroot can be located via
                                                 $EMSDK or em-config)
+    just cmake test  -> build-tests/           (C and C++ test sources)
 
 By default, every usable database found under build-c-cpp/ (or legacy
-build/), build-py/*/, and build-wasm/ is used. Emscripten records its
-sysroot include paths internally rather than in the compile command, so
-wasm TUs are linted with an explicit -isystem pointing at the sysroot;
-if no sysroot can be found, build-wasm/ is excluded and its files are
-skipped with a warning. Files present in no database are skipped with a
-warning.
+build/), build-py/*/, build-wasm/, and build-tests/ is used, in that order:
+a file is linted with the flags of the first database containing it.
+Emscripten records its sysroot include paths internally rather than in the
+compile command, so wasm TUs are linted with an explicit -isystem pointing
+at the sysroot; if no sysroot can be found, build-wasm/ is excluded and its
+files are skipped with a warning. Sources that no CMake target builds are
+linted with the flags listed in standalone_flags(). Any other file present
+in no database is skipped with a warning.
 
 Usage:
     uv run lint_cpp                          # auto-discover databases
@@ -33,6 +36,7 @@ import os
 import shutil
 import subprocess
 import sys
+import sysconfig
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path
@@ -136,6 +140,8 @@ def default_build_dirs() -> list[Path]:
     if py_root.is_dir():
         candidates += sorted(p for p in py_root.iterdir() if p.is_dir())
     candidates.append(ROOT / WASM_BUILD_DIR_NAME)
+    # Last, so library sources keep the flags of their own build.
+    candidates.append(ROOT / "build-tests")
     return [d for d in candidates if has_database(d)]
 
 
@@ -150,10 +156,27 @@ def load_databases(build_dirs: list[Path]) -> dict[Path, Path]:
     return file_to_build_dir
 
 
-def find_files(file_to_build_dir: dict[Path, Path]) -> list[tuple[Path, Path]]:
+def standalone_flags() -> dict[Path, list[str]]:
+    """Compiler flags for TUs that no CMake target builds."""
+    flags: dict[Path, list[str]] = {}
+    python_include = Path(sysconfig.get_path("include"))
+    if (python_include / "Python.h").is_file():
+        # Keep in sync with the compiler command in bindings/py/tests/test_gil.py.
+        flags[ROOT / "bindings" / "py" / "tests" / "native_core_fixture.cpp"] = [
+            "-std=c++17",
+            f"-I{ROOT / 'core' / 'include'}",
+            f"-I{python_include}",
+        ]
+    return flags
+
+
+def find_files(
+    file_to_build_dir: dict[Path, Path], standalone: dict[Path, list[str]]
+) -> list[tuple[Path, Path | None]]:
     """All TUs under SEARCH_DIRS, paired with the build dir that can lint them.
 
-    Files present in no database (e.g. excluded by every provided CMake
+    The build dir is None for files linted with their standalone flags. Files
+    present in no database (e.g. excluded by every provided CMake
     configuration) would make clang-tidy error out, so they are skipped
     with a warning naming each file.
     """
@@ -173,11 +196,15 @@ def find_files(file_to_build_dir: dict[Path, Path]) -> list[tuple[Path, Path]]:
                 candidates.append(path)
 
     matched = [
-        (p, file_to_build_dir[p.resolve()])
+        (p, file_to_build_dir.get(p.resolve()))
         for p in candidates
-        if p.resolve() in file_to_build_dir
+        if p.resolve() in file_to_build_dir or p in standalone
     ]
-    skipped = [p for p in candidates if p.resolve() not in file_to_build_dir]
+    skipped = [
+        p
+        for p in candidates
+        if p.resolve() not in file_to_build_dir and p not in standalone
+    ]
     if skipped:
         log_color(
             f"Skipping {len(skipped)} file(s) not present in any usable compile "
@@ -188,14 +215,20 @@ def find_files(file_to_build_dir: dict[Path, Path]) -> list[tuple[Path, Path]]:
         )
         for p in sorted(skipped):
             log_color(f"  {p.relative_to(ROOT)}", Colors.YELLOW, err=True)
-    return sorted(matched)
+    return sorted(matched, key=lambda pair: pair[0])
 
 
-def run_clang_tidy(file: Path, *, build_dir: Path, fix: bool) -> bool:
-    cmd = ["clang-tidy", "-p", str(build_dir), "--quiet", *extra_args(build_dir)]
+def run_clang_tidy(
+    file: Path, *, build_dir: Path | None, flags: list[str], fix: bool
+) -> bool:
+    cmd = ["clang-tidy", "--quiet"]
+    if build_dir is not None:
+        cmd += ["-p", str(build_dir), *extra_args(build_dir)]
     if fix:
         cmd.append("--fix")
     cmd.append(str(file))
+    if build_dir is None:
+        cmd += ["--", *flags]
 
     result = subprocess.run(cmd, capture_output=True, text=True)
     rel = file.relative_to(ROOT)
@@ -224,7 +257,7 @@ def main() -> int:
             "Build directory containing compile_commands.json. "
             "Repeatable; files are linted against the first database "
             "that contains them (default: auto-discover build-c-cpp, "
-            "build-py/*, and build-wasm)"
+            "build-py/*, build-wasm, and build-tests)"
         ),
     )
     parser.add_argument(
@@ -256,7 +289,8 @@ def main() -> int:
                 "automatically):\n"
                 "  just cmake build  # -> build-c-cpp/\n"
                 "  just py build     # -> build-py/<wheel_tag>/\n"
-                "  just js build     # -> build-wasm/ (needs $EMSDK to lint)",
+                "  just js build     # -> build-wasm/ (needs $EMSDK to lint)\n"
+                "  just cmake test   # -> build-tests/",
                 Colors.RED,
                 err=True,
             )
@@ -278,7 +312,8 @@ def main() -> int:
         print(verify.stderr or verify.stdout, file=sys.stderr, end="")
         return 2
 
-    files = find_files(load_databases(build_dirs))
+    standalone = standalone_flags()
+    files = find_files(load_databases(build_dirs), standalone)
     if not files:
         log_color(
             "No C++ translation units found in the compile database(s).",
@@ -295,7 +330,10 @@ def main() -> int:
         results = list(
             pool.map(
                 lambda pair: run_clang_tidy(
-                    pair[0], build_dir=pair[1], fix=args.fix
+                    pair[0],
+                    build_dir=pair[1],
+                    flags=standalone.get(pair[0], []),
+                    fix=args.fix,
                 ),
                 files,
             )

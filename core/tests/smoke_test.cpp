@@ -3,7 +3,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <cstdint>
 #include <cstring>
-#include <iostream>
+#include <string>
 #include <unordered_set>
 
 TEST_CASE("invert_image preserves alpha", "[core]") {
@@ -44,19 +44,11 @@ TEST_CASE("kmeans succeeds", "[core]") {
 
     img2num::kmeans(rgba, out_rgba, labels, 4, 4, 2, 100, 0);
 
-    std::cout << std::to_string(static_cast<int>(out_rgba[0])) << ", "
-              << std::to_string(static_cast<int>(out_rgba[1])) << ", "
-              << std::to_string(static_cast<int>(out_rgba[2])) << ", "
-              << std::to_string(static_cast<int>(out_rgba[3])) << std::endl;
-
     // unique labels
     size_t length = sizeof(labels) / sizeof(int32_t);
     std::unordered_set<int> unique_set(labels, labels + length);
-    std::cout << "Unique elements: ";
-    for (int val : unique_set) {
-        std::cout << val << " ";
-    }
 
+    CAPTURE(int {out_rgba[0]}, int {out_rgba[1]}, int {out_rgba[2]}, int {out_rgba[3]}, unique_set);
     CHECK(out_rgba[0] == 127);
     CHECK(out_rgba[1] == 127);
     CHECK(out_rgba[2] == 127);
@@ -83,7 +75,7 @@ TEST_CASE("image to svg succeeds", "[core]") {
     std::string res_svg;
     res_svg = img2num::image_to_svg(rgba, 4, 4, cfg);
 
-    std::cout << res_svg << std::endl;
+    CAPTURE(res_svg);
     CHECK(res_svg.rfind("<svg", 0) == 0);
 };
 

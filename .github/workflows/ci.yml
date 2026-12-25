@@ -151,6 +151,11 @@ jobs:
       - name: Lint JS (ESLint)
         run: pnpm run lint:js
 
+      - name: Configure the test build (compile database for clang-tidy)
+        run: |
+          cmake -S . -B build-tests -DIMG2NUM_BUILD_TESTS=ON
+          cmake --build build-tests --target Img2Num_shaders
+
       - name: Lint C and C++ (clang-tidy)
         run: pnpm run lint:cpp
 
