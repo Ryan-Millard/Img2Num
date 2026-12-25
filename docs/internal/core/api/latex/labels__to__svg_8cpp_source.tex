@@ -157,121 +157,146 @@
 \DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00153}00153\ \ \ \ \ \textcolor{keywordflow}{return}\ path.str();}
 \DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00154}00154\ \}}
 \DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00155}00155\ }
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00156}00156\ std::string\ contourToSVGCurve(\textcolor{keyword}{const}\ std::vector<QuadBezier>\&\ curves)\ \{}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00157}00157\ \ \ \ \ \textcolor{keywordflow}{if}\ (curves.empty())}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00158}00158\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{stringliteral}{"{}"{}};}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00159}00159\ }
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00160}00160\ \ \ \ \ std::ostringstream\ path;}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00161}00161\ \ \ \ \ path\ <<\ std::fixed\ <<\ std::setprecision(2);}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00162}00162\ }
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00163}00163\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{size\_t}\ i\ =\ 0;\ i\ <\ curves.size();\ ++i)\ \{}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00164}00164\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ c\ =\ curves[i];}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00165}00165\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (i\ ==\ 0)}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00166}00166\ \ \ \ \ \ \ \ \ \ \ \ \ path\ <<\ \textcolor{stringliteral}{"{}M\ "{}}\ <<\ c.p0.x\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ c.p0.y\ <<\ \textcolor{stringliteral}{"{}\ "{}};}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00167}00167\ \ \ \ \ \ \ \ \ path\ <<\ \textcolor{stringliteral}{"{}Q\ "{}}\ <<\ c.p1.x\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ c.p1.y\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ c.p2.x\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ c.p2.y\ <<\ \textcolor{stringliteral}{"{}\ "{}};}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00168}00168\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00169}00169\ }
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00170}00170\ \ \ \ \ \textcolor{comment}{//\ \ Close\ the\ path}}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00171}00171\ \ \ \ \ path\ <<\ \textcolor{stringliteral}{"{}Z"{}};}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00172}00172\ \ \ \ \ \textcolor{keywordflow}{return}\ path.str();}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00173}00173\ \}}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00174}00174\ }
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00175}00175\ std::string\ contoursResultToSVG(\textcolor{keyword}{const}\ \mbox{\hyperlink{structColoredContours}{ColoredContours}}\&\ result,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ width,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ height)\ \{}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00176}00176\ \ \ \ \ std::ostringstream\ svg;}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00177}00177\ \ \ \ \ svg\ <<\ \textcolor{stringliteral}{"{}<svg\ xmlns=\(\backslash\)"{}http://www.w3.org/2000/svg\(\backslash\)"{}\ fill-\/rule=\(\backslash\)"{}evenodd\(\backslash\)"{}\ "{}}}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00178}00178\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}width=\(\backslash\)"{}"{}}}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00179}00179\ \ \ \ \ \ \ \ \ <<\ width\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)"{}\ height=\(\backslash\)"{}"{}}\ <<\ height\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)"{}>\(\backslash\)n"{}};}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00156}\mbox{\hyperlink{namespaceanonymous__namespace_02labels__to__svg_8cpp_03}{00156}}\ \textcolor{keyword}{namespace\ }\{}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00157}00157\ \textcolor{comment}{//\ Compact\ only\ the\ fixed\ two-\/decimal\ coordinates,\ after\ the\ existing\ rounding.}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00158}00158\ std::string\ trimPathDecimals(std::string\ path)\ \{}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00159}00159\ \ \ \ \ \textcolor{keywordtype}{size\_t}\ written\ =\ 0;}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00160}00160\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{size\_t}\ i\ =\ 0;\ i\ <\ path.size();)\ \{}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00161}00161\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (path[i]\ ==\ \textcolor{charliteral}{'.'}\ \&\&\ i\ +\ 3\ <\ path.size()\ \&\&\ path[i\ +\ 1]\ >=\ \textcolor{charliteral}{'0'}\ \&\&\ path[i\ +\ 1]\ <=\ \textcolor{charliteral}{'9'}\ \&\&}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00162}00162\ \ \ \ \ \ \ \ \ \ \ \ \ path[i\ +\ 2]\ ==\ \textcolor{charliteral}{'0'}\ \&\&\ path[i\ +\ 3]\ ==\ \textcolor{charliteral}{'\ '})\ \{}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00163}00163\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (path[i\ +\ 1]\ !=\ \textcolor{charliteral}{'0'})\ \{}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00164}00164\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ path[written]\ =\ \textcolor{charliteral}{'.'};}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00165}00165\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ written++;}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00166}00166\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ path[written]\ =\ path[i\ +\ 1];}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00167}00167\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ written++;}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00168}00168\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00169}00169\ \ \ \ \ \ \ \ \ \ \ \ \ i\ +=\ 3;}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00170}00170\ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00171}00171\ \ \ \ \ \ \ \ \ \ \ \ \ path[written]\ =\ path[i];}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00172}00172\ \ \ \ \ \ \ \ \ \ \ \ \ written++;}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00173}00173\ \ \ \ \ \ \ \ \ \ \ \ \ i++;}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00174}00174\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00175}00175\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00176}00176\ \ \ \ \ path.resize(written);}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00177}00177\ \ \ \ \ \textcolor{keywordflow}{return}\ path;}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00178}00178\ \}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00179}00179\ \}\ \textcolor{comment}{//\ namespace}}
 \DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00180}00180\ }
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00181}00181\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{size\_t}\ i\ =\ 0;\ i\ <\ result.curves.size();\ ++i)\ \{}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00182}00182\ \ \ \ \ \ \ \ \ std::string\ pathData\ =\ contourToSVGCurve(result.curves[i]);}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00183}00183\ }
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00184}00184\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ px\ =\ result.colors[i];}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00185}00185\ \ \ \ \ \ \ \ \ std::ostringstream\ oss;}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00186}00186\ \ \ \ \ \ \ \ \ oss\ <<\ \textcolor{stringliteral}{"{}\#"{}}\ <<\ std::hex\ <<\ std::uppercase\ <<\ std::setw(2)\ <<\ std::setfill(\textcolor{charliteral}{'0'})}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00187}00187\ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(px.red)\ <<\ std::setw(2)\ <<\ std::setfill(\textcolor{charliteral}{'0'})}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00188}00188\ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(px.green)\ <<\ std::setw(2)\ <<\ std::setfill(\textcolor{charliteral}{'0'})}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00189}00189\ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(px.blue);}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00190}00190\ }
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00191}00191\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ You\ can\ optionally\ style\ holes\ differently\ or\ rely\ on\ fill-\/rule}}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00192}00192\ \ \ \ \ \ \ \ \ svg\ <<\ \textcolor{stringliteral}{"{}\ \ <path\ d=\(\backslash\)"{}"{}}\ <<\ pathData\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)"{}\ fill=\(\backslash\)"{}"{}}\ <<\ oss.str()\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)"{}\ />\(\backslash\)n"{}};}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00181}00181\ std::string\ contourToSVGCurve(\textcolor{keyword}{const}\ std::vector<QuadBezier>\&\ curves)\ \{}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00182}00182\ \ \ \ \ \textcolor{keywordflow}{if}\ (curves.empty())}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00183}00183\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{stringliteral}{"{}"{}};}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00184}00184\ }
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00185}00185\ \ \ \ \ std::ostringstream\ path;}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00186}00186\ \ \ \ \ path\ <<\ std::fixed\ <<\ std::setprecision(2);}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00187}00187\ }
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00188}00188\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{size\_t}\ i\ =\ 0;\ i\ <\ curves.size();\ ++i)\ \{}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00189}00189\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ c\ =\ curves[i];}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00190}00190\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (i\ ==\ 0)}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00191}00191\ \ \ \ \ \ \ \ \ \ \ \ \ path\ <<\ \textcolor{stringliteral}{"{}M\ "{}}\ <<\ c.p0.x\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ c.p0.y\ <<\ \textcolor{stringliteral}{"{}\ "{}};}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00192}00192\ \ \ \ \ \ \ \ \ path\ <<\ \textcolor{stringliteral}{"{}Q\ "{}}\ <<\ c.p1.x\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ c.p1.y\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ c.p2.x\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ c.p2.y\ <<\ \textcolor{stringliteral}{"{}\ "{}};}
 \DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00193}00193\ \ \ \ \ \}}
 \DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00194}00194\ }
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00195}00195\ \ \ \ \ svg\ <<\ \textcolor{stringliteral}{"{}</svg>\(\backslash\)n"{}};}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00196}00196\ \ \ \ \ \textcolor{keywordflow}{return}\ svg.str();}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00197}00197\ \}}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00198}00198\ }
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00199}00199\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespaceimg2num}{img2num}}\ \{}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00200}00200\ \textcolor{comment}{/*}}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00201}00201\ \textcolor{comment}{data:\ uint8\_t*\ -\/>\ output\ image\ from\ K-\/Means\ (or\ similar)\ in\ RGBA\ repeating}}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00202}00202\ \textcolor{comment}{format\ ([r,g,b,a,\ r,g,b,a,\ ...])\ labels:\ int32\_t*\ -\/>\ output\ of\ labelled\ regions}}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00203}00203\ \textcolor{comment}{from\ K-\/Means,\ should\ be\ 1/4\ the\ size\ of\ data\ since\ data\ is\ RGBA\ labels\ :\ width\ *}}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00204}00204\ \textcolor{comment}{height\ :\ number\ of\ pixels\ in\ image\ =\ 1\ :\ 1\ :\ 1}}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00205}00205\ \textcolor{comment}{*/}}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00206}\mbox{\hyperlink{namespaceimg2num_a9ec36449ded405f3480e4cb4ebafbe0e}{00206}}\ std::string\ \mbox{\hyperlink{namespaceimg2num_a9ec36449ded405f3480e4cb4ebafbe0e}{labels\_to\_svg}}(}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00207}00207\ \ \ \ \ \textcolor{keyword}{const}\ uint8\_t*\ data,\ \textcolor{keyword}{const}\ int32\_t*\ labels,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ width,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ height,}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00208}00208\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ min\_area,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ min\_thickness\ =\ 0}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00209}00209\ )\ \{}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00210}00210\ \ \ \ \ \textcolor{keyword}{const}\ int32\_t\ num\_pixels\ \{width\ *\ height\};}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00211}00211\ \ \ \ \ std::vector<int32\_t>\ labels\_vector\ \{labels,\ labels\ +\ num\_pixels\};}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00212}00212\ \ \ \ \ std::vector<int32\_t>\ region\_labels;}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00213}00213\ }
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00214}00214\ \ \ \ \ \textcolor{comment}{//\ 1.\ enumerate\ regions\ and\ convert\ to\ Nodes}}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00215}00215\ \ \ \ \ std::vector<Node\_ptr>\ nodes;}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00216}00216\ \ \ \ \ region\_labeling(data,\ labels\_vector,\ region\_labels,\ width,\ height,\ nodes);}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00217}00217\ }
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00218}00218\ \ \ \ \ \textcolor{comment}{//\ 2.\ initialize\ Graph\ from\ all\ Nodes}}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00219}00219\ \ \ \ \ std::unique\_ptr<std::vector<Node\_ptr>>\ node\_ptr\ =}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00220}00220\ \ \ \ \ \ \ \ \ std::make\_unique<std::vector<Node\_ptr>>(std::move(nodes));}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00221}00221\ \ \ \ \ \mbox{\hyperlink{classGraph}{Graph}}\ G(node\_ptr,\ width,\ height);}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00222}00222\ }
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00223}00223\ \ \ \ \ \textcolor{comment}{//\ 3.\ Discover\ node\ adjacencies\ -\/\ add\ edges\ to\ Graph}}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00224}00224\ \ \ \ \ G.discover\_edges(region\_labels,\ width,\ height);}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00225}00225\ }
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00226}00226\ \ \ \ \ \textcolor{comment}{//\ 4.\ Merge\ small\ area\ nodes\ until\ all\ nodes\ are\ minArea\ or\ larger}}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00227}00227\ \ \ \ \ G.merge\_small\_area\_nodes(min\_area,\ min\_thickness);}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00228}00228\ }
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00229}00229\ \ \ \ \ \textcolor{comment}{//\ 5.\ recolor\ image\ on\ new\ regions}}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00230}00230\ \ \ \ \ \mbox{\hyperlink{classImageLib_1_1Image}{ImageLib::Image<ImageLib::RGBAPixel<uint8\_t>}}>\ results\ \{width,\ height\};}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00231}00231\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\&\ n\ :\ G.get\_nodes())\ \{}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00232}00232\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (n-\/>area()\ ==\ 0)}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00233}00233\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00234}00234\ }
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00235}00235\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ [r,\ g,\ b]\ =\ n-\/>color();}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00236}00236\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\&\ [\_,\ p]\ :\ n-\/>get\_pixels())\ \{}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00237}00237\ \ \ \ \ \ \ \ \ \ \ \ \ results(p.x,\ p.y)\ =\ \{r,\ g,\ b\};}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00238}00238\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00239}00239\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00240}00240\ }
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00241}00241\ \ \ \ \ \textcolor{comment}{//\ 6.\ Contours}}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00242}00242\ \ \ \ \ \textcolor{comment}{//\ graph\ will\ manage\ computing\ contours}}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00243}00243\ \ \ \ \ G.compute\_contours();}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00244}00244\ }
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00245}00245\ \ \ \ \ \textcolor{comment}{//\ accumulate\ all\ contours\ for\ svg\ export}}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00246}00246\ \ \ \ \ \mbox{\hyperlink{structColoredContours}{ColoredContours}}\ all\_contours;}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00247}00247\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\&\ n\ :\ G.get\_nodes())\ \{}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00248}00248\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (n-\/>area()\ ==\ 0)}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00249}00249\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00250}00250\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structColoredContours}{ColoredContours}}\ node\_contours\ =\ n-\/>get\_contours();}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00251}00251\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\&\ c\ :\ node\_contours.contours)\ \{}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00252}00252\ \ \ \ \ \ \ \ \ \ \ \ \ all\_contours.contours.push\_back(c);}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00253}00253\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00254}00254\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\&\ c\ :\ node\_contours.hierarchy)\ \{}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00255}00255\ \ \ \ \ \ \ \ \ \ \ \ \ all\_contours.hierarchy.push\_back(c);}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00256}00256\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00257}00257\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{bool}\ b\ :\ node\_contours.is\_hole)\ \{}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00258}00258\ \ \ \ \ \ \ \ \ \ \ \ \ all\_contours.is\_hole.push\_back(b);}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00259}00259\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00260}00260\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\&\ c\ :\ node\_contours.colors)\ \{}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00261}00261\ \ \ \ \ \ \ \ \ \ \ \ \ all\_contours.colors.push\_back(c);}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00262}00262\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00263}00263\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\&\ c\ :\ node\_contours.curves)\ \{}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00264}00264\ \ \ \ \ \ \ \ \ \ \ \ \ all\_contours.curves.push\_back(c);}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00265}00265\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00266}00266\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00267}00267\ }
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00268}00268\ \ \ \ \ \textcolor{comment}{//\ 7.\ Return\ SVG}}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00269}00269\ \ \ \ \ \textcolor{keywordflow}{return}\ contoursResultToSVG(all\_contours,\ width,\ height);}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00270}00270\ \}}
-\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00271}00271\ \}\ \textcolor{comment}{//\ namespace\ img2num}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00195}00195\ \ \ \ \ \textcolor{comment}{//\ \ Close\ the\ path}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00196}00196\ \ \ \ \ path\ <<\ \textcolor{stringliteral}{"{}Z"{}};}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00197}00197\ \ \ \ \ \textcolor{keywordflow}{return}\ trimPathDecimals(path.str());}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00198}00198\ \}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00199}00199\ }
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00200}00200\ std::string\ contoursResultToSVG(\textcolor{keyword}{const}\ \mbox{\hyperlink{structColoredContours}{ColoredContours}}\&\ result,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ width,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ height)\ \{}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00201}00201\ \ \ \ \ std::ostringstream\ svg;}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00202}00202\ \ \ \ \ svg\ <<\ \textcolor{stringliteral}{"{}<svg\ xmlns=\(\backslash\)"{}http://www.w3.org/2000/svg\(\backslash\)"{}\ fill-\/rule=\(\backslash\)"{}evenodd\(\backslash\)"{}\ "{}}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00203}00203\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}width=\(\backslash\)"{}"{}}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00204}00204\ \ \ \ \ \ \ \ \ <<\ width\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)"{}\ height=\(\backslash\)"{}"{}}\ <<\ height\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)"{}>\(\backslash\)n"{}};}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00205}00205\ }
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00206}00206\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{size\_t}\ i\ =\ 0;\ i\ <\ result.curves.size();\ ++i)\ \{}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00207}00207\ \ \ \ \ \ \ \ \ std::string\ pathData\ =\ contourToSVGCurve(result.curves[i]);}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00208}00208\ }
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00209}00209\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ px\ =\ result.colors[i];}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00210}00210\ \ \ \ \ \ \ \ \ std::ostringstream\ oss;}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00211}00211\ \ \ \ \ \ \ \ \ oss\ <<\ \textcolor{stringliteral}{"{}\#"{}}\ <<\ std::hex\ <<\ std::uppercase\ <<\ std::setw(2)\ <<\ std::setfill(\textcolor{charliteral}{'0'})}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00212}00212\ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(px.red)\ <<\ std::setw(2)\ <<\ std::setfill(\textcolor{charliteral}{'0'})}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00213}00213\ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(px.green)\ <<\ std::setw(2)\ <<\ std::setfill(\textcolor{charliteral}{'0'})}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00214}00214\ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(px.blue);}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00215}00215\ }
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00216}00216\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ You\ can\ optionally\ style\ holes\ differently\ or\ rely\ on\ fill-\/rule}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00217}00217\ \ \ \ \ \ \ \ \ svg\ <<\ \textcolor{stringliteral}{"{}\ \ <path\ d=\(\backslash\)"{}"{}}\ <<\ pathData\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)"{}\ fill=\(\backslash\)"{}"{}}\ <<\ oss.str()\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)"{}\ />\(\backslash\)n"{}};}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00218}00218\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00219}00219\ }
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00220}00220\ \ \ \ \ svg\ <<\ \textcolor{stringliteral}{"{}</svg>\(\backslash\)n"{}};}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00221}00221\ \ \ \ \ \textcolor{keywordflow}{return}\ svg.str();}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00222}00222\ \}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00223}00223\ }
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00224}00224\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespaceimg2num}{img2num}}\ \{}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00225}00225\ \textcolor{comment}{/*}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00226}00226\ \textcolor{comment}{data:\ uint8\_t*\ -\/>\ output\ image\ from\ K-\/Means\ (or\ similar)\ in\ RGBA\ repeating}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00227}00227\ \textcolor{comment}{format\ ([r,g,b,a,\ r,g,b,a,\ ...])\ labels:\ int32\_t*\ -\/>\ output\ of\ labelled\ regions}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00228}00228\ \textcolor{comment}{from\ K-\/Means,\ should\ be\ 1/4\ the\ size\ of\ data\ since\ data\ is\ RGBA\ labels\ :\ width\ *}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00229}00229\ \textcolor{comment}{height\ :\ number\ of\ pixels\ in\ image\ =\ 1\ :\ 1\ :\ 1}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00230}00230\ \textcolor{comment}{*/}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00231}\mbox{\hyperlink{namespaceimg2num_a9ec36449ded405f3480e4cb4ebafbe0e}{00231}}\ std::string\ \mbox{\hyperlink{namespaceimg2num_a9ec36449ded405f3480e4cb4ebafbe0e}{labels\_to\_svg}}(}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00232}00232\ \ \ \ \ \textcolor{keyword}{const}\ uint8\_t*\ data,\ \textcolor{keyword}{const}\ int32\_t*\ labels,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ width,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ height,}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00233}00233\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ min\_area,\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ min\_thickness\ =\ 0}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00234}00234\ )\ \{}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00235}00235\ \ \ \ \ \textcolor{keyword}{const}\ int32\_t\ num\_pixels\ \{width\ *\ height\};}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00236}00236\ \ \ \ \ std::vector<int32\_t>\ labels\_vector\ \{labels,\ labels\ +\ num\_pixels\};}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00237}00237\ \ \ \ \ std::vector<int32\_t>\ region\_labels;}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00238}00238\ }
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00239}00239\ \ \ \ \ \textcolor{comment}{//\ 1.\ enumerate\ regions\ and\ convert\ to\ Nodes}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00240}00240\ \ \ \ \ std::vector<Node\_ptr>\ nodes;}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00241}00241\ \ \ \ \ region\_labeling(data,\ labels\_vector,\ region\_labels,\ width,\ height,\ nodes);}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00242}00242\ }
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00243}00243\ \ \ \ \ \textcolor{comment}{//\ 2.\ initialize\ Graph\ from\ all\ Nodes}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00244}00244\ \ \ \ \ std::unique\_ptr<std::vector<Node\_ptr>>\ node\_ptr\ =}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00245}00245\ \ \ \ \ \ \ \ \ std::make\_unique<std::vector<Node\_ptr>>(std::move(nodes));}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00246}00246\ \ \ \ \ \mbox{\hyperlink{classGraph}{Graph}}\ G(node\_ptr,\ width,\ height);}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00247}00247\ }
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00248}00248\ \ \ \ \ \textcolor{comment}{//\ 3.\ Discover\ node\ adjacencies\ -\/\ add\ edges\ to\ Graph}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00249}00249\ \ \ \ \ G.discover\_edges(region\_labels,\ width,\ height);}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00250}00250\ }
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00251}00251\ \ \ \ \ \textcolor{comment}{//\ 4.\ Merge\ small\ area\ nodes\ until\ all\ nodes\ are\ minArea\ or\ larger}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00252}00252\ \ \ \ \ G.merge\_small\_area\_nodes(min\_area,\ min\_thickness);}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00253}00253\ }
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00254}00254\ \ \ \ \ \textcolor{comment}{//\ 5.\ recolor\ image\ on\ new\ regions}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00255}00255\ \ \ \ \ \mbox{\hyperlink{classImageLib_1_1Image}{ImageLib::Image<ImageLib::RGBAPixel<uint8\_t>}}>\ results\ \{width,\ height\};}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00256}00256\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\&\ n\ :\ G.get\_nodes())\ \{}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00257}00257\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (n-\/>area()\ ==\ 0)}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00258}00258\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00259}00259\ }
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00260}00260\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ [r,\ g,\ b]\ =\ n-\/>color();}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00261}00261\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\&\ [\_,\ p]\ :\ n-\/>get\_pixels())\ \{}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00262}00262\ \ \ \ \ \ \ \ \ \ \ \ \ results(p.x,\ p.y)\ =\ \{r,\ g,\ b\};}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00263}00263\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00264}00264\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00265}00265\ }
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00266}00266\ \ \ \ \ \textcolor{comment}{//\ 6.\ Contours}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00267}00267\ \ \ \ \ \textcolor{comment}{//\ graph\ will\ manage\ computing\ contours}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00268}00268\ \ \ \ \ G.compute\_contours();}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00269}00269\ }
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00270}00270\ \ \ \ \ \textcolor{comment}{//\ accumulate\ all\ contours\ for\ svg\ export}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00271}00271\ \ \ \ \ \mbox{\hyperlink{structColoredContours}{ColoredContours}}\ all\_contours;}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00272}00272\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\&\ n\ :\ G.get\_nodes())\ \{}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00273}00273\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (n-\/>area()\ ==\ 0)}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00274}00274\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00275}00275\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structColoredContours}{ColoredContours}}\ node\_contours\ =\ n-\/>get\_contours();}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00276}00276\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\&\ c\ :\ node\_contours.contours)\ \{}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00277}00277\ \ \ \ \ \ \ \ \ \ \ \ \ all\_contours.contours.push\_back(c);}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00278}00278\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00279}00279\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\&\ c\ :\ node\_contours.hierarchy)\ \{}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00280}00280\ \ \ \ \ \ \ \ \ \ \ \ \ all\_contours.hierarchy.push\_back(c);}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00281}00281\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00282}00282\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{bool}\ b\ :\ node\_contours.is\_hole)\ \{}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00283}00283\ \ \ \ \ \ \ \ \ \ \ \ \ all\_contours.is\_hole.push\_back(b);}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00284}00284\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00285}00285\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\&\ c\ :\ node\_contours.colors)\ \{}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00286}00286\ \ \ \ \ \ \ \ \ \ \ \ \ all\_contours.colors.push\_back(c);}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00287}00287\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00288}00288\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\&\ c\ :\ node\_contours.curves)\ \{}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00289}00289\ \ \ \ \ \ \ \ \ \ \ \ \ all\_contours.curves.push\_back(c);}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00290}00290\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00291}00291\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00292}00292\ }
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00293}00293\ \ \ \ \ \textcolor{comment}{//\ 7.\ Return\ SVG}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00294}00294\ \ \ \ \ \textcolor{keywordflow}{return}\ contoursResultToSVG(all\_contours,\ width,\ height);}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00295}00295\ \}}
+\DoxyCodeLine{\Hypertarget{labels__to__svg_8cpp_source_l00296}00296\ \}\ \textcolor{comment}{//\ namespace\ img2num}}
 
 \end{DoxyCode}

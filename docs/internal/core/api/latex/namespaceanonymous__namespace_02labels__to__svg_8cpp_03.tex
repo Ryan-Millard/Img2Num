@@ -1,0 +1,45 @@
+\doxysection{anonymous\+\_\+namespace\{labels\+\_\+to\+\_\+svg.\+cpp\} Namespace Reference}
+\hypertarget{namespaceanonymous__namespace_02labels__to__svg_8cpp_03}{}\label{namespaceanonymous__namespace_02labels__to__svg_8cpp_03}\index{anonymous\_namespace\lcurly{}labels\_to\_svg.cpp\rcurly{}@{anonymous\_namespace\lcurly{}labels\_to\_svg.cpp\rcurly{}}}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+std\+::string \mbox{\hyperlink{namespaceanonymous__namespace_02labels__to__svg_8cpp_03_afb899e4f58e4f6fdd0b72690a33e7325}{trim\+Path\+Decimals}} (std\+::string path)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{namespaceanonymous__namespace_02labels__to__svg_8cpp_03_afb899e4f58e4f6fdd0b72690a33e7325}\label{namespaceanonymous__namespace_02labels__to__svg_8cpp_03_afb899e4f58e4f6fdd0b72690a33e7325} 
+\index{anonymous\_namespace\lcurly{}labels\_to\_svg.cpp\rcurly{}@{anonymous\_namespace\lcurly{}labels\_to\_svg.cpp\rcurly{}}!trimPathDecimals@{trimPathDecimals}}
+\index{trimPathDecimals@{trimPathDecimals}!anonymous\_namespace\lcurly{}labels\_to\_svg.cpp\rcurly{}@{anonymous\_namespace\lcurly{}labels\_to\_svg.cpp\rcurly{}}}
+\doxysubsubsection{\texorpdfstring{trimPathDecimals()}{trimPathDecimals()}}
+{\footnotesize\ttfamily std\+::string anonymous\+\_\+namespace\{labels\+\_\+to\+\_\+svg.\+cpp\}\+::trim\+Path\+Decimals (\begin{DoxyParamCaption}\item[{std\+::string}]{path }\end{DoxyParamCaption})}
+
+
+
+Definition at line \mbox{\hyperlink{labels__to__svg_8cpp_source_l00158}{158}} of file \mbox{\hyperlink{labels__to__svg_8cpp_source}{labels\+\_\+to\+\_\+svg.\+cpp}}.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00158\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00159\ \ \ \ \ \textcolor{keywordtype}{size\_t}\ written\ =\ 0;}
+\DoxyCodeLine{00160\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{size\_t}\ i\ =\ 0;\ i\ <\ path.size();)\ \{}
+\DoxyCodeLine{00161\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (path[i]\ ==\ \textcolor{charliteral}{'.'}\ \&\&\ i\ +\ 3\ <\ path.size()\ \&\&\ path[i\ +\ 1]\ >=\ \textcolor{charliteral}{'0'}\ \&\&\ path[i\ +\ 1]\ <=\ \textcolor{charliteral}{'9'}\ \&\&}
+\DoxyCodeLine{00162\ \ \ \ \ \ \ \ \ \ \ \ \ path[i\ +\ 2]\ ==\ \textcolor{charliteral}{'0'}\ \&\&\ path[i\ +\ 3]\ ==\ \textcolor{charliteral}{'\ '})\ \{}
+\DoxyCodeLine{00163\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (path[i\ +\ 1]\ !=\ \textcolor{charliteral}{'0'})\ \{}
+\DoxyCodeLine{00164\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ path[written]\ =\ \textcolor{charliteral}{'.'};}
+\DoxyCodeLine{00165\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ written++;}
+\DoxyCodeLine{00166\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ path[written]\ =\ path[i\ +\ 1];}
+\DoxyCodeLine{00167\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ written++;}
+\DoxyCodeLine{00168\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00169\ \ \ \ \ \ \ \ \ \ \ \ \ i\ +=\ 3;}
+\DoxyCodeLine{00170\ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00171\ \ \ \ \ \ \ \ \ \ \ \ \ path[written]\ =\ path[i];}
+\DoxyCodeLine{00172\ \ \ \ \ \ \ \ \ \ \ \ \ written++;}
+\DoxyCodeLine{00173\ \ \ \ \ \ \ \ \ \ \ \ \ i++;}
+\DoxyCodeLine{00174\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00175\ \ \ \ \ \}}
+\DoxyCodeLine{00176\ \ \ \ \ path.resize(written);}
+\DoxyCodeLine{00177\ \ \ \ \ \textcolor{keywordflow}{return}\ path;}
+\DoxyCodeLine{00178\ \}}
+
+\end{DoxyCode}
