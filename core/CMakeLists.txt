@@ -134,8 +134,6 @@ block()
   target_compile_definitions(Img2Num PRIVATE
     SPDLOG_ACTIVE_LEVEL=${_IMG2NUM_SPDLOG_LEVEL}
   )
-
-  # install(TARGETS spdlog_header_only EXPORT Img2NumTargets)
 endblock()
 
 target_compile_options(Img2Num PRIVATE ${IMG2NUM_STRICT_CXX_FLAGS})
