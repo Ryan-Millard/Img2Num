@@ -2,7 +2,7 @@ import { register } from "node:module";
 import { beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 
-register("./hooks.mjs", import.meta.url);
+import "./hooks.mjs";
 
 const wrappers = await import("../src/safeWasmWrappers.js");
 const { calls, reset } = await import("./fakeWasmModule.mjs");
@@ -86,4 +86,24 @@ describe("thresholdImage no-op path", () => {
       /Invalid pixels length/,
     );
   });
+});
+
+describe("buffers changed while WASM is initializing (#839)", () => {
+  for (const [name, extra] of Object.entries(cases)) {
+    it(`${name} rejects a buffer detached after the call`, async () => {
+      const input = pixels();
+      const pending = wrappers[name]({ pixels: input, width, height, ...extra });
+      structuredClone(input.buffer, { transfer: [input.buffer] });
+      await assert.rejects(pending, /Invalid pixels length/);
+      assert.equal(calls.malloc.length, 0);
+    });
+
+    it(`${name} rejects a resizable buffer shrunk after the call`, async () => {
+      const buffer = new ArrayBuffer(16, { maxByteLength: 16 });
+      const pending = wrappers[name]({ pixels: new Uint8ClampedArray(buffer), width, height, ...extra });
+      buffer.resize(12);
+      await assert.rejects(pending, /Invalid pixels length/);
+      assert.equal(calls.malloc.length, 0);
+    });
+  }
 });
