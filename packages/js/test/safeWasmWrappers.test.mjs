@@ -1,4 +1,3 @@
-import { register } from "node:module";
 import { beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 
