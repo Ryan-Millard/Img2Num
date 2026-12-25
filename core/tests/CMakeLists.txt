@@ -53,3 +53,12 @@ if(_dawn_merge_archiver)
       -P "${CMAKE_CURRENT_SOURCE_DIR}/DawnBundlePathsTest.cmake"
   )
 endif()
+
+# The check that `cmake --install` makes before it copies anything, run on its own: only the
+# library that Dawn was added to may get through (see DawnBundleVerifyTest.cmake).
+add_test(NAME dawn_bundle_verify
+  COMMAND "${CMAKE_COMMAND}"
+    "-DBUNDLE_SCRIPT=${PROJECT_SOURCE_DIR}/core/cmake/DawnBundle.cmake"
+    "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/dawn-bundle-verify"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/DawnBundleVerifyTest.cmake"
+)

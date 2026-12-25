@@ -605,6 +605,7 @@ if(_img2num_bundles_dawn)
     VERBATIM)
 
   # This is the first install rule, so nothing is copied when the library is not that one.
+  # core/tests runs this check on its own as well (the dawn_bundle_verify test).
   install(CODE "
     set(IMG2NUM_BUNDLE_STEP verify)
     set(IMG2NUM_LIBRARY \"$<TARGET_FILE:Img2Num>\")

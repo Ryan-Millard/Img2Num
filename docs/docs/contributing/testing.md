@@ -56,6 +56,7 @@ just cmake test-clean
 | `package_contents`                                                                           | The installed files: the licence notices, the [Dawn](https://github.com/google/dawn) commit, and no reference to another [Dawn](https://github.com/google/dawn). The checks are in `cmake/PackageContentsCheck.cmake`.                 |
 | `package_cpp_consumer` and `package_c_consumer`                                              | Build `core/tests/package-consumer` and `bindings/c/tests/package-consumer` against the installed package with nothing but `find_package`, then run them. This is what a user of a release archive does.                               |
 | `dawn_bundle_paths`                                                                          | The step that adds [Dawn](https://github.com/google/dawn) to the library, run on its own in a folder whose name has spaces and brackets. It is registered only where that step uses an archiver script (GNU ar and llvm-ar, so Linux). |
+| `dawn_bundle_verify`                                                                         | The check that `cmake --install` makes before it copies anything, run on its own: only the library that [Dawn](https://github.com/google/dawn) was added to gets through, and anything else stops the install.                         |
 
 ### Which [Dawn](https://github.com/google/dawn) is used
 
