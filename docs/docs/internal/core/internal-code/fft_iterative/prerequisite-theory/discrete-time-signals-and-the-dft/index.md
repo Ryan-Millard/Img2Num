@@ -71,7 +71,7 @@ $$
 
 This means we only need to examine the first half of the spectrum for amplitude information.
 
-:::tip Important Notes
+:::tip[Important Notes]
 
 1. The DFT **assumes periodicity**: it treats the finite sequence $x[n]$ as one period of an infinitely repeating discrete signal.
    This is why windowing and zero-padding are important — they reduce artifacts caused by discontinuities at the boundaries.

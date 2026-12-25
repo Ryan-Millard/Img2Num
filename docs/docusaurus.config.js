@@ -189,6 +189,7 @@ const config = {
           { from: "/docs/faq", to: "/faq" },
           { from: "/docs/core-concepts", to: "/docs/glossary" },
           { from: "/example-apps", to: "/showcase" },
+          { from: "/docs/js/docs", to: "/docs/js/bindings" },
         ],
       },
     ],
@@ -362,7 +363,7 @@ const config = {
                 to: "/docs/cpp",
               },
               {
-                label: "JavaScript",
+                label: "JavaScript & TypeScript",
                 to: "/docs/js",
               },
               {
@@ -424,7 +425,7 @@ const config = {
                 href: "https://github.com/Ryan-Millard/Img2Num/releases?q=cpp&expanded=true",
               },
               {
-                label: "JavaScript",
+                label: "JavaScript & TypeScript",
                 href: "https://www.npmjs.com/package/img2num",
               },
               {
@@ -446,7 +447,7 @@ const config = {
                 href: "/changelog/cpp",
               },
               {
-                label: "JavaScript",
+                label: "JavaScript & TypeScript",
                 href: "/changelog/js",
               },
               {

@@ -55,7 +55,7 @@ We want a smart approach to merge small regions into neighboring regions. To do 
 
    ![Graph](./img/region_graph.png)
 
-:::note Unexpected Centroid Locations
+:::note[Unexpected Centroid Locations]
 Since many regions are concave, their centroids may appear to be lying far away, but this is correct. Centroids here are just used for visualizing the graph.
 :::
 
@@ -72,7 +72,7 @@ Now that small nodes have been pruned, each `Node` can compute its own contour u
 
 ![Contours](./img/contours.png)
 
-:::caution SVG space offset
+:::caution[SVG space offset]
 
 While Suzuki-Abe contour tracing correctly captures topological data, adjacent nodes end up with contours offset by ~1 pixel when mapped to SVG coordinates.
 
