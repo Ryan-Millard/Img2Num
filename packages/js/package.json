@@ -93,10 +93,10 @@
     "webgpu": "^0.6.2"
   },
   "devDependencies": {
-    "@rollup/plugin-commonjs": "^29.1.1",
+    "@rollup/plugin-commonjs": "^29.1.2",
     "cross-env": "^10.1.0",
     "publint": "^0.3.25",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.2"
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
   }
 }
