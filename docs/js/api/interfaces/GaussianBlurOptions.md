@@ -2,7 +2,7 @@
 
 URL: https://img2num.dev/docs/js/api/interfaces/GaussianBlurOptions
 
-Defined in: [safeWasmWrappers.js:24](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L24)
+Defined in: [safeWasmWrappers.js:25](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L25)
 
 ## Properties
 
@@ -10,7 +10,7 @@ Defined in: [safeWasmWrappers.js:24](https://github.com/Ryan-Millard/Img2Num/blo
 
 > **height** : `number`
 
-Defined in: [safeWasmWrappers.js:27](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L27)
+Defined in: [safeWasmWrappers.js:28](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L28)
 
 The height of the image.
 
@@ -18,7 +18,7 @@ The height of the image.
 
 > **pixels** : `Uint8ClampedArray` < `ArrayBufferLike` >
 
-Defined in: [safeWasmWrappers.js:25](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L25)
+Defined in: [safeWasmWrappers.js:26](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L26)
 
 The image pixel data (flat RGBA array).
 
@@ -26,7 +26,7 @@ The image pixel data (flat RGBA array).
 
 > `optional`**sigma_pixels?** : `number`
 
-Defined in: [safeWasmWrappers.js:28](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L28)
+Defined in: [safeWasmWrappers.js:29](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L29)
 
 Standard deviation of the Gaussian blur. Defaults to `width * 0.005` .
 
@@ -34,6 +34,6 @@ Standard deviation of the Gaussian blur. Defaults to `width * 0.005` .
 
 > **width** : `number`
 
-Defined in: [safeWasmWrappers.js:26](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L26)
+Defined in: [safeWasmWrappers.js:27](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L27)
 
 The width of the image.

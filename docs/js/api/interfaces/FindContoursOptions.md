@@ -2,7 +2,7 @@
 
 URL: https://img2num.dev/docs/js/api/interfaces/FindContoursOptions
 
-Defined in: [safeWasmWrappers.js:64](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L64)
+Defined in: [safeWasmWrappers.js:65](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L65)
 
 ## Properties
 
@@ -10,7 +10,7 @@ Defined in: [safeWasmWrappers.js:64](https://github.com/Ryan-Millard/Img2Num/blo
 
 > **height** : `number`
 
-Defined in: [safeWasmWrappers.js:68](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L68)
+Defined in: [safeWasmWrappers.js:69](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L69)
 
 Image height.
 
@@ -18,7 +18,7 @@ Image height.
 
 > **labels** : `Int32Array` < `ArrayBufferLike` >
 
-Defined in: [safeWasmWrappers.js:66](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L66)
+Defined in: [safeWasmWrappers.js:67](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L67)
 
 Label array from clustering (e.g., K-Means) or segmentation.
 
@@ -26,7 +26,7 @@ Label array from clustering (e.g., K-Means) or segmentation.
 
 > `optional`**min_area?** : `number`
 
-Defined in: [safeWasmWrappers.js:69](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L69)
+Defined in: [safeWasmWrappers.js:70](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L70)
 
 Minimum area of a region to be considered a contour.
 
@@ -34,7 +34,7 @@ Minimum area of a region to be considered a contour.
 
 > `optional`**min_thickness?** : `number`
 
-Defined in: [safeWasmWrappers.js:70](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L70)
+Defined in: [safeWasmWrappers.js:71](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L71)
 
 Minimum thickness of a region to be considered a contour.
 
@@ -42,7 +42,7 @@ Minimum thickness of a region to be considered a contour.
 
 > **pixels** : `Uint8ClampedArray` < `ArrayBufferLike` >
 
-Defined in: [safeWasmWrappers.js:65](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L65)
+Defined in: [safeWasmWrappers.js:66](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L66)
 
 Original image pixels.
 
@@ -50,6 +50,6 @@ Original image pixels.
 
 > **width** : `number`
 
-Defined in: [safeWasmWrappers.js:67](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L67)
+Defined in: [safeWasmWrappers.js:68](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L68)
 
 Image width.

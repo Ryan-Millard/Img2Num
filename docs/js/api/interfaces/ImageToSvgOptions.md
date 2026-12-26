@@ -2,7 +2,7 @@
 
 URL: https://img2num.dev/docs/js/api/interfaces/ImageToSvgOptions
 
-Defined in: [safeWasmWrappers.js:74](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L74)
+Defined in: [safeWasmWrappers.js:75](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L75)
 
 ## Properties
 
@@ -10,7 +10,7 @@ Defined in: [safeWasmWrappers.js:74](https://github.com/Ryan-Millard/Img2Num/blo
 
 > `optional`**color_space?** :`ColorSpace`
 
-Defined in: [safeWasmWrappers.js:84](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L84)
+Defined in: [safeWasmWrappers.js:85](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L85)
 
 Color space mode (0: CIE LAB; 1: sRGB).
 
@@ -18,7 +18,7 @@ Color space mode (0: CIE LAB; 1: sRGB).
 
 > **height** : `number`
 
-Defined in: [safeWasmWrappers.js:77](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L77)
+Defined in: [safeWasmWrappers.js:78](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L78)
 
 Image height.
 
@@ -26,7 +26,7 @@ Image height.
 
 > `optional`**max_iter?** : `number`
 
-Defined in: [safeWasmWrappers.js:81](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L81)
+Defined in: [safeWasmWrappers.js:82](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L82)
 
 Maximum number of iterations.
 
@@ -34,7 +34,7 @@ Maximum number of iterations.
 
 > `optional`**min_area?** : `number`
 
-Defined in: [safeWasmWrappers.js:82](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L82)
+Defined in: [safeWasmWrappers.js:83](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L83)
 
 Minimum area of a region to be considered a contour.
 
@@ -42,7 +42,7 @@ Minimum area of a region to be considered a contour.
 
 > `optional`**min_thickness?** : `number`
 
-Defined in: [safeWasmWrappers.js:83](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L83)
+Defined in: [safeWasmWrappers.js:84](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L84)
 
 Minimum thickness of a region to be considered a contour.
 
@@ -50,7 +50,7 @@ Minimum thickness of a region to be considered a contour.
 
 > `optional`**num_colors?** : `number`
 
-Defined in: [safeWasmWrappers.js:80](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L80)
+Defined in: [safeWasmWrappers.js:81](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L81)
 
 Number of color clusters.
 
@@ -58,7 +58,7 @@ Number of color clusters.
 
 > **pixels** : `Uint8ClampedArray` < `ArrayBufferLike` >
 
-Defined in: [safeWasmWrappers.js:75](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L75)
+Defined in: [safeWasmWrappers.js:76](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L76)
 
 Original image pixels.
 
@@ -66,7 +66,7 @@ Original image pixels.
 
 > `optional`**sigma_range?** : `number`
 
-Defined in: [safeWasmWrappers.js:79](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L79)
+Defined in: [safeWasmWrappers.js:80](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L80)
 
 Range (color) standard deviation.
 
@@ -74,7 +74,7 @@ Range (color) standard deviation.
 
 > `optional`**sigma_spatial?** : `number`
 
-Defined in: [safeWasmWrappers.js:78](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L78)
+Defined in: [safeWasmWrappers.js:79](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L79)
 
 Spatial standard deviation.
 
@@ -82,6 +82,6 @@ Spatial standard deviation.
 
 > **width** : `number`
 
-Defined in: [safeWasmWrappers.js:76](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L76)
+Defined in: [safeWasmWrappers.js:77](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L77)
 
 Image width.

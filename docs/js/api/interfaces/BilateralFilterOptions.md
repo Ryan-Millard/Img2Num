@@ -2,7 +2,7 @@
 
 URL: https://img2num.dev/docs/js/api/interfaces/BilateralFilterOptions
 
-Defined in: [safeWasmWrappers.js:32](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L32)
+Defined in: [safeWasmWrappers.js:33](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L33)
 
 ## Properties
 
@@ -10,7 +10,7 @@ Defined in: [safeWasmWrappers.js:32](https://github.com/Ryan-Millard/Img2Num/blo
 
 > `optional`**color_space?** :`ColorSpace`
 
-Defined in: [safeWasmWrappers.js:38](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L38)
+Defined in: [safeWasmWrappers.js:39](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L39)
 
 Color space mode (0: CIE LAB; 1: sRGB).
 
@@ -18,7 +18,7 @@ Color space mode (0: CIE LAB; 1: sRGB).
 
 > **height** : `number`
 
-Defined in: [safeWasmWrappers.js:35](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L35)
+Defined in: [safeWasmWrappers.js:36](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L36)
 
 The height of the image.
 
@@ -26,7 +26,7 @@ The height of the image.
 
 > **pixels** : `Uint8ClampedArray` < `ArrayBufferLike` >
 
-Defined in: [safeWasmWrappers.js:33](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L33)
+Defined in: [safeWasmWrappers.js:34](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L34)
 
 The image pixel data (flat RGBA array).
 
@@ -34,7 +34,7 @@ The image pixel data (flat RGBA array).
 
 > `optional`**sigma_range?** : `number`
 
-Defined in: [safeWasmWrappers.js:37](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L37)
+Defined in: [safeWasmWrappers.js:38](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L38)
 
 Range (color) standard deviation.
 
@@ -42,7 +42,7 @@ Range (color) standard deviation.
 
 > `optional`**sigma_spatial?** : `number`
 
-Defined in: [safeWasmWrappers.js:36](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L36)
+Defined in: [safeWasmWrappers.js:37](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L37)
 
 Spatial standard deviation.
 
@@ -50,6 +50,6 @@ Spatial standard deviation.
 
 > **width** : `number`
 
-Defined in: [safeWasmWrappers.js:34](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L34)
+Defined in: [safeWasmWrappers.js:35](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L35)
 
 The width of the image.

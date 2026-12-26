@@ -4,7 +4,7 @@ URL: https://img2num.dev/docs/js/api/type-aliases/KMeansResult
 
 > **KMeansResult** = `object`
 
-Defined in: [safeWasmWrappers.js:61](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L61)
+Defined in: [safeWasmWrappers.js:62](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L62)
 
 ## Type Parameters
 

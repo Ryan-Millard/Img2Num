@@ -37,29 +37,45 @@ Install the library and headers to your system\+:
 \item {\bfseries{Headers}} are installed to {\ttfamily include/cimg2num/}
 \end{DoxyItemize}
 
-Link against {\ttfamily CImg2\+Num} in your CMake project\+:
+Link {\ttfamily CImg2\+Num} when Img2\+Num is a subdirectory of your project, or {\ttfamily CImg2\+Num\+::\+CImg2\+Num} after {\ttfamily find\+\_\+package(\+CImg2\+Num CONFIG REQUIRED)} when it is an installed package. The installation guide has the full {\ttfamily CMake\+Lists.\+txt} for both\+: \href{https://img2num.dev/docs/c/installation}{\texttt{ https\+://img2num.\+dev/docs/c/installation}}\hypertarget{index_usage_sec}{}\doxysection{\texorpdfstring{Usage Example}{Usage Example}}\label{index_usage_sec}
+\begin{DoxyWarning}{Warning}
+{\bfseries{Buffer Format Requirement\+:}} All Img2\+Num C functions expect a 32-\/bit {\bfseries{RGBA buffer}} (4 bytes per pixel\+: Red, Green, Blue, Alpha) in row-\/major order. A buffer of dimensions {\ttfamily width \texorpdfstring{$\ast$}{*} height} requires {\ttfamily (size\+\_\+t)width \texorpdfstring{$\ast$}{*} (size\+\_\+t)height \texorpdfstring{$\ast$}{*} 4} bytes. Passing RGB (3 bytes/pixel) or grayscale (1 byte/pixel) buffers may cause buffer overflows and corrupted memory.
+\end{DoxyWarning}
+Img2\+Num plans to add support for RGB and grayscale images in the future, however we currently do not support them. Note that SVG conversion functions (\doxylink{cimg2num_8h_a255af66a03d8d7aadbc1d0980a1ad04e}{img2num\+\_\+image\+\_\+to\+\_\+svg()} and \doxylink{cimg2num_8h_a2c05c294aeddce0f0b4a36b2475b4a6c}{img2num\+\_\+labels\+\_\+to\+\_\+svg()}) use only the RGB channels and discard alpha, rendering paths as fully opaque; choose an appropriate background or avoid these conversions for transparent images.\hypertarget{index_memory_sec}{}\doxysubsection{\texorpdfstring{Memory Ownership}{Memory Ownership}}\label{index_memory_sec}
+\doxylink{cimg2num_8h_a255af66a03d8d7aadbc1d0980a1ad04e}{img2num\+\_\+image\+\_\+to\+\_\+svg()} and \doxylink{cimg2num_8h_a2c05c294aeddce0f0b4a36b2475b4a6c}{img2num\+\_\+labels\+\_\+to\+\_\+svg()} allocate their returned {\ttfamily char\texorpdfstring{$\ast$}{*}} via {\ttfamily malloc()}. {\bfseries{The caller owns the returned string and must release it using {\ttfamily free()}.}}
 
+By contrast, \doxylink{img2num__error__t_8h_a9325e2ee5a1183643a0ec32a0913292f}{img2num\+\_\+get\+\_\+last\+\_\+error\+\_\+message()} returns a borrowed pointer to thread-\/local storage; {\bfseries{do not free this pointer}}. The pointer may become invalid on the next \doxylink{img2num__error__t_8h_a9325e2ee5a1183643a0ec32a0913292f}{img2num\+\_\+get\+\_\+last\+\_\+error\+\_\+message()} call on the same thread or when that thread exits.\hypertarget{index_error_sec}{}\doxysubsection{\texorpdfstring{Error Handling}{Error Handling}}\label{index_error_sec}
+When a function fails (e.\+g. returns {\ttfamily NULL}), error details can be retrieved using \doxylink{img2num__error__t_8h_aeb883cfa4b215e1794bd1a7c9e53103b}{img2num\+\_\+get\+\_\+last\+\_\+error()} and \doxylink{img2num__error__t_8h_a9325e2ee5a1183643a0ec32a0913292f}{img2num\+\_\+get\+\_\+last\+\_\+error\+\_\+message()} from {\ttfamily \texorpdfstring{$<$}{<}\doxylink{img2num__error__t_8h}{cimg2num/img2num\+\_\+error\+\_\+t.\+h}\texorpdfstring{$>$}{>}}. Use \doxylink{img2num__error__t_8h_abc167d0d882bad1ffcdf7bc42c76fc8e}{img2num\+\_\+clear\+\_\+last\+\_\+error()} to reset the error state. If \doxylink{cimg2num_8h_a255af66a03d8d7aadbc1d0980a1ad04e}{img2num\+\_\+image\+\_\+to\+\_\+svg()} returns {\ttfamily NULL} while \doxylink{img2num__error__t_8h_aeb883cfa4b215e1794bd1a7c9e53103b}{img2num\+\_\+get\+\_\+last\+\_\+error()} is {\ttfamily IMG2\+NUM\+\_\+\+OK}, this indicates an allocation failure for the output string buffer.
 
-\begin{DoxyCode}{0}
-\DoxyCodeLine{find\_package(Img2Num\ REQUIRED)}
-\DoxyCodeLine{target\_link\_libraries(your\_app\ PRIVATE\ CImg2Num)}
-
-\end{DoxyCode}
-\hypertarget{index_usage_sec}{}\doxysection{\texorpdfstring{Usage Example}{Usage Example}}\label{index_usage_sec}
 
 \begin{DoxyCode}{0}
 \DoxyCodeLine{\textcolor{preprocessor}{\#include\ <\mbox{\hyperlink{cimg2num_8h}{cimg2num.h}}>}}
-\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <stdint.h>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <\mbox{\hyperlink{img2num__error__t_8h}{cimg2num/img2num\_error\_t.h}}>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <stdio.h>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <stdlib.h>}}
 \DoxyCodeLine{}
-\DoxyCodeLine{\textcolor{keywordtype}{int}\ main()\ \{}
-\DoxyCodeLine{\ \ \ \ uint8\_t\ image[256\ *\ 256\ *\ 3];\ \ \textcolor{comment}{//\ RGB\ image\ buffer}}
+\DoxyCodeLine{\textcolor{keywordtype}{int}\ main(\textcolor{keywordtype}{void})\ \{}
+\DoxyCodeLine{\ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ width\ =\ 256,\ height\ =\ 256;}
 \DoxyCodeLine{}
-\DoxyCodeLine{\ \ \ \ \textcolor{comment}{//\ Apply\ Gaussian\ blur\ with\ sigma\ =\ 1.5}}
-\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{cimg2num_8h_a9ec403b5d2ba9b510eb999dfc8ba9305}{img2num\_gaussian\_blur\_fft}}(image,\ 256,\ 256,\ 1.5);}
+\DoxyCodeLine{\ \ \ \ \textcolor{comment}{//\ RGBA:\ 4\ bytes\ per\ pixel}}
+\DoxyCodeLine{\ \ \ \ uint8\_t*\ image\ =\ calloc((\textcolor{keywordtype}{size\_t})width\ *\ (\textcolor{keywordtype}{size\_t})height\ *\ 4,\ 1);}
+\DoxyCodeLine{\ \ \ \ \textcolor{keywordflow}{if}\ (!image)\ \textcolor{keywordflow}{return}\ 1;}
 \DoxyCodeLine{}
-\DoxyCodeLine{\ \ \ \ \textcolor{comment}{//\ Invert\ the\ image}}
-\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{cimg2num_8h_a938eb2be340be827192bfbcbf6c90af8}{img2num\_invert\_image}}(image,\ 256,\ 256);}
+\DoxyCodeLine{\ \ \ \ \textcolor{comment}{//\ ...\ fill\ \`{}image`\ with\ your\ pixel\ data\ ...}}
 \DoxyCodeLine{}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{structimg2num__ImageToSvgConfig}{img2num\_ImageToSvgConfig}}\ config\ =\ \mbox{\hyperlink{cimg2num_8h_a5a016ab3fb1a11977549ad30180bdbdc}{img2num\_ImageToSvgConfig\_default}}();}
+\DoxyCodeLine{\ \ \ \ \textcolor{keywordtype}{char}*\ svg\ =\ \mbox{\hyperlink{cimg2num_8h_a255af66a03d8d7aadbc1d0980a1ad04e}{img2num\_image\_to\_svg}}(image,\ width,\ height,\ \&config);}
+\DoxyCodeLine{\ \ \ \ \textcolor{keywordflow}{if}\ (!svg)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}*\ err\ =\ \mbox{\hyperlink{img2num__error__t_8h_a9325e2ee5a1183643a0ec32a0913292f}{img2num\_get\_last\_error\_message}}();}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ fprintf(stderr,\ \textcolor{stringliteral}{"{}img2num:\ \%s\(\backslash\)n"{}},\ (err\ \&\&\ *err)\ ?\ err\ :\ \textcolor{stringliteral}{"{}SVG\ conversion\ or\ allocation\ failed"{}});}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \mbox{\hyperlink{img2num__error__t_8h_abc167d0d882bad1ffcdf7bc42c76fc8e}{img2num\_clear\_last\_error}}();}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ free(image);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ 1;}
+\DoxyCodeLine{\ \ \ \ \}}
+\DoxyCodeLine{}
+\DoxyCodeLine{\ \ \ \ puts(svg);}
+\DoxyCodeLine{\ \ \ \ free(svg);\ \ \ \textcolor{comment}{//\ the\ caller\ owns\ the\ returned\ string}}
+\DoxyCodeLine{\ \ \ \ free(image);}
 \DoxyCodeLine{\ \ \ \ \textcolor{keywordflow}{return}\ 0;}
 \DoxyCodeLine{\}}
 

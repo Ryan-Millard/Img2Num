@@ -3040,6 +3040,38 @@ async function ccallAsync(funcName, argsMap, returnType) {
 	const retType = returnType === "void" ? null : "number";
 	return wasmModule.ccall(funcName, retType, argTypes, [...argsMap.values()], { async: true });
 }
+// src/validateBuffers.js
+/**
+* Size and type checks for the image buffers handed to WASM.
+*
+* @internal
+*/
+var ELEMENTS_PER_PIXEL = {
+	Uint8Array: 4,
+	Uint8ClampedArray: 4,
+	Int32Array: 1
+};
+/**
+* @internal
+* @summary Check that a buffer is safe to copy into WASM memory for a `width` x `height` image.
+*
+* @param {Object} options
+* @param {string} options.key - Argument name, used in the error message.
+* @param {string} options.type - The buffer type from `bufferKeys`.
+* @param {ArrayBufferView} options.value - The caller's buffer.
+* @param {number} options.width - Image width.
+* @param {number} options.height - Image height.
+* @throws {Error} If the dimensions, element type or length are invalid.
+*/
+function validateBuffer({ key, type, value, width, height }) {
+	const perPixel = ELEMENTS_PER_PIXEL[type];
+	if (!perPixel) return;
+	if (!Number.isInteger(width) || width <= 0 || !Number.isInteger(height) || height <= 0) throw new Error(`Invalid image dimensions: width and height must be positive integers (got width=${width}, height=${height})`);
+	const isInt32 = type === "Int32Array";
+	if (!(isInt32 ? value instanceof Int32Array : ArrayBuffer.isView(value) && value.BYTES_PER_ELEMENT === 1)) throw new Error(`Invalid ${key}: expected ${isInt32 ? "an Int32Array" : "a byte array such as Uint8ClampedArray"}`);
+	const required = width * height * perPixel;
+	if (value.length < required) throw new Error(`Invalid ${key} length: expected at least ${required} elements for a ${width}x${height} image (got ${value.length})`);
+}
 // src/wasmClient.js
 /**
 * @packageDocumentation
@@ -3073,6 +3105,13 @@ async function callWasm({ funcName, args = {}, bufferKeys = [], returnType = "vo
 	const wasmModule = getWasmModule();
 	const pointers = /* @__PURE__ */ new Map();
 	const argsMap = new Map(Object.entries(args));
+	for (const { key, type } of bufferKeys) validateBuffer({
+		key,
+		type,
+		value: argsMap.get(key),
+		width: args.width,
+		height: args.height
+	});
 	try {
 		for (const { key, type } of bufferKeys) {
 			const handler = WASM_TYPES[type];
@@ -3291,20 +3330,6 @@ var blackThreshold = async ({ pixels, width, height, num_colors }) => {
 	})).output.pixels;
 };
 /**
-* Validates that image dimensions are positive integers and the pixel buffer contains enough bytes.
-*
-* @param {Object} options
-* @param {Uint8ClampedArray} options.pixels - The image pixel data.
-* @param {number} options.width - The width of the image.
-* @param {number} options.height - The height of the image.
-* @throws {Error} If dimensions or pixel buffer length are invalid.
-*/
-function validateImageBuffer({ pixels, width, height }) {
-	if (!Number.isInteger(width) || width <= 0 || !Number.isInteger(height) || height <= 0) throw new Error(`Invalid image dimensions: width and height must be positive integers (got width=${width}, height=${height})`);
-	const requiredBytes = width * height * 4;
-	if (!pixels || pixels.length < requiredBytes) throw new Error(`Invalid pixel buffer length: expected at least ${requiredBytes} bytes for a ${width}x${height} RGBA image (got ${pixels?.length ?? 0})`);
-}
-/**
 * Options for inverting an image.
 * @typedef {Object} InvertOptions
 * @property {Uint8ClampedArray} pixels - The image pixel data (flat RGBA array).
@@ -3328,11 +3353,6 @@ function validateImageBuffer({ pixels, width, height }) {
 * @since 0.4.3
 */
 var invertImage = async ({ pixels, width, height }) => {
-	validateImageBuffer({
-		pixels,
-		width,
-		height
-	});
 	return (await callWasm({
 		funcName: "invert_image",
 		args: {
@@ -3371,8 +3391,10 @@ var invertImage = async ({ pixels, width, height }) => {
 * @since 0.4.3
 */
 var thresholdImage = async ({ pixels, width, height, num_thresholds }) => {
-	validateImageBuffer({
-		pixels,
+	validateBuffer({
+		key: "pixels",
+		type: "Uint8ClampedArray",
+		value: pixels,
 		width,
 		height
 	});

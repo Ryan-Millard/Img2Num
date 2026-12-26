@@ -2,7 +2,7 @@
 
 URL: https://img2num.dev/docs/js/api/interfaces/ThresholdOptions
 
-Defined in: [safeWasmWrappers.js:233](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L233)
+Defined in: [safeWasmWrappers.js:213](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L213)
 
 ## Properties
 
@@ -10,7 +10,7 @@ Defined in: [safeWasmWrappers.js:233](https://github.com/Ryan-Millard/Img2Num/bl
 
 > **height** : `number`
 
-Defined in: [safeWasmWrappers.js:236](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L236)
+Defined in: [safeWasmWrappers.js:216](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L216)
 
 The height of the image.
 
@@ -18,7 +18,7 @@ The height of the image.
 
 > **num_thresholds** : `number`
 
-Defined in: [safeWasmWrappers.js:237](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L237)
+Defined in: [safeWasmWrappers.js:217](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L217)
 
 The number of thresholds to apply.
 
@@ -26,7 +26,7 @@ The number of thresholds to apply.
 
 > **pixels** : `Uint8ClampedArray` < `ArrayBufferLike` >
 
-Defined in: [safeWasmWrappers.js:234](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L234)
+Defined in: [safeWasmWrappers.js:214](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L214)
 
 The image pixel data (flat RGBA array).
 
@@ -34,6 +34,6 @@ The image pixel data (flat RGBA array).
 
 > **width** : `number`
 
-Defined in: [safeWasmWrappers.js:235](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L235)
+Defined in: [safeWasmWrappers.js:215](https://github.com/Ryan-Millard/Img2Num/blob/main/packages/js/src/safeWasmWrappers.js#L215)
 
 The width of the image.

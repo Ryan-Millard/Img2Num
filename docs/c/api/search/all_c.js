@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['usage_20example_0',['Usage Example',['../index.html#usage_sec',1,'']]]
+  ['the_20c_20bindings_0',['Building the C Bindings',['../index.html#building_sec',1,'']]]
 ];

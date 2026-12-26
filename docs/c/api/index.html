@@ -120,28 +120,54 @@ Installation</h1>
 <li><b>Libraries</b> are installed to <code>lib/</code></li>
 <li><b>Headers</b> are installed to <code>include/cimg2num/</code></li>
 </ul>
-<p>Link against <code>CImg2Num</code> in your CMake project:</p>
-<div class="fragment"><div class="line">find_package(Img2Num REQUIRED)</div>
-<div class="line">target_link_libraries(your_app PRIVATE CImg2Num)</div>
-</div><!-- fragment --><h1><a class="anchor" id="usage_sec"></a>
+<p>Link <code>CImg2Num</code> when Img2Num is a subdirectory of your project, or <code>CImg2Num::CImg2Num</code> after <code>find_package(CImg2Num CONFIG REQUIRED)</code> when it is an installed package. The installation guide has the full <code>CMakeLists.txt</code> for both: <a href="https://img2num.dev/docs/c/installation">https://img2num.dev/docs/c/installation</a></p>
+<h1><a class="anchor" id="usage_sec"></a>
 Usage Example</h1>
+<dl class="section warning"><dt>Warning</dt><dd><b>Buffer Format Requirement:</b> All Img2Num C functions expect a 32-bit <b>RGBA buffer</b> (4 bytes per pixel: Red, Green, Blue, Alpha) in row-major order. A buffer of dimensions <code>width * height</code> requires <code>(size_t)width * (size_t)height * 4</code> bytes. Passing RGB (3 bytes/pixel) or grayscale (1 byte/pixel) buffers may cause buffer overflows and corrupted memory.</dd></dl>
+<p>Img2Num plans to add support for RGB and grayscale images in the future, however we currently do not support them. Note that SVG conversion functions (<a class="el" href="cimg2num_8h.html#a255af66a03d8d7aadbc1d0980a1ad04e" title="Convert labeled regions of an image into an SVG string.">img2num_image_to_svg()</a> and <a class="el" href="cimg2num_8h.html#a2c05c294aeddce0f0b4a36b2475b4a6c" title="Convert labeled regions of an image into an SVG string.">img2num_labels_to_svg()</a>) use only the RGB channels and discard alpha, rendering paths as fully opaque; choose an appropriate background or avoid these conversions for transparent images.</p>
+<h2><a class="anchor" id="memory_sec"></a>
+Memory Ownership</h2>
+<p><a class="el" href="cimg2num_8h.html#a255af66a03d8d7aadbc1d0980a1ad04e" title="Convert labeled regions of an image into an SVG string.">img2num_image_to_svg()</a> and <a class="el" href="cimg2num_8h.html#a2c05c294aeddce0f0b4a36b2475b4a6c" title="Convert labeled regions of an image into an SVG string.">img2num_labels_to_svg()</a> allocate their returned <code>char*</code> via <code>malloc()</code>. <b>The caller owns the returned string and must release it using <code>free()</code>.</b></p>
+<p>By contrast, <a class="el" href="img2num__error__t_8h.html#a9325e2ee5a1183643a0ec32a0913292f">img2num_get_last_error_message()</a> returns a borrowed pointer to thread-local storage; <b>do not free this pointer</b>. The pointer may become invalid on the next <a class="el" href="img2num__error__t_8h.html#a9325e2ee5a1183643a0ec32a0913292f">img2num_get_last_error_message()</a> call on the same thread or when that thread exits.</p>
+<h2><a class="anchor" id="error_sec"></a>
+Error Handling</h2>
+<p>When a function fails (e.g. returns <code>NULL</code>), error details can be retrieved using <a class="el" href="img2num__error__t_8h.html#aeb883cfa4b215e1794bd1a7c9e53103b">img2num_get_last_error()</a> and <a class="el" href="img2num__error__t_8h.html#a9325e2ee5a1183643a0ec32a0913292f">img2num_get_last_error_message()</a> from <code>&lt;<a class="el" href="img2num__error__t_8h.html">cimg2num/img2num_error_t.h</a>&gt;</code>. Use <a class="el" href="img2num__error__t_8h.html#abc167d0d882bad1ffcdf7bc42c76fc8e">img2num_clear_last_error()</a> to reset the error state. If <a class="el" href="cimg2num_8h.html#a255af66a03d8d7aadbc1d0980a1ad04e" title="Convert labeled regions of an image into an SVG string.">img2num_image_to_svg()</a> returns <code>NULL</code> while <a class="el" href="img2num__error__t_8h.html#aeb883cfa4b215e1794bd1a7c9e53103b">img2num_get_last_error()</a> is <code>IMG2NUM_OK</code>, this indicates an allocation failure for the output string buffer.</p>
 <div class="fragment"><div class="line"><span class="preprocessor">#include &lt;<a class="code" href="cimg2num_8h.html">cimg2num.h</a>&gt;</span></div>
-<div class="line"><span class="preprocessor">#include &lt;stdint.h&gt;</span></div>
+<div class="line"><span class="preprocessor">#include &lt;<a class="code" href="img2num__error__t_8h.html">cimg2num/img2num_error_t.h</a>&gt;</span></div>
+<div class="line"><span class="preprocessor">#include &lt;stdio.h&gt;</span></div>
+<div class="line"><span class="preprocessor">#include &lt;stdlib.h&gt;</span></div>
 <div class="line"> </div>
-<div class="line"><span class="keywordtype">int</span> main() {</div>
-<div class="line">    uint8_t image[256 * 256 * 3];  <span class="comment">// RGB image buffer</span></div>
+<div class="line"><span class="keywordtype">int</span> main(<span class="keywordtype">void</span>) {</div>
+<div class="line">    <span class="keyword">const</span> <span class="keywordtype">int</span> width = 256, height = 256;</div>
 <div class="line"> </div>
-<div class="line">    <span class="comment">// Apply Gaussian blur with sigma = 1.5</span></div>
-<div class="line">    <a class="code hl_function" href="cimg2num_8h.html#a9ec403b5d2ba9b510eb999dfc8ba9305">img2num_gaussian_blur_fft</a>(image, 256, 256, 1.5);</div>
+<div class="line">    <span class="comment">// RGBA: 4 bytes per pixel</span></div>
+<div class="line">    uint8_t* image = calloc((<span class="keywordtype">size_t</span>)width * (<span class="keywordtype">size_t</span>)height * 4, 1);</div>
+<div class="line">    <span class="keywordflow">if</span> (!image) <span class="keywordflow">return</span> 1;</div>
 <div class="line"> </div>
-<div class="line">    <span class="comment">// Invert the image</span></div>
-<div class="line">    <a class="code hl_function" href="cimg2num_8h.html#a938eb2be340be827192bfbcbf6c90af8">img2num_invert_image</a>(image, 256, 256);</div>
+<div class="line">    <span class="comment">// ... fill `image` with your pixel data ...</span></div>
 <div class="line"> </div>
+<div class="line">    <a class="code hl_struct" href="structimg2num__ImageToSvgConfig.html">img2num_ImageToSvgConfig</a> config = <a class="code hl_function" href="cimg2num_8h.html#a5a016ab3fb1a11977549ad30180bdbdc">img2num_ImageToSvgConfig_default</a>();</div>
+<div class="line">    <span class="keywordtype">char</span>* svg = <a class="code hl_function" href="cimg2num_8h.html#a255af66a03d8d7aadbc1d0980a1ad04e">img2num_image_to_svg</a>(image, width, height, &amp;config);</div>
+<div class="line">    <span class="keywordflow">if</span> (!svg) {</div>
+<div class="line">        <span class="keyword">const</span> <span class="keywordtype">char</span>* err = <a class="code hl_function" href="img2num__error__t_8h.html#a9325e2ee5a1183643a0ec32a0913292f">img2num_get_last_error_message</a>();</div>
+<div class="line">        fprintf(stderr, <span class="stringliteral">&quot;img2num: %s\n&quot;</span>, (err &amp;&amp; *err) ? err : <span class="stringliteral">&quot;SVG conversion or allocation failed&quot;</span>);</div>
+<div class="line">        <a class="code hl_function" href="img2num__error__t_8h.html#abc167d0d882bad1ffcdf7bc42c76fc8e">img2num_clear_last_error</a>();</div>
+<div class="line">        free(image);</div>
+<div class="line">        <span class="keywordflow">return</span> 1;</div>
+<div class="line">    }</div>
+<div class="line"> </div>
+<div class="line">    puts(svg);</div>
+<div class="line">    free(svg);   <span class="comment">// the caller owns the returned string</span></div>
+<div class="line">    free(image);</div>
 <div class="line">    <span class="keywordflow">return</span> 0;</div>
 <div class="line">}</div>
 <div class="ttc" id="acimg2num_8h_html"><div class="ttname"><a href="cimg2num_8h.html">cimg2num.h</a></div><div class="ttdoc">Core image processing functions for img2num project.</div></div>
-<div class="ttc" id="acimg2num_8h_html_a938eb2be340be827192bfbcbf6c90af8"><div class="ttname"><a href="cimg2num_8h.html#a938eb2be340be827192bfbcbf6c90af8">img2num_invert_image</a></div><div class="ttdeci">void img2num_invert_image(uint8_t *image, int width, int height)</div><div class="ttdoc">Invert the pixel values of an image.</div><div class="ttdef"><b>Definition</b> <a href="cimg2num_8cpp_source.html#l00051">cimg2num.cpp:51</a></div></div>
-<div class="ttc" id="acimg2num_8h_html_a9ec403b5d2ba9b510eb999dfc8ba9305"><div class="ttname"><a href="cimg2num_8h.html#a9ec403b5d2ba9b510eb999dfc8ba9305">img2num_gaussian_blur_fft</a></div><div class="ttdeci">void img2num_gaussian_blur_fft(uint8_t *image, size_t width, size_t height, double sigma)</div><div class="ttdoc">Apply a Gaussian blur to an image using FFT.</div><div class="ttdef"><b>Definition</b> <a href="cimg2num_8cpp_source.html#l00047">cimg2num.cpp:47</a></div></div>
+<div class="ttc" id="acimg2num_8h_html_a255af66a03d8d7aadbc1d0980a1ad04e"><div class="ttname"><a href="cimg2num_8h.html#a255af66a03d8d7aadbc1d0980a1ad04e">img2num_image_to_svg</a></div><div class="ttdeci">char * img2num_image_to_svg(const uint8_t *data, const int width, const int height, const img2num_ImageToSvgConfig *config)</div><div class="ttdoc">Convert labeled regions of an image into an SVG string.</div><div class="ttdef"><b>Definition</b> <a href="cimg2num_8cpp_source.html#l00109">cimg2num.cpp:109</a></div></div>
+<div class="ttc" id="acimg2num_8h_html_a5a016ab3fb1a11977549ad30180bdbdc"><div class="ttname"><a href="cimg2num_8h.html#a5a016ab3fb1a11977549ad30180bdbdc">img2num_ImageToSvgConfig_default</a></div><div class="ttdeci">img2num_ImageToSvgConfig img2num_ImageToSvgConfig_default(void)</div><div class="ttdef"><b>Definition</b> <a href="cimg2num_8cpp_source.html#l00042">cimg2num.cpp:42</a></div></div>
+<div class="ttc" id="aimg2num__error__t_8h_html"><div class="ttname"><a href="img2num__error__t_8h.html">img2num_error_t.h</a></div></div>
+<div class="ttc" id="aimg2num__error__t_8h_html_a9325e2ee5a1183643a0ec32a0913292f"><div class="ttname"><a href="img2num__error__t_8h.html#a9325e2ee5a1183643a0ec32a0913292f">img2num_get_last_error_message</a></div><div class="ttdeci">const char * img2num_get_last_error_message(void)</div><div class="ttdef"><b>Definition</b> <a href="img2num__error__t_8cpp_source.html#l00032">img2num_error_t.cpp:32</a></div></div>
+<div class="ttc" id="aimg2num__error__t_8h_html_abc167d0d882bad1ffcdf7bc42c76fc8e"><div class="ttname"><a href="img2num__error__t_8h.html#abc167d0d882bad1ffcdf7bc42c76fc8e">img2num_clear_last_error</a></div><div class="ttdeci">void img2num_clear_last_error(void)</div><div class="ttdef"><b>Definition</b> <a href="img2num__error__t_8cpp_source.html#l00038">img2num_error_t.cpp:38</a></div></div>
+<div class="ttc" id="astructimg2num__ImageToSvgConfig_html"><div class="ttname"><a href="structimg2num__ImageToSvgConfig.html">img2num_ImageToSvgConfig</a></div><div class="ttdoc">Configuration options for image_to_svg.</div><div class="ttdef"><b>Definition</b> <a href="cimg2num_8h_source.html#l00021">cimg2num.h:21</a></div></div>
 </div><!-- fragment --><p>For complete working examples, see the <code>example-apps/console-c/</code> directory.</p>
 <h1><a class="anchor" id="api_sec"></a>
 API Reference</h1>
