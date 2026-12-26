@@ -13,7 +13,7 @@ This section focuses on **how the code and the project in its entirety works**.
 
 Whether you are looking for WebAssembly APIs, React component details, or utility functions, this section serves as your authoritative guide.
 
-:::warning Not Public API
+:::warning[Not Public API]
 The content here is for **internal use only**, meaning that it won't be useful if you are looking to use the library in your own project.
 
 The [Introduction Page](..) will help you find the correct part of the site for you.
