@@ -148,6 +148,18 @@ def test_invalid_image_shapes_are_rejected(name, shape, fake_extension):
     assert fake_extension[name].calls == []
 
 
+@pytest.mark.parametrize("dtype", [np.float32, np.uint16, np.int8, np.bool_])
+@pytest.mark.parametrize("name", ALL_WRAPPERS)
+def test_non_uint8_images_are_rejected(name, dtype, fake_extension):
+    fn = getattr(img2num, name)
+    extra = WRAPPERS[name][1] if name in WRAPPERS else ()
+
+    with pytest.raises(ValueError, match="np.uint8 data type"):
+        fn(np.zeros((HEIGHT, WIDTH, 4), dtype=dtype), *extra)
+
+    assert fake_extension[name].calls == []
+
+
 # ---- input checks done in Python ---------------------------------------------
 
 
