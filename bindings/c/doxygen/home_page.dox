@@ -40,37 +40,10 @@
  * - **Libraries** are installed to `lib/`
  * - **Headers** are installed to `include/cimg2num/`
  *
- * Link against `CImg2Num` in your CMake project. Using `add_subdirectory()` is
- * recommended because Dawn WebGPU is built in-tree and linked automatically:
- *
- * \code{.cmake}
- * # Option 1: In-tree / Git submodule (recommended — links Dawn automatically)
- * cmake_minimum_required(VERSION 3.25.3)
- * project(your_app LANGUAGES C CXX)
- * set(IMG2NUM_BUILD_EXAMPLES OFF)
- * add_subdirectory(Img2Num)
- * add_executable(your_app main.c)
- * target_link_libraries(your_app PRIVATE CImg2Num)
- *
- * # Option 2: Installed static package (requires Threads and Dawn WebGPU)
- * cmake_minimum_required(VERSION 3.19)
- * project(your_app LANGUAGES C CXX)
- * find_package(Threads REQUIRED)
- * find_package(Dawn REQUIRED)
- * find_package(CImg2Num CONFIG REQUIRED)
- * add_executable(your_app main.c)
- * # List Img2Num::Img2Num before dawn::webgpu_dawn for single-pass static linkers
- * target_link_libraries(your_app PRIVATE CImg2Num::CImg2Num Img2Num::Img2Num dawn::webgpu_dawn)
- * \endcode
- *
- * \note `CImg2Num` is implemented in C++, so `LANGUAGES C CXX` is required for
- * the C++ runtime. In addition, static `Img2Num` builds link `dawn::webgpu_dawn`
- * via `BUILD_INTERFACE` only and `Img2NumConfig.cmake` does not call
- * `find_dependency(Dawn)` or `find_dependency(Threads)`. Static consumers using an
- * installed package (`find_package(CImg2Num)`) for GPU-backed functions such as
- * img2num_image_to_svg() must provide `Threads` and link `Img2Num::Img2Num` before
- * `dawn::webgpu_dawn` (note: pre-built release archives do not include Dawn), or
- * build from source via `add_subdirectory()`.
+ * Link `CImg2Num` when Img2Num is a subdirectory of your project, or
+ * `CImg2Num::CImg2Num` after `find_package(CImg2Num CONFIG REQUIRED)` when it is
+ * an installed package. The installation guide has the full `CMakeLists.txt`
+ * for both: https://img2num.dev/docs/c/installation
  *
  * \section usage_sec Usage Example
  *

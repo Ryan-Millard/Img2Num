@@ -64,31 +64,7 @@ If `img2num_image_to_svg()` returns `NULL` while `img2num_get_last_error()` is `
 
 ## CMake Integration
 
-Link against `CImg2Num` in your `CMakeLists.txt`. Adding `Img2Num` via `add_subdirectory()` (for example as a Git submodule) is recommended because Dawn WebGPU builds in-tree and links automatically:
-
-```cmake
-# Option 1: In-tree / Git submodule (recommended — links Dawn automatically)
-cmake_minimum_required(VERSION 3.25.3)
-project(your_app LANGUAGES C CXX)
-set(IMG2NUM_BUILD_EXAMPLES OFF)
-add_subdirectory(Img2Num)
-add_executable(your_app main.c)
-target_link_libraries(your_app PRIVATE CImg2Num)
-
-# Option 2: Installed static package (requires Threads and Dawn WebGPU)
-cmake_minimum_required(VERSION 3.19)
-project(your_app LANGUAGES C CXX)
-find_package(Threads REQUIRED)
-find_package(Dawn REQUIRED)
-find_package(CImg2Num CONFIG REQUIRED)
-add_executable(your_app main.c)
-# List Img2Num::Img2Num before dawn::webgpu_dawn for single-pass static linkers
-target_link_libraries(your_app PRIVATE CImg2Num::CImg2Num Img2Num::Img2Num dawn::webgpu_dawn)
-```
-
-:::note[Static Package Prerequisites]
-Because `CImg2Num` wraps a C++ library, `LANGUAGES C CXX` is required for the C++ runtime. Installed static `Img2Num` packages also do not export `dawn::webgpu_dawn` or `Threads::Threads` (`BUILD_INTERFACE`-only Dawn linkage), and pre-built release archives do not ship Dawn. Static consumers using `find_package(CImg2Num)` with `img2num_image_to_svg()` must provide `Threads` and link `Img2Num::Img2Num` before `dawn::webgpu_dawn`, or add `Img2Num` via `add_subdirectory()` (see the [C installation guide](/docs/c/installation)).
-:::
+Link `CImg2Num` when Img2Num is a subdirectory of your project, or `CImg2Num::CImg2Num` after `find_package(CImg2Num CONFIG REQUIRED)` when it is an installed package. The [C installation guide](/docs/c/installation) has the full `CMakeLists.txt` for both.
 
 ## Usage Example
 
