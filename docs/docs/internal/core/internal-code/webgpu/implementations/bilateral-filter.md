@@ -27,7 +27,7 @@ preventing the colors from bleeding together.
 
 $$w = \exp\left(-\frac{distSq}{2\sigma_{spatial}^2}\right) \times \exp\left(-\frac{rangeSq}{2\sigma_{range}^2}\right)$$
 
-:::warning Performance Warning
+:::warning[Performance Warning]
 The kernel radius is dynamically determined by `i32(3.0 * params.sigmaSpatial)`.
 A larger spatial sigma results in an exponentially larger $O(N^2)$ nested loop per pixel.
 :::

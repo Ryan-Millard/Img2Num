@@ -2,6 +2,7 @@
 # Img2Num Dockerfile.dev
 #
 # Be careful of how you update this file. Updating layer 2 forces the layers below it to rebuild, too!
+# Dockerfile-gpu.dev builds FROM this image, so changes here also flow into the GPU image.
 # --------------------------------------------------------------------------------------------------------------
 
 # Node 26 = Active LTS in Oct 2026 (>= 24.14 required by editorconfig-checker 7.x: see package.json).
@@ -102,17 +103,11 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
 
 # --------------------------------------------------------------------------------------------------------------
 # Dawn build (expensive layer)
+COPY .versions/dawn.json .versions/dawn.json
+COPY scripts/build_dawn.py scripts/build_dawn.py
 COPY third_party/dawn third_party/dawn
 
-RUN cmake -S third_party/dawn -B build/dawn \
-    -DDAWN_SUPPORTS_GLFW_FOR_WINDOWING=OFF \
-    -DDAWN_USE_X11=OFF \
-    -DDAWN_FETCH_DEPENDENCIES=ON \
-    -DDAWN_ENABLE_INSTALL=ON \
-    -DDAWN_BUILD_TESTS=OFF \
-    -DCMAKE_BUILD_TYPE=Release \
-  && cmake --build build/dawn --parallel $(nproc) \
-  && cmake --install build/dawn
+RUN python3 scripts/build_dawn.py --prefix /usr/local
 
 # --------------------------------------------------------------------------------------------------------------
 # Doxygen

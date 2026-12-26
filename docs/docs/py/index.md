@@ -24,6 +24,15 @@ involved.
 pip install img2num
 ```
 
+:::important[CLI release availability]
+
+PyPI version `0.3.1` does not include the `cli` extra or the `img2num` command.
+CLI installation from PyPI must wait for a release containing both. The
+repository source includes the CLI; see the [CLI guide](./cli.md) for source
+installation, usage examples, options, and troubleshooting.
+
+:::
+
 ## Usage
 
 Input images must be **RGBA** (4 channels).
@@ -41,6 +50,9 @@ img = cv2.cvtColor(img, cv2.COLOR_BGR2RGBA) # VERY IMPORTANT: Must be RGBA forma
 svg = image_to_svg(img)
 print(svg)
 ```
+
+See the [Python usage guide](./usage.md) for Pillow and OpenCV examples, SVG
+output, and step-by-step conversion.
 
 ## Available Functions
 

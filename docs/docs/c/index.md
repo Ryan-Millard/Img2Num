@@ -4,11 +4,9 @@ sidebar_label: C
 sidebar_position: 8
 ---
 
-{/* DO NOT CHANGE THE TITLE (see @site/src/md/_partials/IntsallingCoreOrCFromSrc.md and the C++ version of this page to understand why */}
-
-import Features from "@site/src/md/\_partials/library-features.md";
-
-<Features />
+import Features from "@site/src/md/_partials/native-library-features.md";
+import GettingStarted from "@site/src/md/_partials/native-getting-started.md";
+import { c } from "@site/src/data/nativeLibraries";
 
 The C bindings (`cimg2num.h`) expose the Img2Num library as plain C functions. This is useful for:
 
@@ -16,6 +14,6 @@ The C bindings (`cimg2num.h`) expose the Img2Num library as plain C functions. T
 - Writing custom FFI wrappers
 - Minimal overhead in systems programming
 
-import InstallingCoreOrCFromSrc from "@site/src/md/\_partials/IntsallingCoreOrCFromSrc.md";
+<Features />
 
-<InstallingCoreOrCFromSrc />
+<GettingStarted {...c} />

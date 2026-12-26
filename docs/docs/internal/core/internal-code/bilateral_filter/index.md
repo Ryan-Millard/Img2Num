@@ -13,7 +13,7 @@ This section introduces the **bilateral filter** used in the Img2Num project
 It focuses on how the algorithm is implemented, why each step is necessary,
 and where the corresponding code lives so you can jump straight into the implementation.
 
-:::important Why Img2Num Uses Bilateral Filters
+:::important[Why Img2Num Uses Bilateral Filters]
 In Img2Num, the bilateral filter is used to **reduce noise while preserving edges**, which is critical for accurate image
 segmentation (via methods like K-Means clustering), contour extraction and vectorization.
 
@@ -37,6 +37,6 @@ allowing it to preserve sharp edges.
 
 The [keywords section](./keywords/) will help you in case the terminology confuses you.
 
-:::tip Gaussian functions
+:::tip[Gaussian functions]
 Bilateral filters rely on Gaussian weighting, so understanding Gaussian functions will help when reading the implementation.
 :::

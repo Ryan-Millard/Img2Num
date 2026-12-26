@@ -24,7 +24,7 @@ The implementation is **DIT** (decimation-in-time). That implies the input must 
 void bit_reverse_permute(std::vector<cd> &a);
 ```
 
-:::tip Why input bit-reversal?
+:::tip[Why input bit-reversal?]
 In DIT, successive stages assume contiguous blocks of data represent the smaller sub-DFTs. Reordering at the start makes each stage operate on contiguous memory and avoids recursion.
 :::
 
