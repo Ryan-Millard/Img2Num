@@ -33,6 +33,7 @@ This documentation serves three main goals:
 - [Bindings](/docs/internal/bindings)
 - [Example app documentation](/docs/internal/example-apps)
 - [Internal package docs](/docs/internal/packages)
+- [Third-party code](/docs/internal/third-party)
 - Development tools
   - [CLI scripts](/docs/internal/scripts)
   - [GitHub Actions workflows](./dot-github/workflows)

@@ -1,0 +1,16 @@
+// Generated from core/cmake/BundledDawn.cpp.in. Do not edit.
+//
+// The build writes this file again whenever the Dawn library changes. Compiling it again makes
+// the build create the Img2Num library again, and the step after that adds the new Dawn to it.
+// Without this file, a rebuilt Dawn would leave the previous Dawn inside the library.
+
+namespace img2num {
+namespace detail {
+
+// The Dawn commit whose code is in this library. It is "unknown" when Dawn's sources came
+// without git metadata, as in a source distribution.
+extern const char bundled_dawn_commit[];
+const char bundled_dawn_commit[] = "@IMG2NUM_BUNDLED_DAWN_COMMIT@";
+
+} // namespace detail
+} // namespace img2num
