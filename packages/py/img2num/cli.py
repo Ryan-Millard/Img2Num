@@ -19,7 +19,7 @@ import img2num
 import numpy as np
 import multiprocessing as mp
 try:
-    from PIL import Image
+    from PIL import Image, ImageOps
 except Exception:
     print("""
     The img2num CLI requires extra dependencies.\n
@@ -114,8 +114,9 @@ def expand_inputs(raw_inputs):
 
 
 def convert(image_source, cfg):
-    img = np.asarray(Image.open(image_source).convert("RGBA"))
-    return img2num.image_to_svg(img, config=cfg)
+    # Phones often store photos sideways with an EXIF tag saying how to turn them
+    img = ImageOps.exif_transpose(Image.open(image_source))
+    return img2num.image_to_svg(np.asarray(img.convert("RGBA")), config=cfg)
 
 
 def write_svg(svg, output_path):
