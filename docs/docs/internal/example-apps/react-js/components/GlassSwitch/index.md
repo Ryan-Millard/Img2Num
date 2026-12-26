@@ -16,7 +16,7 @@ description: A customizable glass-morphism toggle switch component with accessib
 - 🎭 **Smooth animations** - 0.3s ease transitions
 - 🛡️ **Type-safe** - PropTypes validation included
 
-:::tip Best Use Cases
+:::tip[Best Use Cases]
 Perfect for:
 
 - **Theme toggles** - Light/dark mode switching
@@ -154,7 +154,7 @@ The component uses CSS modules for scoped styling:
 
 - `--size: 32px` - Controls switch dimensions (width = 2× size)
 
-:::info Customization
+:::info[Customization]
 To override styles, target these classes in your own CSS or use inline styles on the wrapper element.
 :::
 

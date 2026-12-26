@@ -47,7 +47,7 @@ In practice, we compute approximate transforms digitally using the DFT/FFT, whic
 
 <img alt="Gaussian pulse CFT" src={cft_gaussian} />
 
-:::danger You may have missed this
+:::danger[You may have missed this]
 In previous sections, frequency-domain graphs showed the magnitude on the y-axis. Here, |X(f)| represents the same concept: the amplitude of each frequency component.
 
 $|X(f)|$ is the same as what we referred to as **"magnitude"** in the previous sections.

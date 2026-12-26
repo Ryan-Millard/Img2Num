@@ -8,6 +8,7 @@
 import { WASM_TYPES } from "./wasmTypes.js";
 import { getWasmModule, initWasmModule } from "./wasmModule.js";
 import { ccallAsync } from "./ccall.js";
+import { validateBuffer } from "./validateBuffers.js";
 
 /**
  * @internal
@@ -37,6 +38,12 @@ export async function callWasm({ funcName, args = {}, bufferKeys = [], returnTyp
 
   const pointers = new Map();
   const argsMap = new Map(Object.entries(args));
+
+  // Check every buffer before allocating any. There is no `await` between this
+  // check and the copy below, so a caller cannot change a buffer in between.
+  for (const { key, type } of bufferKeys) {
+    validateBuffer({ key, type, value: argsMap.get(key), width: args.width, height: args.height });
+  }
 
   try {
     for (const { key, type } of bufferKeys) {

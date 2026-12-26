@@ -2,10 +2,11 @@
   display: flex;
   flex-direction: row-reverse;
   justify-content: space-between;
-  max-width: 500px;
+  max-width: 600px;
   align-items: center;
   gap: 16px;
   padding: 20px 0;
+  margin: 0 auto;
 }
 
 @media (max-width: 450px) {

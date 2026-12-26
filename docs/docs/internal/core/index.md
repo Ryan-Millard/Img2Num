@@ -27,6 +27,6 @@ the other C++ libraries (e.g., [`bindings/js`](../bindings/js)).
   - Author name & date
   - Brief summary & longer description
 
-:::tip Contributor Tip
+:::tip[Contributor Tip]
 Keep folders self-contained and organized by feature for future scalability.
 :::

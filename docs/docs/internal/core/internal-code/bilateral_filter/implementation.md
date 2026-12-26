@@ -9,7 +9,7 @@ sidebar_position: 2
 
 This page maps the conceptual steps of the Bilateral Filter to the concrete implementation.
 
-:::important Opacity
+:::important[Opacity]
 The opacity of individual pixels in this implementation are ignored.
 :::
 
@@ -77,7 +77,7 @@ We primarily use $\sigma_{spatial} \approx 3.0$, which results in a kernel radiu
   </svg>
 </div>
 
-:::important Kernel Dimensions
+:::important[Kernel Dimensions]
 The filter kernel is always square; width = height = 2 \* radius + 1.
 :::
 
@@ -86,7 +86,7 @@ The filter kernel is always square; width = height = 2 \* radius + 1.
 To avoid computing `std::exp` millions of times per frame, we precompute the spatial and range weights in the RGB color space
 and only the spatial weights in the CIELAB color space.
 
-:::note CIELAB Color Space Range Weight Computation
+:::note[CIELAB Color Space Range Weight Computation]
 For the CIELAB color space, the range weights are computed "on the fly" to reduce processing time.
 :::
 
@@ -110,7 +110,7 @@ The distance pattern is the same for every pixel, so we calculate the distance-b
 spatial_weights[(ky + radius) * kernel_diameter + (kx + radius)] = gaussian(dist, sigma_spatial);
 ```
 
-:::note Similarity Between Color Spaces
+:::note[Similarity Between Color Spaces]
 Since the color spaces (CIELAB and RGB) represent the **range component** of the image and not the spatial component,
 the logic here is the same regardless of the color space (x & y are the spatial component present in every image).
 :::
@@ -127,7 +127,7 @@ This saves computation time by allowing us to measure the color difference and l
 range_lut[i] = gaussian(static_cast<double>(std::sqrt(i)), sigma_range);
 ```
 
-:::important LUT Usage
+:::important[LUT Usage]
 We precompute a lookup table for all possible differences (0–255 for each channel, or squared Euclidean differences 0–195075) in
 the RGB color space because it is small enough to store.
 
@@ -143,7 +143,7 @@ Thus, we calculate the `similarity score` for every possible color difference as
 w_range = gaussian(dist, sigma_range);
 ```
 
-:::important "On the fly" vs. LUT
+:::important["On the fly" vs. LUT]
 In **CIELAB**, the pixels are not bounded 0–255 per channel in the same way:
 
 - L: $[0,100]$
