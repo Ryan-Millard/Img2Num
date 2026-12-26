@@ -40,7 +40,7 @@ import TabItem from '@theme/TabItem';
 
 ## Conventions Used in This Repository (engineering / FFT)
 
-:::warning Don't mix / confuse conventions
+:::warning[Don't mix / confuse conventions]
 The conventions mentioned below are **not interchangeable** - once one is chosen, it absolutely must be used
 otherwise the Fourier Transform won't provide good outputs.
 
@@ -131,7 +131,7 @@ Science convention flips the sign of the exponent in forward/inverse transforms 
 
 </Tabs>
 
-:::danger Don't get confused
+:::danger[Don't get confused]
 Both are simply _conventions_. It does not matter which one you follow (unless the convention is already established wherever you are working)
 because they both achieve the same outcomes.
 :::

@@ -1,5 +1,5 @@
 ---
-title: Img2Num JavaScript Usage Guide
+title: Img2Num JavaScript & TypeScript Usage Guide
 sidebar_label: Usage
 sidebar_position: 4
 ---
@@ -9,6 +9,14 @@ import { MoveRight } from "lucide-react";
 # Usage Guide
 
 ## Basic Usage
+
+:::tip[TypeScript]
+The examples below are valid JavaScript and valid TypeScript once you replace
+the `/* your image */` placeholder with an image-data expression: the package
+ships built-in type declarations, so `img2num` imports are typed with no extra
+setup. For a strict-TypeScript Node.js example, see the
+[console-ts-esm example app](https://github.com/Ryan-Millard/Img2Num/tree/main/example-apps/console-ts-esm).
+:::
 
 Img2Num runs in both the **browser** and **Node.js**. The conversion functions
 (e.g., `imageToSvg`, `bilateralFilter`, `kmeans`, `findContours`, and others) are identical
@@ -102,6 +110,7 @@ See our `console-js` example applications -
 
 - [ESM variant](https://github.com/Ryan-Millard/Img2Num/blob/main/example-apps/console-js-esm/index.mjs)
 - [CommonJS variant](https://github.com/Ryan-Millard/Img2Num/blob/main/example-apps/console-js-cjs/index.cjs)
+- [TypeScript ESM variant](https://github.com/Ryan-Millard/Img2Num/blob/main/example-apps/console-ts-esm/index.ts)
   :::
 
 ## 2. Raster <span style={{ display: 'none' }}>to </span><MoveRight /> SVG

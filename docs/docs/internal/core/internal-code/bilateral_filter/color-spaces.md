@@ -74,7 +74,7 @@ $$
 \text{max}_{\text{LAB}} = \sqrt{100^2 + 255^2 + 255^2} \approx 373.56
 $$
 
-:::important Key Insight
+:::important[Key Insight]
 In practice, most real-world pixel differences are **much smaller** than the maximum possible distance. CIELAB distances for neighboring pixels are typically smaller than RGB distances due to:
 
 1. **Numerical compression** from the RGB<MoveRight size={15} />LAB conversion
@@ -124,7 +124,7 @@ if (color_space === COLOR_SPACE_RGB) {
 }
 ```
 
-:::important Scaling Factor
+:::important[Scaling Factor]
 The scaling factor of **~4.18** is empirically derived and works well for natural images. However:
 
 - It's **not universal** — depends on image statistics
@@ -250,7 +250,7 @@ However, the factor may vary if:
 
 **Performance Impact**: CIELAB is typically **2-4× slower** than RGB, depending on image size and kernel radius.
 
-:::tip Optimization Note
+:::tip[Optimization Note]
 Future optimizations may include:
 
 - Taylor/Horner polynomial approximations for `exp(-x²)`

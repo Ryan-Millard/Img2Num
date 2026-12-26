@@ -120,7 +120,7 @@ export const WASM_TYPES = {
 - Keeps JS-side code declarative
   - TypeScript offers limited benefit here: all values decay to raw pointers and integers at the C ABI boundary, so runtime handling must be explicit.
 
-:::danger Danger: Adding New WASM_TYPES
+:::danger[Danger: Adding New WASM_TYPES]
 Memory received from WASM is raw and untyped. Returned values are typically integers (often pointers) and must be interpreted explicitly.
 
 See the [Adding New WASM_TYPES](#adding-new-wasm_types) section below to learn how to read new types safely.

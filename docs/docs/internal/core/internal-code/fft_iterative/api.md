@@ -9,7 +9,7 @@ sidebar_position: 5
 
 Quick reference for the functions implemented in the header. Use this as a clipboard-friendly cheat sheet.
 
-:::danger Power-of-two padding & resizing
+:::danger[Power-of-two padding & resizing]
 
 This FFT implementation **requires power-of-two sizes**.
 
@@ -35,7 +35,7 @@ If you require strict _same-size in / same-size out_ behavior, ensure your input
 | `iterative_fft_2d`      |                           `void iterative_fft_2d(std::vector<cd> &a, size_t width, size_t height, bool inverse = false)` | In-place 2D FFT (pads to power-of-two dims if needed).                                 |
 | `iterative_fft_2d_copy` | `std::vector<cd> iterative_fft_2d_copy(const std::vector<cd> &input, size_t width, size_t height, bool inverse = false)` | Returns a new vector with the 2D FFT result.                                           |
 
-:::info Notes
+:::info[Notes]
 
 - Sign convention: forward uses `-2πi`, inverse uses `+2πi` and divides by `N`.
 - Implementation uses `std::polar` to create stage primitive roots.
