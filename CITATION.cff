@@ -1,0 +1,15 @@
+cff-version: '1.2.0'
+message: 'If you use this software, please cite it using the metadata from this file.'
+title: 'Img2Num'
+authors:
+  - given-names: Ryan
+    family-names: Millard
+license: MIT
+repository-code: https://github.com/Ryan-Millard/Img2Num
+url: https://img2num.dev
+abstract: 'A fast and accurate raster image to SVG conversion library.'
+keywords:
+  - 'image processing'
+  - 'raster image'
+  - 'image vectorization'
+  - 'SVG'
