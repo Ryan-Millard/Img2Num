@@ -43,6 +43,16 @@ reviews:
     - "!**/versioned_docs/**" # auto-generated Docusaurus versioned copies
 
   path_instructions:
+    - path: "**/CITATION.cff"
+      instructions: |
+        Citation metadata uses CFF 1.2.0. Validate each changed file with
+        `cffconvert --validate -i <file>`. Check the title, message, authors,
+        SPDX license, repository URL, and package identity against authoritative
+        repository metadata. Package-level citation files belong beside the
+        actual package README and changelog; verify their version and release
+        date against the release manifest and package changelog. The root
+        citation describes the overall project and omits version/date because
+        the packages are independently versioned.
     - path: "core/**/*.{cpp,c,h,hpp}"
       instructions: |
         This is the Img2Num core C/C++ library. Review for:
