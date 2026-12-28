@@ -19,7 +19,7 @@ Emscripten records its sysroot include paths internally rather than in the
 compile command, so wasm TUs are linted with an explicit -isystem pointing
 at the sysroot; if no sysroot can be found, build-wasm/ is excluded and its
 files are skipped with a warning. Sources that no CMake target builds are
-linted with the flags listed in standalone_flags(). Any other file present
+linted with the flags returned by standalone_flags(). Any other file present
 in no database is skipped with a warning.
 
 Usage:
@@ -33,6 +33,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import runpy
 import shutil
 import subprocess
 import sys
@@ -161,12 +162,10 @@ def standalone_flags() -> dict[Path, list[str]]:
     flags: dict[Path, list[str]] = {}
     python_include = Path(sysconfig.get_path("include"))
     if (python_include / "Python.h").is_file():
-        # Keep in sync with the compiler command in bindings/py/tests/test_gil.py.
-        flags[ROOT / "bindings" / "py" / "tests" / "native_core_fixture.cpp"] = [
-            "-std=c++17",
-            f"-I{ROOT / 'core' / 'include'}",
-            f"-I{python_include}",
-        ]
+        tests = ROOT / "bindings" / "py" / "tests"
+        flags[tests / "native_core_fixture.cpp"] = runpy.run_path(
+            str(tests / "native_core_fixture_flags.py")
+        )["FLAGS"]
     return flags
 
 
