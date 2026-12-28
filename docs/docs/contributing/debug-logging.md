@@ -155,3 +155,6 @@ for `std::cout`. Two checks do the work, and both are treated as errors:
 | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `portability-restrict-system-includes` | `<iostream>`, `<ostream>`, `<istream>`, `<cstdio>`, `<stdio.h>`, `<print>`, `<syncstream>` - i.e. `std::cout` and `std::cerr` |
 | `bugprone-unsafe-functions`            | `printf`, `fprintf`, `puts`, `putchar`, `vprintf`, `perror` - and points you to the logging macros                            |
+
+Tests may use `<iostream>`: the `.clang-tidy` in each test folder turns off
+`portability-restrict-system-includes`. The `printf` family stays banned there.
