@@ -138,6 +138,10 @@ jobs:
         run: |
           pnpm build:types
           pnpm test:types
+
+      - name: Test WASM wrappers (packages/js)
+        working-directory: packages/js
+        run: pnpm test
           
       - name: Type-check TypeScript example app
         run: pnpm --filter console-ts-esm typecheck
