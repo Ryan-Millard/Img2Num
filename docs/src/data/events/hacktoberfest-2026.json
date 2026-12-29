@@ -1,7 +1,7 @@
 {
   "slug": "hacktoberfest-2026",
   "title": "Hacktoberfest 2026",
-  "tagline": "Everyone who had a pull request reviewed and merged into Img2Num during Hacktoberfest 2026. Thank you — this page is yours.",
+  "tagline": "Everyone who opened a pull request during Hacktoberfest 2026 that has since been merged, or had a pull request merged during the event. Thank you — this page is yours.",
   "repo": "Ryan-Millard/Img2Num",
   "start": "2026-10-01",
   "end": "2026-10-31",
@@ -13,8 +13,14 @@
     "alt": "Img2Num contributor — Hacktoberfest 2026"
   },
   "links": [
-    { "label": "Hacktoberfest 2026 recap", "to": "/blog/hacktoberfest-2026-recap" },
-    { "label": "Hacktoberfest", "href": "https://hacktoberfest.com/" }
+    {
+      "label": "Hacktoberfest 2026 recap",
+      "to": "/blog/hacktoberfest-2026-recap"
+    },
+    {
+      "label": "Hacktoberfest",
+      "href": "https://hacktoberfest.com/"
+    }
   ],
   "maintainers": ["Ryan-Millard", "krasner", "Prachi-Gupta2808"],
   "contributors": [
@@ -81,6 +87,42 @@
           "title": "docs(contributing): fix Debug Logging guide to match actual code",
           "url": "https://github.com/Ryan-Millard/Img2Num/pull/771",
           "mergedAt": "2026-10-18"
+        },
+        {
+          "number": 779,
+          "title": "chore(linting): fix C/C++ lint failures (#607)",
+          "url": "https://github.com/Ryan-Millard/Img2Num/pull/779",
+          "mergedAt": "2026-11-09"
+        },
+        {
+          "number": 781,
+          "title": "fix(logging): send library logs to stderr and give failures a real severity",
+          "url": "https://github.com/Ryan-Millard/Img2Num/pull/781",
+          "mergedAt": "2026-11-10"
+        }
+      ]
+    },
+    {
+      "username": "Bakaraju",
+      "firstTime": true,
+      "prs": [
+        {
+          "number": 802,
+          "title": "docs(packages-js): fix inaccurate `@throws` and remove stale `@todo` in imageToUint8ClampedArray",
+          "url": "https://github.com/Ryan-Millard/Img2Num/pull/802",
+          "mergedAt": "2026-11-02"
+        }
+      ]
+    },
+    {
+      "username": "Bappaditya-kuilya",
+      "firstTime": true,
+      "prs": [
+        {
+          "number": 715,
+          "title": "chore(ci): Dawn prebuilt recipe without release wiring",
+          "url": "https://github.com/Ryan-Millard/Img2Num/pull/715",
+          "mergedAt": "2026-12-11"
         }
       ]
     },
@@ -93,6 +135,36 @@
           "title": "fix(gpu): fall back to CPU for Null adapter",
           "url": "https://github.com/Ryan-Millard/Img2Num/pull/696",
           "mergedAt": "2026-10-09"
+        },
+        {
+          "number": 702,
+          "title": "test: add C++ and C ABI test coverage",
+          "url": "https://github.com/Ryan-Millard/Img2Num/pull/702",
+          "mergedAt": "2026-11-04"
+        },
+        {
+          "number": 804,
+          "title": "docs: remove outdated documentation and improve examples and explanations",
+          "url": "https://github.com/Ryan-Millard/Img2Num/pull/804",
+          "mergedAt": "2026-11-14"
+        }
+      ]
+    },
+    {
+      "username": "dhruvagar69-ops",
+      "firstTime": true,
+      "prs": [
+        {
+          "number": 755,
+          "title": "docs(JSDoc): fix inaccurate comments in safeWasmWrappers.js",
+          "url": "https://github.com/Ryan-Millard/Img2Num/pull/755",
+          "mergedAt": "2026-11-27"
+        },
+        {
+          "number": 756,
+          "title": "fix(scripts): make `format:cpp:check` actually check without changing files",
+          "url": "https://github.com/Ryan-Millard/Img2Num/pull/756",
+          "mergedAt": "2026-11-13"
         }
       ]
     },
@@ -163,6 +235,30 @@
       ]
     },
     {
+      "username": "harshith769",
+      "firstTime": true,
+      "prs": [
+        {
+          "number": 653,
+          "title": "test(packages-py): add pytest suite for the Python package",
+          "url": "https://github.com/Ryan-Millard/Img2Num/pull/653",
+          "mergedAt": "2026-11-02"
+        }
+      ]
+    },
+    {
+      "username": "htunga2s",
+      "firstTime": true,
+      "prs": [
+        {
+          "number": 753,
+          "title": "ci(build): migrate build jobs to ./img2num run",
+          "url": "https://github.com/Ryan-Millard/Img2Num/pull/753",
+          "mergedAt": "2026-11-01"
+        }
+      ]
+    },
+    {
       "username": "IvanGiovany",
       "firstTime": true,
       "prs": [
@@ -207,6 +303,18 @@
           "title": "feat(gpu): truly parallel execution",
           "url": "https://github.com/Ryan-Millard/Img2Num/pull/784",
           "mergedAt": "2026-10-28"
+        }
+      ]
+    },
+    {
+      "username": "krishna2707",
+      "firstTime": true,
+      "prs": [
+        {
+          "number": 780,
+          "title": "fix(py): reject non-RGBA images before native calls",
+          "url": "https://github.com/Ryan-Millard/Img2Num/pull/780",
+          "mergedAt": "2026-11-01"
         }
       ]
     },
@@ -267,6 +375,18 @@
           "title": "fix(scripts): handle optional _meta.ignore in validate-scripts",
           "url": "https://github.com/Ryan-Millard/Img2Num/pull/774",
           "mergedAt": "2026-10-18"
+        },
+        {
+          "number": 776,
+          "title": "docs(bindings-c): fix buffer overflow in usage examples and document ownership/errors",
+          "url": "https://github.com/Ryan-Millard/Img2Num/pull/776",
+          "mergedAt": "2026-12-26"
+        },
+        {
+          "number": 778,
+          "title": "fix(Dawn platform allocation): Allow Dawn to pick the platform default WebGPU backend in Node",
+          "url": "https://github.com/Ryan-Millard/Img2Num/pull/778",
+          "mergedAt": "2026-12-20"
         }
       ]
     },
@@ -317,10 +437,40 @@
           "mergedAt": "2026-10-07"
         },
         {
+          "number": 698,
+          "title": "chore(core): add Catch2 test infrastructure for the C++ core",
+          "url": "https://github.com/Ryan-Millard/Img2Num/pull/698",
+          "mergedAt": "2026-11-01"
+        },
+        {
+          "number": 705,
+          "title": "feat: add benchmark corpus and evaluation workflow",
+          "url": "https://github.com/Ryan-Millard/Img2Num/pull/705",
+          "mergedAt": "2026-12-04"
+        },
+        {
           "number": 757,
           "title": "ci: cancel superseded pull request runs",
           "url": "https://github.com/Ryan-Millard/Img2Num/pull/757",
           "mergedAt": "2026-10-18"
+        },
+        {
+          "number": 807,
+          "title": "feat(api): add `invertImage` and `thresholdImage` functions",
+          "url": "https://github.com/Ryan-Millard/Img2Num/pull/807",
+          "mergedAt": "2026-11-18"
+        }
+      ]
+    },
+    {
+      "username": "pranamyaa05",
+      "firstTime": true,
+      "prs": [
+        {
+          "number": 704,
+          "title": "ci(Dependabot): auto-sync pnpm lockfile when dependency PR is opened by Dependabot",
+          "url": "https://github.com/Ryan-Millard/Img2Num/pull/704",
+          "mergedAt": "2026-12-01"
         }
       ]
     },
@@ -339,6 +489,18 @@
           "title": "fix(examples): validate console Python image input",
           "url": "https://github.com/Ryan-Millard/Img2Num/pull/661",
           "mergedAt": "2026-10-06"
+        }
+      ]
+    },
+    {
+      "username": "Pratik-y-SDE",
+      "firstTime": true,
+      "prs": [
+        {
+          "number": 667,
+          "title": "docs: add package README generation workflow",
+          "url": "https://github.com/Ryan-Millard/Img2Num/pull/667",
+          "mergedAt": "2026-11-25"
         }
       ]
     },
@@ -369,6 +531,18 @@
           "title": "chore(release): add version propagation tracking files (#787)",
           "url": "https://github.com/Ryan-Millard/Img2Num/pull/787",
           "mergedAt": "2026-10-20"
+        }
+      ]
+    },
+    {
+      "username": "SaiNandhan06",
+      "firstTime": true,
+      "prs": [
+        {
+          "number": 803,
+          "title": "docs(guides): add C and C++ installation guides",
+          "url": "https://github.com/Ryan-Millard/Img2Num/pull/803",
+          "mergedAt": "2026-12-14"
         }
       ]
     },
@@ -405,6 +579,12 @@
           "title": "docs(contributing): issue with multiple claims",
           "url": "https://github.com/Ryan-Millard/Img2Num/pull/795",
           "mergedAt": "2026-10-20"
+        },
+        {
+          "number": 800,
+          "title": "feat(examples): add a TypeScript example app",
+          "url": "https://github.com/Ryan-Millard/Img2Num/pull/800",
+          "mergedAt": "2026-12-06"
         }
       ]
     },
@@ -471,6 +651,12 @@
           "title": "style(website): improve website styles and fix navbar blur",
           "url": "https://github.com/Ryan-Millard/Img2Num/pull/680",
           "mergedAt": "2026-10-18"
+        },
+        {
+          "number": 811,
+          "title": "fix(threshold_image): produce exactly num_thresholds levels per channel",
+          "url": "https://github.com/Ryan-Millard/Img2Num/pull/811",
+          "mergedAt": "2026-12-14"
         }
       ]
     },

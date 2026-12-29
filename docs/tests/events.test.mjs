@@ -13,8 +13,10 @@ import {
 } from "../src/utils/events.js";
 
 const REPO_URL = "https://github.com/Ryan-Millard/Img2Num";
-/** The encoded GitHub search for pull requests merged during the fixture event. */
-const MERGED_QUERY = "is%3Apr%20is%3Amerged%20merged%3A2026-10-01..2026-10-31";
+/** GitHub search for PRs opened or merged during the fixture event, which have now merged. */
+const MERGED_QUERY = encodeURIComponent(
+  "is:pr is:merged (created:2026-10-01..2026-10-31 OR merged:2026-10-01..2026-10-31)",
+);
 
 const pr = (number, title = `fix(core): change ${number}`) => ({
   number,
@@ -162,15 +164,15 @@ test("the first-time count is null when no contributor records it, so the page c
   assert.equal(prepareEvent(withEvent({ badge: { image: event.badge.image, alt: "x" } })).badge.png, null);
 });
 
-test("the GitHub links are filtered to the event's dates, and the merged list leaves the maintainers out", () => {
+test("the GitHub links include late merges and in-event merges, and exclude maintainers", () => {
   const twoMaintainers = withEvent({ maintainers: ["Ryan-Millard", "krasner"] });
   assert.equal(
     decodeURIComponent(mergedPrsUrl(twoMaintainers).split("?q=")[1]),
-    "is:pr is:merged merged:2026-10-01..2026-10-31 -author:Ryan-Millard -author:krasner",
+    "is:pr is:merged (created:2026-10-01..2026-10-31 OR merged:2026-10-01..2026-10-31) -author:Ryan-Millard -author:krasner",
   );
   assert.equal(
     decodeURIComponent(mergedPrsUrl(twoMaintainers, "octocat").split("?q=")[1]),
-    "is:pr is:merged merged:2026-10-01..2026-10-31 author:octocat",
+    "is:pr is:merged (created:2026-10-01..2026-10-31 OR merged:2026-10-01..2026-10-31) author:octocat",
   );
   assert.equal(contributorsGraphUrl(event), `${REPO_URL}/graphs/contributors?from=2026-10-01&to=2026-10-31&type=c`);
 });

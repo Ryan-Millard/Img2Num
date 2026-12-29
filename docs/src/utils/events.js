@@ -123,11 +123,11 @@ export function repoUrl(event) {
 }
 
 /**
- * The GitHub search for the pull requests merged during the event: everyone's, minus the
+ * The GitHub search for merged pull requests opened or merged during the event: everyone's, minus the
  * maintainers' (the pages do not count those), or one contributor's with `author`.
  */
 export function mergedPrsUrl(event, author) {
-  const terms = [`is:pr is:merged merged:${event.start}..${event.end}`];
+  const terms = [`is:pr is:merged (created:${event.start}..${event.end} OR merged:${event.start}..${event.end})`];
   if (author) terms.push(`author:${author}`);
   else terms.push(...event.maintainers.map((login) => `-author:${login}`));
   return `${repoUrl(event)}/pulls?q=${encodeURIComponent(terms.join(" "))}`;

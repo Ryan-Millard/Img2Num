@@ -136,7 +136,7 @@ export default function EventPage({ event }) {
             </CardGrid>
           ) : (
             <Card as="p" className={styles.empty}>
-              The contributor list is compiled once the event closes on {event.endText}. Check back soon.
+              The contributor list is first compiled after the event closes on {event.endText} and updated as eligible PRs merge. Check back soon.
             </Card>
           )}
         </Section>

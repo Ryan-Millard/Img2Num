@@ -36,7 +36,7 @@ export default function EventCard({ event }) {
             )}
           </div>
         ) : (
-          <p className={styles.pending}>The contributor list is compiled once the event closes on {event.endText}.</p>
+          <p className={styles.pending}>The contributor list is first compiled after the event closes on {event.endText} and updated as eligible PRs merge.</p>
         )}
 
         <span className={styles.cta}>

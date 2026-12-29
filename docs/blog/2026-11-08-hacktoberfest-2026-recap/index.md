@@ -4,7 +4,7 @@ description: "The Img2Num Hacktoberfest 2026 recap: what 28 first-time contribut
 keywords: [img2num, hacktoberfest, hacktoberfest 2026, open source, first-time contributors, contributor badge, image to svg, webgpu, python gil, typescript types]
 image: ./img/social.webp
 slug: hacktoberfest-2026-recap
-authors: [ryan-millard]
+authors: [ryan-millard, adhithyan411]
 tags: [hacktoberfest, community, open-source, contributing]
 ---
 
@@ -28,6 +28,8 @@ their pull requests.
 This post is the long version that explains what got built, what it changed, and what happens next.
 
 {/* truncate */}
+
+> **Update (29 December 2026):** This recap records the 28 contributors and 46 PRs merged during October. The [event page](/events/hacktoberfest-2026/) also credits PRs opened during October that merged later, and will continue to be updated as eligible PRs merge. The totals on that page may therefore be higher.
 
 ## The numbers
 
