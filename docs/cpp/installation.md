@@ -4,14 +4,18 @@ URL: https://img2num.dev/docs/cpp/installation
 
 Img2Num is a CMake project. There are three ways to add it to yours:
 
-| Method | Choose it when | What works today | Git submodule | Your project builds with CMake. **Recommended.** | The whole API | Pre-built release package | You would rather not compile Img2Num yourself. | Limited for now: read the warning in that section first | Package built from source | You need a package for another platform or for unreleased changes. | Same as the pre-built package 
+| Method | Choose it when | What you need | Git submodule | Your project builds with CMake. **Recommended.** | Everything under Requirements . The first build compiles Dawn. | Pre-built release package | You would rather not compile Img2Num yourself. | A C++17 compiler and CMake. Nothing else. (From the next release on.) | Package built from source | You need a package for another platform or for unreleased changes. | The same as the Git submodule method. 
 
 ## Requirements
 
-- **CMake 3.25.3 or newer** to build Img2Num from source. A pre-built package also works with older versions.
 - A **C++17 compiler** : GCC, Clang or MSVC. C projects need one too, because the C API is implemented in C++.
-- **Git** and **Python 3** , for source builds.
-- **Internet access for the first configure** of a source build. [Dawn](https://github.com/google/dawn) , the WebGPU library behind Img2Num's GPU code, downloads its own dependencies at that point.
+- **CMake 3.25.3 or newer** to build Img2Num from source. A pre-built package also works with older versions.
+A pre-built release package needs nothing more than those two. [Dawn](https://github.com/google/dawn) , the WebGPU library behind Img2Num's GPU code, is inside the package. A program built with it also runs on a machine without a GPU, where Img2Num falls back to the CPU. All of this starts with the next release: read the warning in that section first.
+
+Building Img2Num from source, as a Git submodule or as your own package , also needs:
+
+- **Git** and **Python 3** .
+- **Internet access for the first configure** . Dawn downloads its own dependencies at that point.
 
 ## Git submodule (recommended)
 
@@ -56,77 +60,64 @@ Keep the `IMG2NUM_BUILD_EXAMPLES` line. With the examples on, your build stops a
 
 ### 3. Write your first program
 
-Img2Num takes raw pixels rather than image files: 8-bit RGBA, four bytes per pixel, in row-major order. This program decodes the input with [stb_image](https://github.com/nothings/stb) , the single-header library that Img2Num's example apps use. Copy `Img2Num/third_party/stb/stb_image.h` next to `main.cpp` , then save the following:
+Img2Num takes raw pixels rather than image files: 8-bit RGBA, four bytes per pixel, in row-major order. Your first program makes a small image in memory, converts it and prints the SVG, so it needs nothing besides Img2Num. It is the program that Img2Num's own package tests build and run. Save it as `main.cpp` :
 
 main.cpp
 
 ```cpp
-// Converts an image file to an SVG file with Img2Num.
-// Usage: my_app <input image> <output.svg>
-
-#define STB_IMAGE_IMPLEMENTATION
-#include "stb_image.h"
-
+#include <cstdint>
 #include <exception>
-#include <fstream>
 #include <img2num.h>
 #include <iostream>
 #include <string>
+#include <vector>
 
-int main(int argc, char** argv) {
-    if (argc < 3) {
-        std::cerr << "Usage: " << argv[0] << " <input image> <output.svg>\n";
-        return 1;
+/**
+ * @brief Makes a small image, converts it to SVG with Img2Num and prints the SVG.
+ *
+ * @return 0 when the SVG was printed, and 1 when Img2Num failed or the SVG was empty.
+ */
+int main() {
+    // Img2Num takes raw RGBA pixels: four bytes per pixel, row after row.
+    // This image is an opaque gradient: red grows to the right and green downwards.
+    const int width = 64;
+    const int height = 64;
+    std::vector<std::uint8_t> pixels(width * height * 4, 255);
+    for (int y = 0; y < height; ++y) {
+        for (int x = 0; x < width; ++x) {
+            pixels[(y * width + x) * 4 + 0] = static_cast<std::uint8_t>(x * 4);
+            pixels[(y * width + x) * 4 + 1] = static_cast<std::uint8_t>(y * 4);
+        }
     }
 
-    // Img2Num works on raw RGBA pixels, so ask stb_image for 4 channels.
-    int width = 0;
-    int height = 0;
-    int channels = 0;
-    unsigned char* pixels = stbi_load(argv[1], &width, &height, &channels, 4);
-    if (pixels == nullptr) {
-        std::cerr << "Could not read " << argv[1] << ": " << stbi_failure_reason() << '\n';
-        return 1;
-    }
-
-    // Start from the library defaults, then change what you need.
-    img2num::ImageToSvgConfig config;
-    config.kmeans.k = 32; // number of colors in the SVG (default: 16)
+    // The library defaults, with one setting changed.
+    img2num::ImageToSvgConfig config {};
+    config.kmeans.k = 8; // number of colors in the SVG (default: 16)
 
     // image_to_svg runs the whole pipeline and reports failures as exceptions.
-    std::string svg;
+    // It is GPU-backed, so linking it needs the Dawn inside Img2Num.
     try {
-        svg = img2num::image_to_svg(pixels, width, height, config);
+        const std::string svg = img2num::image_to_svg(pixels.data(), width, height, config);
+        std::cout << svg << '\n';
+        return svg.empty() ? 1 : 0;
     } catch (const std::exception& error) {
         std::cerr << "Img2Num failed: " << error.what() << '\n';
-        stbi_image_free(pixels);
         return 1;
     }
-    stbi_image_free(pixels);
-
-    std::ofstream file(argv[2]);
-    if (!file) {
-        std::cerr << "Could not open " << argv[2] << " for writing\n";
-        return 1;
-    }
-    file << svg;
-
-    std::cout << "Wrote " << argv[2] << '\n';
-    return 0;
 }
 ```
 
-The call to `img2num::image_to_svg` runs the whole pipeline. The [`console-cpp` example app](https://github.com/Ryan-Millard/Img2Num/tree/main/example-apps/console-cpp) also runs it one stage at a time (bilateral filter, k-means, then SVG output), which is where to look when you need the intermediate results.
+The call to `img2num::image_to_svg` runs the whole pipeline. The [`console-cpp` example app](https://github.com/Ryan-Millard/Img2Num/tree/main/example-apps/console-cpp) also runs it one stage at a time (bilateral filter, k-means, then SVG output), which is where to look when you need the intermediate results. It also reads the image from a file, with [stb_image](https://github.com/nothings/stb) .
 
 ### 4. Build and run
 
 ```bash
 cmake -S . -B build
 cmake --build build --config Release --parallel 4
-./build/my_app photo.jpg photo.svg
+./build/my_app > first.svg
 ```
 
-The first build compiles Dawn, so expect it to take far longer than the builds after it. `--parallel 4` runs four compile jobs at once: raise it if your machine has the cores and memory to spare. With a Visual Studio generator the program is at `build\Release\my_app.exe` .
+Open `first.svg` in a browser to see the result. The first build compiles Dawn, so expect it to take far longer than the builds after it. `--parallel 4` runs four compile jobs at once: raise it if your machine has the cores and memory to spare. With a Visual Studio generator the program is at `build\Release\my_app.exe` .
 
 ### After a fresh clone
 
@@ -141,21 +132,22 @@ git -C Img2Num submodule update --init --depth 1
 
 ### CMake options
 
-| Option | Default | What it does | `IMG2NUM_BUILD_EXAMPLES` | `ON` | Builds Img2Num's example apps. Turn it off when Img2Num is a subdirectory of your project. | `IMG2NUM_BUILD_C` | `ON` | Builds the C API ( `CImg2Num` ). C++ projects can turn it off. | `IMG2NUM_DEBUG_CACHE_VARIABLES_DUMP` | `ON` | Prints every CMake cache variable while configuring. Turn it off for quieter output. | `IMG2NUM_LOG_LEVEL` | `AUTO` | Sets the compile-time log level. SeeDebug Logging . 
+| Option | Default | What it does | `IMG2NUM_BUILD_EXAMPLES` | `ON` | Builds Img2Num's example apps. Turn it off when Img2Num is a subdirectory of your project. | `IMG2NUM_BUILD_C` | `ON` | Builds the C API ( `CImg2Num` ). C++ projects can turn it off. | `IMG2NUM_DEBUG_CACHE_VARIABLES_DUMP` | `ON` | Prints every CMake cache variable while configuring. Turn it off for quieter output. | `IMG2NUM_LOG_LEVEL` | `AUTO` | Sets the compile-time log level. SeeDebug Logging . | `IMG2NUM_USE_PREBUILT_DAWN` | `ON` | Uses a Dawn that `scripts/build_dawn.py` installed earlier, when CMake finds one, instead of compiling `third_party/dawn` . 
 
 Set an option with `set(<OPTION> OFF)` before `add_subdirectory(Img2Num)` , or pass `-D<OPTION>=OFF` when you configure.
 
 Img2Num also sets `CMAKE_BUILD_TYPE` to `Release` for the whole build when you leave it empty.
 
+Img2Num is built against the Dawn commit that `.versions/dawn.json` pins, and CMake checks that before it builds anything. The Dawn is the one in `third_party/dawn` , or a copy that `python3 scripts/build_dawn.py --prefix <folder>` built from it and that CMake finds through `CMAKE_PREFIX_PATH` . No other Dawn is ever used: if CMake finds one, it stops and tells you how to carry on.
+
+CMake reads the commit of `third_party/dawn` from its git metadata. A source tree that has none, such as the Python source distribution, is the one case it cannot check: it builds the `third_party/dawn` that came with the tree and says so while configuring. A package installed from such a build names its Dawn commit as `unknown` .
+
 ## Pre-built release package
 
 Every release publishes a static `Release` build for Linux x64, macOS ARM64 and Windows x64.
 
-The current packages cannot link the GPU-backed functions
-The archives do not contain [Dawn](https://github.com/google/dawn) , the WebGPU library that Img2Num's GPU code needs. A program that calls any of the functions below fails to link, with undefined `wgpu` symbols:
-- **C++:**`kmeans` , `bilateral_filter` and `image_to_svg` . The other functions link and run.
-- **C:** every image function, because all the C wrappers share one object file.
-This is tracked in [issue #851](https://github.com/Ryan-Millard/Img2Num/issues/851) . Until it is closed, use the Git submodule method for those functions.
+Wait for the next release, or build from source
+The C++0.5.0 archives are the current ones, and they have no [Dawn](https://github.com/google/dawn) inside them. A program that calls `image_to_svg` or another GPU-backed function does not link against them. From the next release on, an archive holds Img2Num together with the Dawn it was built against. A C++17 compiler and CMake are then all you need, and there is nothing else to install. This page shows the new download links as soon as that release is out. Until then, use the Git submodule method, or build the package yourself .
 
 ### 1. Download and extract an archive
 
@@ -180,7 +172,7 @@ Invoke-WebRequest https://github.com/Ryan-Millard/Img2Num/releases/download/cpp-
 Expand-Archive img2num-cpp-v0.5.0-windows-x64.zip -DestinationPath img2num-cpp
 ```
 
-The `img2num-cpp` folder now holds `include/` and `lib/` , with the CMake package files under `lib/cmake/` .
+The `img2num-cpp` folder now holds the package: the headers are in `include/` , and the library and the CMake package files are in `lib/` .
 
 ### 2. Use the package from CMake
 
@@ -193,8 +185,6 @@ project(my_app LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# The current packages use Threads::Threads without finding it themselves
-find_package(Threads REQUIRED)
 find_package(Img2Num CONFIG REQUIRED)
 
 add_executable(my_app main.cpp)
@@ -208,38 +198,20 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$PWD/img2num
 cmake --build build --config Release
 ```
 
-Build in `Release` : the archives contain no `Debug` build, and MSVC refuses to link a `Release` library into a `Debug` program.
+The archives contain a `Release` build only, so build your program as `Release` or `RelWithDebInfo` . This matters most on Windows, where a `Debug` program uses a different MSVC runtime from the archive: a C++ program then fails to link, and a C program would free Img2Num's results with the wrong runtime.
 
-For `main.cpp` , the first program above is a good start once the warning no longer applies. Download [`stb_image.h`](https://github.com/nothings/stb/blob/master/stb_image.h) for it.
+For `main.cpp` , use the first program above as it is, and run it the same way: `./build/my_app > first.svg` . With the C++0.5.0 archive this program does not link, because it calls `img2num::image_to_svg` . It does link against a package that you built yourself .
 
-Until then, this smaller program builds against the current C++ package. It only calls `labels_to_svg` , which runs on the CPU:
+### Platform notes
 
-main.cpp
-
-```cpp
-#include <cstdint>
-#include <img2num.h>
-#include <iostream>
-#include <string>
-
-int main() {
-    // A 2x2 red image in RGBA. All four pixels belong to region 0.
-    const std::uint8_t pixels[] = {255, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 255};
-    const std::int32_t labels[] = {0, 0, 0, 0};
-
-    // Arguments: pixels, labels, width, height, minimum area, minimum thickness.
-    const std::string svg = img2num::labels_to_svg(pixels, labels, 2, 2, 1, 0);
-
-    std::cout << svg << '\n';
-    return 0;
-}
-```
-
-Build it with the `CMakeLists.txt` above. It prints a small SVG.
+- **Linux x64:**from the next release on, every archive is tested on Ubuntu 24.04 with its default GCC before it is published. An older distribution may have a C++ standard library that is too old for it.
+- **macOS ARM64:** for Apple Silicon. There is no Intel archive.
+- **Windows x64:** MSVC links a static library only with [a toolset at least as new as the one that built it](https://learn.microsoft.com/cpp/porting/binary-compat-2015-2017) . The archive is built with the Visual Studio on GitHub's `windows-latest` runner, which was Visual Studio 2026 when this was written, so keep yours up to date.
+On other platforms, or with an older compiler, use the Git submodule method or build the package yourself .
 
 ## Build the package yourself
 
-These are the steps the release workflow runs to produce the archives, so your own package behaves the same way, limitation included. Use this for a platform without a pre-built archive, or for changes that have not been released yet.
+These are the steps the release workflow runs to produce the archives, so your own package behaves the same way and also has Dawn inside it. Use this for a platform without a pre-built archive, or for changes that have not been released yet.
 
 ```bash
 git clone https://github.com/Ryan-Millard/Img2Num.git
@@ -261,7 +233,7 @@ Without `--prefix` , the package is installed system-wide. On Linux and macOS th
 
 ## Troubleshooting
 
-| What you see | Cause and fix | A `third_party` folder "does not contain a CMakeLists.txt file" | Img2Num's own submodules are missing. Run `git -C Img2Num submodule update --init --depth 1` . | `stb/stb_image.h: No such file or directory` while Img2Num builds | CMake is building Img2Num's example apps as part of your project. Add `set(IMG2NUM_BUILD_EXAMPLES OFF)` before `add_subdirectory(Img2Num)` . | Undefined `std::` symbols when a C program links | The C API is implemented in C++, so the link needs the C++ runtime. List both languages in `project(my_app LANGUAGES C CXX)` and CMake links with the C++ compiler on its own. | `Threads::Threads` "target was not found" | The current release packages use that target without finding it. Call `find_package(Threads REQUIRED)` before the `find_package` call for Img2Num. | Undefined `wgpu` symbols at link time | The package has no Dawn library. See the warning under Pre-built release package . 
+| What you see | Cause and fix | A `third_party` folder "does not contain a CMakeLists.txt file", or "Dawn's sources are missing" | Img2Num's own submodules are missing. Run `git -C Img2Num submodule update --init --depth 1` . | " `third_party/dawn` is at commit ... but `.versions/dawn.json` pins ..." | The Dawn submodule is not at the commit this version of Img2Num needs, usually after you updated Img2Num. Run `git -C Img2Num submodule update --init --depth 1` . | An error that starts with "The Dawn installed here has no record" | CMake found a Dawn that the current `scripts/build_dawn.py` did not install. Img2Num does not use a Dawn it cannot check, and it does not start a long build without being asked. To compile `third_party/dawn` instead, add `set(IMG2NUM_USE_PREBUILT_DAWN OFF)` before `add_subdirectory(Img2Num)` . | `stb/stb_image.h: No such file or directory` while Img2Num builds | CMake is building Img2Num's example apps as part of your project. Add `set(IMG2NUM_BUILD_EXAMPLES OFF)` before `add_subdirectory(Img2Num)` . | Undefined `std::` symbols when a C program links | The C API is implemented in C++, so the link needs the C++ runtime. List both languages in `project(my_app LANGUAGES C CXX)` and CMake links with the C++ compiler on its own. | `Threads::Threads` "target was not found", or undefined `wgpu` symbols at link time | The archive has no Dawn inside it. Pre-built release package says which releases do: use one of those, or the Git submodule method. | An error that starts with "Not installing Img2Num" | The library is not finished, or it was built before the pinned Dawn commit changed, so `cmake --install` refuses to make a package from it. Run `cmake --build` again and fix any error it reports. 
 
 ## Next steps
 

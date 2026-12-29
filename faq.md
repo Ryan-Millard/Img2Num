@@ -99,8 +99,8 @@ Prebuilt artifacts are published for every release:
 note
 You only need to build Img2Num from source for development or when using an unsupported platform.
 
-C and C++ are an exception for now
-The current archives cannot link `image_to_svg` or the other GPU-backed functions ( [#851](https://github.com/Ryan-Millard/Img2Num/issues/851) ). Until that issue is closed, add Img2Num to your project as a Git submodule instead: see the installation guide forC orC++ .
+Nothing else to install for C and C++
+From the releases after C 0.2.2 and C++ 0.5.0 on, the C and C++ archives contain Img2Num and Dawn, the WebGPU library it is built on. A C++17 compiler and CMake are then all you need: see the installation guide forC orC++ . The archives of C 0.2.2, C++ 0.5.0 and older releases have no Dawn, and cannot link `image_to_svg` or the other GPU-backed functions. With those releases, add Img2Num to your project as a Git submodule instead, as the same guides describe.
 
 ## Usage
 

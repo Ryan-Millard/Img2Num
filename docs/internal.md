@@ -23,6 +23,7 @@ This documentation serves three main goals:
 - Bindings
 - Example app documentation
 - Internal package docs
+- Third-party code
 - Development tools
 - CLI scripts
 - GitHub Actions workflows
