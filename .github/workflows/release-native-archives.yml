@@ -1,0 +1,233 @@
+name: Release archives of one native library (C or C++)
+
+# Builds the archives of one component on three platforms, tests each one, then publishes them.
+# release.yml calls this once for C and once for C++. The two calls do not wait for each other,
+# so a component is published when its own three archives pass, whatever happens to the other.
+on:
+  workflow_call:
+    inputs:
+      component:
+        description: 'Which library the archives are for: c or cpp'
+        required: true
+        type: string
+      created:
+        description: 'Whether this run has a release for the component (made by release-please, or forced)'
+        required: true
+        type: boolean
+      tag:
+        description: 'Tag of that release. Empty when there is none.'
+        required: false
+        type: string
+        default: ''
+      version:
+        description: 'Version in the names of the archives'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            plat: linux-x64
+          - os: macos-latest
+            plat: macos-arm64
+          - os: windows-latest
+            plat: windows-x64
+
+    steps:
+      - uses: actions/checkout@900f2210b1d28bbbd0bd22d17926b9e224e8f231
+        with:
+          ref: ${{ inputs.created && inputs.tag || github.sha }}
+          submodules: true
+          persist-credentials: false
+
+      # Recovery mode can name a tag from before archives were tested. Such a tag has none of the
+      # files that the test job below needs, and its archive has no Dawn inside, so it cannot
+      # pass. Say so here, before the build, instead of failing on a missing file after it.
+      - name: Check that this ref's archive can be tested
+        shell: bash
+        env:
+          COMPONENT: ${{ inputs.component }}
+          REF: ${{ inputs.created && inputs.tag || github.sha }}
+        run: |
+          consumer=core/tests/package-consumer
+          if [[ "$COMPONENT" == c ]]; then consumer=bindings/c/tests/package-consumer; fi
+          for needed in "$consumer/CMakeLists.txt" cmake/PackageContentsCheck.cmake; do
+            if [[ ! -f "$needed" ]]; then
+              echo "::error::$REF has no $needed, so it was made before this workflow tested its archives, and no archive is published untested. To publish that tag's archive the way it was built then, run the workflow file of the tag itself: gh workflow run release.yml --ref $REF -f force_publish_component=$COMPONENT -f force_publish_tag=$REF"
+              exit 1
+            fi
+          done
+
+      - name: Configure
+        shell: bash
+        run: |
+          cmake -B build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DIMG2NUM_BUILD_C=${{ inputs.component == 'c' && 'ON' || 'OFF' }} \
+            -DIMG2NUM_BUILD_PYTHON=OFF \
+            -DIMG2NUM_BUILD_EXAMPLES=OFF \
+            -DIMG2NUM_DEBUG_CACHE_VARIABLES_DUMP=ON \
+            -DIMG2NUM_LOG_LEVEL=OFF \
+            .
+
+      - name: Build
+        run: cmake --build build --config Release
+
+      - name: Install
+        shell: bash
+        run: cmake --install build --config Release --prefix install
+
+      - name: Package (Linux/macOS)
+        if: runner.os != 'Windows'
+        env:
+          VERSION: ${{ inputs.version }}
+          COMPONENT: ${{ inputs.component }}
+          PLAT: ${{ matrix.plat }}
+        run: |
+          ARCHIVE="img2num-${COMPONENT}-v${VERSION}-${PLAT}.tar.gz"
+          tar -czf "$ARCHIVE" -C install .
+          echo "ARCHIVE=$ARCHIVE" >> $GITHUB_ENV
+
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          VERSION: ${{ inputs.version }}
+          COMPONENT: ${{ inputs.component }}
+          PLAT: ${{ matrix.plat }}
+        run: |
+          $archive = "img2num-$env:COMPONENT-v$env:VERSION-$env:PLAT.zip"
+          Compress-Archive -Path "${{ github.workspace }}\install\*" -DestinationPath $archive
+          "ARCHIVE=$archive" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      # Nothing is published from this job. The archive goes to the test job below as a
+      # workflow artefact, together with what that job needs to test it: the small project it
+      # builds against the archive, the contents check, and the Dawn pin to compare with.
+      - name: Stage the archive and its tests
+        shell: bash
+        env:
+          COMPONENT: ${{ inputs.component }}
+        run: |
+          consumer=core/tests/package-consumer
+          if [[ "$COMPONENT" == c ]]; then consumer=bindings/c/tests/package-consumer; fi
+          mkdir -p package-test/consumer
+          cp -R "$consumer/." package-test/consumer/
+          cp cmake/PackageContentsCheck.cmake .versions/dawn.json package-test/
+          mv "$ARCHIVE" package-test/
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: native-${{ inputs.component }}-${{ matrix.plat }}
+          path: package-test/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+          compression-level: 0
+
+  # Issue #851: every archive is tested before it is published. This job has no checkout on
+  # purpose, so it can only use what a user gets: the archive, a compiler and CMake.
+  test:
+    needs: [build]
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            plat: linux-x64
+          - os: macos-latest
+            plat: macos-arm64
+          - os: windows-latest
+            plat: windows-x64
+
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+        with:
+          name: native-${{ inputs.component }}-${{ matrix.plat }}
+          path: package-test
+
+      - name: Check the extracted archive, then build and run a consumer against it
+        shell: bash
+        timeout-minutes: 15
+        working-directory: package-test
+        run: |
+          cat > run-consumer.sh <<'SCRIPT'
+          set -euo pipefail
+          # ROOT is this folder as CMake sees it: /work in the container, a Windows path on Windows.
+          archive=
+          for candidate in img2num-*.tar.gz img2num-*.zip; do
+            if [[ -f "$candidate" ]]; then archive=$candidate; fi
+          done
+          if [[ -z "$archive" ]]; then echo "No archive found in the artifact" >&2; exit 1; fi
+          mkdir package
+          (cd package && cmake -E tar xf "../$archive")
+          # Licence notices, the pinned Dawn commit, and no reference to another Dawn.
+          cmake -DPACKAGE_DIR=package -DDAWN_JSON=dawn.json -P PackageContentsCheck.cmake
+          # The consumer stops unless the package it finds is the one extracted above.
+          cmake -S consumer -B build -DCMAKE_BUILD_TYPE=Release \
+            "-DCMAKE_PREFIX_PATH:PATH=$ROOT/package" "-DIMG2NUM_TESTED_PACKAGE:PATH=$ROOT/package"
+          cmake --build build --config Release
+          exe=build/my_app
+          if [[ -f build/Release/my_app.exe ]]; then exe=build/Release/my_app.exe; fi
+          "$exe"
+          SCRIPT
+
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            # A bare Ubuntu with only a compiler and CMake, as in the issue's steps to reproduce.
+            docker run --rm -v "$PWD:/work" -w /work -e ROOT=/work -e DEBIAN_FRONTEND=noninteractive \
+              ubuntu:24.04 bash -c \
+              'apt-get update -qq && apt-get install -y -qq build-essential cmake >/dev/null && bash run-consumer.sh'
+          else
+            ROOT="$GITHUB_WORKSPACE/package-test" bash run-consumer.sh
+          fi
+
+  # Publishing waits for the three archive tests above: one failure blocks all three archives.
+  publish:
+    needs: [test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+        with:
+          pattern: native-${{ inputs.component }}-*
+          path: dist
+          merge-multiple: true
+
+      # The download above takes whatever artifacts exist. When this job runs again on its own
+      # after one of them has expired or been deleted, the rest would be published without it.
+      # Keep the list in step with the matrix of the build job.
+      - name: Check that the archive of every platform is here
+        env:
+          COMPONENT: ${{ inputs.component }}
+        run: |
+          complete=true
+          for platform in linux-x64.tar.gz macos-arm64.tar.gz windows-x64.zip; do
+            found=$(find dist -maxdepth 1 -type f -name "img2num-${COMPONENT}-v*-${platform}" | wc -l)
+            if [[ "$found" -ne 1 ]]; then
+              echo "::error::Expected one tested img2num-${COMPONENT}-v*-${platform}, found ${found}. Nothing is published."
+              complete=false
+            fi
+          done
+          [[ "$complete" == true ]]
+
+      # Real release when release-please created one for this component; otherwise a
+      # (deletable, non-public) draft that still exercises the full release path.
+      # Drafts are garbage-collected by the cleanup-drafts job of release.yml
+      - uses: softprops/action-gh-release@403a5240f3837fa857f642062e05aad6bb3391ca
+        with:
+          tag_name: ${{ inputs.created && inputs.tag || format('{0}@{1}-{2}', github.ref_name, github.sha, inputs.component) }}
+          files: |
+            dist/img2num-*.tar.gz
+            dist/img2num-*.zip
+          fail_on_unmatched_files: true
+          draft: ${{ !inputs.created }}

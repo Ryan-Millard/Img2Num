@@ -134,109 +134,30 @@ jobs:
           echo "$OUTPUTS" | jq -r 'to_entries[] | "\(.key): \(.value)"'
           echo "Fallback version: $FALLBACK_VERSION"
 
-  # C/C++ native artifacts
-  build-c-cpp-native:
+  # C/C++ native artifacts: built, tested and published by release-native-archives.yml.
+  # One call per component, so that neither has to wait for the other: a component is
+  # published when its own three archives pass.
+  c-native:
     needs: [release-please, core-cpp-tests]
-    runs-on: ${{ matrix.os }}
     permissions:
       contents: write
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-        component:
-          - c
-          - cpp
-        include:
-          - os: ubuntu-latest
-            plat: linux-x64
-          - os: macos-latest
-            plat: macos-arm64
-          - os: windows-latest
-            plat: windows-x64
+    uses: ./.github/workflows/release-native-archives.yml
+    with:
+      component: c
+      created: ${{ needs.release-please.outputs.c_created == 'true' }}
+      tag: ${{ needs.release-please.outputs.c_tag }}
+      version: ${{ needs.release-please.outputs.c_version || needs.release-please.outputs.fallback_version }}
 
-    steps:
-      - name: Set component metadata
-        id: component
-        shell: bash
-        env:
-          COMPONENT:        ${{ matrix.component }}
-          C_CREATED:        ${{ needs.release-please.outputs.c_created }}
-          C_TAG:            ${{ needs.release-please.outputs.c_tag }}
-          C_VERSION:        ${{ needs.release-please.outputs.c_version }}
-          CPP_CREATED:      ${{ needs.release-please.outputs.cpp_created }}
-          CPP_TAG:          ${{ needs.release-please.outputs.cpp_tag }}
-          CPP_VERSION:      ${{ needs.release-please.outputs.cpp_version }}
-          FALLBACK_VERSION: ${{ needs.release-please.outputs.fallback_version }}
-        run: |
-          if [[ "$COMPONENT" == "c" ]]; then
-            echo "IMG2NUM_BUILD_C_VAL=ON"                          >> $GITHUB_OUTPUT
-            echo "created=${C_CREATED}"                            >> $GITHUB_OUTPUT
-            echo "tag=${C_TAG}"                                    >> $GITHUB_OUTPUT
-            echo "version=${C_VERSION:-$FALLBACK_VERSION}"         >> $GITHUB_OUTPUT
-          else
-            echo "IMG2NUM_BUILD_C_VAL=OFF"                         >> $GITHUB_OUTPUT
-            echo "created=${CPP_CREATED}"                          >> $GITHUB_OUTPUT
-            echo "tag=${CPP_TAG}"                                  >> $GITHUB_OUTPUT
-            echo "version=${CPP_VERSION:-$FALLBACK_VERSION}"       >> $GITHUB_OUTPUT
-          fi
-
-      - uses: actions/checkout@900f2210b1d28bbbd0bd22d17926b9e224e8f231
-        with:
-          ref: ${{ steps.component.outputs.created == 'true' && steps.component.outputs.tag || github.sha }}
-          submodules: true
-          persist-credentials: false
-
-      - name: Configure
-        shell: bash
-        run: |
-          cmake -B build \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DIMG2NUM_BUILD_C=${{ steps.component.outputs.IMG2NUM_BUILD_C_VAL }} \
-            -DIMG2NUM_BUILD_PYTHON=OFF \
-            -DIMG2NUM_BUILD_EXAMPLES=OFF \
-            -DIMG2NUM_DEBUG_CACHE_VARIABLES_DUMP=ON \
-            -DIMG2NUM_LOG_LEVEL=OFF \
-            .
-
-      - name: Build
-        run: cmake --build build --config Release
-
-      - name: Install
-        shell: bash
-        run: cmake --install build --config Release --prefix install
-
-      - name: Package (Linux/macOS)
-        if: runner.os != 'Windows'
-        env:
-          VERSION: ${{ steps.component.outputs.version }}
-          COMPONENT: ${{ matrix.component }}
-          PLAT: ${{ matrix.plat }}
-        run: |
-          ARCHIVE="img2num-${COMPONENT}-v${VERSION}-${PLAT}.tar.gz"
-          tar -czf "$ARCHIVE" -C install .
-          echo "ARCHIVE=$ARCHIVE" >> $GITHUB_ENV
-
-      - name: Package (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        env:
-          VERSION: ${{ steps.component.outputs.version }}
-          COMPONENT: ${{ matrix.component }}
-          PLAT: ${{ matrix.plat }}
-        run: |
-          $archive = "img2num-$env:COMPONENT-v$env:VERSION-$env:PLAT.zip"
-          Compress-Archive -Path "${{ github.workspace }}\install\*" -DestinationPath $archive
-          "ARCHIVE=$archive" | Out-File -FilePath $env:GITHUB_ENV -Append
-
-      # Real release when release-please created one for this component; otherwise a
-      # (deletable, non-public) draft that still exercises the full release path.
-      # Drafts are garbage-collected by the cleanup-drafts job
-      - uses: softprops/action-gh-release@403a5240f3837fa857f642062e05aad6bb3391ca
-        with:
-          tag_name: ${{ steps.component.outputs.created == 'true' && steps.component.outputs.tag || format('{0}@{1}-{2}', github.ref_name, github.sha, matrix.component) }}
-          files: ${{ env.ARCHIVE }}
-          draft: ${{ steps.component.outputs.created != 'true' }}
+  cpp-native:
+    needs: [release-please, core-cpp-tests]
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release-native-archives.yml
+    with:
+      component: cpp
+      created: ${{ needs.release-please.outputs.cpp_created == 'true' }}
+      tag: ${{ needs.release-please.outputs.cpp_tag }}
+      version: ${{ needs.release-please.outputs.cpp_version || needs.release-please.outputs.fallback_version }}
 
   # WASM + JS
   build-js:
@@ -439,7 +360,7 @@ jobs:
   # Only drafts whose tag matches the fallback format (contains '@') are
   # touched - real releases and manually created drafts are never deleted.
   cleanup-drafts:
-    needs: [build-c-cpp-native, build-js, publish-py]
+    needs: [c-native, cpp-native, build-js, publish-py]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     permissions:

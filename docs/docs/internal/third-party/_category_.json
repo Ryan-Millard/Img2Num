@@ -1,0 +1,9 @@
+{
+  "label": "third_party",
+  "link": {
+    "type": "generated-index",
+    "title": "Third-Party Code",
+    "description": "The code that Img2Num takes from other projects, as git submodules in third_party/.",
+    "slug": "/internal/third-party"
+  }
+}
