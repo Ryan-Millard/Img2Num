@@ -73,6 +73,7 @@ So the first CI run of the pull request stops while configuring, with a message 
 
 A maintainer comments `/docker-build <sha>` on the pull request, where `<sha>` is the commit the pull request is at.
 `Docker CI` then publishes `ghcr.io/ryan-millard/img2num-dev:pr-<number>`. This takes a while, because it compiles Dawn.
+Its status comment links to the commit and run; failed or refused builds include a diagnostic. Wait for a successful build of the current PR head before using the tag.
 
 CI picks its image in its first job, `Set Docker image`. So once the image is published, run all jobs again, and not only the failed ones.
 
@@ -101,6 +102,7 @@ The page on the [`img2num` script](/docs/contributing/img2num-docker-script/) de
 ### 4. After the merge
 
 A push to `dev` or `main` makes `Docker CI` build that branch's image again (`:dev` or `:main`), now with the new Dawn.
+If that build fails or needs to be refreshed, an authorized maintainer can run `gh workflow run docker-ci.yml --ref dev` (or `--ref main`) from the upstream repository, optionally adding `-f no_cache=true` to rebuild without reading the cache. There is no need to push an empty commit.
 The CI and release runs that the same push starts still get the old image, and stop the way the pull request did at first. Run all their jobs again when `Docker CI` has finished.
 
 Every other checkout needs the new commit as well, and the current image:

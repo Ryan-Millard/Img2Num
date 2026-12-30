@@ -69,7 +69,7 @@ Img2Num is built against the [Dawn](https://github.com/google/dawn) commit that 
 | "The prebuilt [Dawn](https://github.com/google/dawn) in ... was built from commit"                                                        | The image has a different [Dawn](https://github.com/google/dawn) from the one your checkout pins. Pull the current image. |
 | "This library is not the one that the record in ... describes"                                                                            | Something replaced the [Dawn](https://github.com/google/dawn) library after it was installed. Pull the image again.       |
 
-A pull request that changes the pin or `scripts/build_dawn.py` needs an image of its own: comment `/docker-build <sha>` on it. CI picks the image in its first job, `Set Docker image`, so once the image is built, run all jobs again and not only the failed ones. The steps for moving to another [Dawn](https://github.com/google/dawn) commit are in the [internal documentation](/docs/internal/third-party/dawn/#updating-dawn).
+A pull request that changes the pin or `scripts/build_dawn.py` needs an image of its own: an authorized maintainer comments `/docker-build <sha>` on it. Docker CI updates one comment with the commit, workflow run and result. A refused request or a failed build includes a diagnostic and, when available, the last 60 lines of the failed step. CI picks the image in its first job, `Set Docker image`, so once the image is successfully built for the current commit, run all jobs again and not only the failed ones. The steps for moving to another [Dawn](https://github.com/google/dawn) commit are in the [internal documentation](/docs/internal/third-party/dawn/#updating-dawn).
 
   </TabItem>
 
@@ -95,3 +95,23 @@ This runs pytest against
 In GitHub Actions, core tests run inside the dev container on Ubuntu via `.github/workflows/cmake-tests.yml`. In release builds, any test failure blocks building downstream binary artifacts across operating systems.
 
 The release workflow also tests every C and C++ archive on Linux, macOS and Windows before it publishes it. A job without a checkout of the repository extracts the archive, runs the contents check, and builds and runs the same consumer project against it. C and C++ are published separately: one failing archive holds back the three archives of its own library, and not those of the other.
+
+
+### Rebuilding a branch image
+
+Authorized maintainers can rebuild the image for the current head of `dev` or `main` without creating a commit. In the GitHub Actions tab, select **Docker CI**, choose **Run workflow**, and select one of those branches. Equivalently:
+
+```bash
+gh workflow run docker-ci.yml --ref dev
+gh workflow run docker-ci.yml --ref main -f no_cache=true
+```
+
+Leave `no_cache` off to reuse the normal cache. Enable it to skip reading the cache and pull fresh base images for both Dockerfiles. Run the command from the upstream repository. Other branches, tags and unauthorized users are refused. The Run workflow button becomes available once the trigger is present on the default branch. Rebuilds that publish overlapping tags are queued.
+
+If a PR image build fails, use the commit and run link in its status comment to investigate. A failure before publishing leaves an existing PR image unchanged; a registry export can fail after accepting a manifest, so check the result before using a tag following an export failure.
+
+The Docker CI authorization and comment-rendering regression tests require only Python:
+
+```bash
+python3 -m unittest discover -s .github/scripts -p 'test_*.py' -v
+```

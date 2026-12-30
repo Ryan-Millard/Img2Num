@@ -15,6 +15,20 @@ permissions:
   packages: read
 
 jobs:
+  docker-ci-tests:
+    name: Test Docker CI helpers
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+
+      - name: Test command resolution and PR status rendering
+        run: python3 -m unittest discover -s .github/scripts -p 'test_*.py' -v
+
   set-image:
     name: Set Docker image
     runs-on: ubuntu-latest
