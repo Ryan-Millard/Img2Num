@@ -1,0 +1,18 @@
+cff-version: '1.2.0'
+message: 'If you use this software, please cite it using the metadata from this file.'
+title: 'Img2Num (Python)'
+authors:
+  - given-names: Ryan
+    family-names: Millard
+version: '0.4.0'
+date-released: '2026-12-19'
+license: MIT
+repository-code: https://github.com/Ryan-Millard/Img2Num
+url: https://img2num.dev
+abstract: 'Python package for converting raster images to SVG with Img2Num.'
+keywords:
+  - 'Python'
+  - 'image processing'
+  - 'raster image'
+  - 'image vectorization'
+  - 'SVG'
