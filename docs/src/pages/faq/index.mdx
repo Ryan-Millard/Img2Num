@@ -189,7 +189,7 @@ Prebuilt Python wheels are currently published for the following platforms:
 
 As of [v0.3.0](https://pypi.org/project/img2num/0.3.0/), wheels are **not** published for Linux aarch64, Intel (x86_64) macOS, Windows ARM64, PyPy, or CPython 3.14. On those platforms pip will fall back to building from source.
 
-The Windows row applies to releases after [v0.4.0](https://pypi.org/project/img2num/0.4.0/), which is the last one with wheels for 32-bit Windows (x86). NumPy, which Img2Num depends on, has published [no 32-bit Windows wheels since 2.6.0](https://pypi.org/project/numpy/2.6.0/#files), so later releases need a 64-bit Python on Windows.
+The Windows row applies to releases after [v0.4.0](https://pypi.org/project/img2num/0.4.0/), which is the last one with wheels for 32-bit Windows (x86). NumPy, which Img2Num depends on, has published [no 32-bit Windows wheels since 2.6.0](https://pypi.org/project/numpy/2.6.0/#files), so later releases have a prebuilt wheel only for 64-bit Python on Windows. On 32-bit Python, pip falls back to building from source.
 
 :::tip
 If a wheel exists for your platform, `pip install img2num` requires no compiler.
