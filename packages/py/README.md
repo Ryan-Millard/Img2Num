@@ -151,6 +151,8 @@ uv add img2num
 
 **Supported Python versions:** 3.10, 3.11, 3.12
 
+**Prebuilt wheels:** Linux x86_64, macOS arm64 and 64-bit Windows. The last release with 32-bit Windows wheels is 0.4.0.
+
 ## Quick Start
 
 > **Important:** Input images must be 4 channel `uint8` arrays with channel order RGBA
