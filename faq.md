@@ -66,9 +66,9 @@ pip install img2num
 ```
 
 For more information about Img2Num and Python, see the library on [PyPI](https://pypi.org/project/img2num/) and in [our documentation](https://img2num.dev/docs/py/) . Prebuilt Python wheels are currently published for the following platforms:
-| Platform | Architecture | Python versions | Linux (manylinux, glibc ≥ 2.27) | x86_64 | CPython 3.10–3.13 | Linux (musllinux, musl ≥ 1.2, e.g. Alpine) | x86_64 | CPython 3.10–3.13 | macOS 11.0+ (Apple Silicon) | arm64 | CPython 3.10–3.13 | Windows | x64 x86 | CPython 3.10–3.13 
+| Platform | Architecture | Python versions | Linux (manylinux, glibc ≥ 2.27) | x86_64 | CPython 3.10–3.13 | Linux (musllinux, musl ≥ 1.2, e.g. Alpine) | x86_64 | CPython 3.10–3.13 | macOS 11.0+ (Apple Silicon) | arm64 | CPython 3.10–3.13 | Windows | x64, x86 (up to v0.4.0) | CPython 3.10–3.13 
 
-As of [v0.3.0](https://pypi.org/project/img2num/0.3.0/) , wheels are **not** published for Linux aarch64, Intel (x86_64) macOS, Windows ARM64, PyPy, or CPython 3.14. On those platforms pip will fall back to building from source. tip
+[v0.4.0](https://pypi.org/project/img2num/0.4.0/) is the last release with wheels for 32-bit Windows (x86). NumPy, which Img2Num depends on, has published [no 32-bit Windows wheels since 2.6.0](https://pypi.org/project/numpy/2.6.0/#files) , so later releases have a prebuilt wheel only for 64-bit Python on Windows. On 32-bit Python, pip falls back to building from source. As of [v0.3.0](https://pypi.org/project/img2num/0.3.0/) , wheels are **not** published for Linux aarch64, Intel (x86_64) macOS, Windows ARM64, PyPy, or CPython 3.14. On those platforms pip will fall back to building from source. tip
 If a wheel exists for your platform, `pip install img2num` requires no compiler.
 
 Building from source
@@ -188,7 +188,7 @@ pip install -U pip
 
 Older versions of pip can sometimes fail to recognize valid wheels.
 
-If your platform genuinely does not have a compatible prebuilt wheel, you can either install the required **C++17 toolchain and CMake** and build Img2Num from source, or open an issue on GitHub requesting support for your platform.
+On Windows, also check that Python itself is 64-bit: `python -c "import struct; print(struct.calcsize('P') * 8)"` should print `64` . 32-bit Python has no Img2Num wheels after v0.4.0. If your platform genuinely does not have a compatible prebuilt wheel, you can either install the required **C++17 toolchain and CMake** and build Img2Num from source, or open an issue on GitHub requesting support for your platform.
 
 ### How can I improve noisy, missing, or inaccurate SVG output?
 
