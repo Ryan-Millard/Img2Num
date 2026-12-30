@@ -4,7 +4,7 @@ URL: https://img2num.dev/changelog
 
 ## [C++](/changelog/cpp)
 
-Changelog:`img2num` Latest:v0.5.0 - 2026-12-18
+Changelog:`img2num` Latest:v0.6.0 - 2026-12-30
 
 ![C++](https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cplusplus/cplusplus-original.svg)
 

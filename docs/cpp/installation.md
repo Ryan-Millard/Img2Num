@@ -4,13 +4,13 @@ URL: https://img2num.dev/docs/cpp/installation
 
 Img2Num is a CMake project. There are three ways to add it to yours:
 
-| Method | Choose it when | What you need | Git submodule | Your project builds with CMake. **Recommended.** | Everything under Requirements . The first build compiles Dawn. | Pre-built release package | You would rather not compile Img2Num yourself. | A C++17 compiler and CMake. Nothing else. (From the next release on.) | Package built from source | You need a package for another platform or for unreleased changes. | The same as the Git submodule method. 
+| Method | Choose it when | What you need | Git submodule | Your project builds with CMake. **Recommended.** | Everything under Requirements . The first build compiles Dawn. | Pre-built release package | You would rather not compile Img2Num yourself. | A C++17 compiler and CMake. Nothing else. | Package built from source | You need a package for another platform or for unreleased changes. | The same as the Git submodule method. 
 
 ## Requirements
 
 - A **C++17 compiler** : GCC, Clang or MSVC. C projects need one too, because the C API is implemented in C++.
 - **CMake 3.25.3 or newer** to build Img2Num from source. A pre-built package also works with older versions.
-A pre-built release package needs nothing more than those two. [Dawn](https://github.com/google/dawn) , the WebGPU library behind Img2Num's GPU code, is inside the package. A program built with it also runs on a machine without a GPU, where Img2Num falls back to the CPU. All of this starts with the next release: read the warning in that section first.
+A pre-built release package needs nothing more than those two. [Dawn](https://github.com/google/dawn) , the WebGPU library behind Img2Num's GPU code, is inside the package. A program built with it also runs on a machine without a GPU, where Img2Num falls back to the CPU.
 
 Building Img2Num from source, as a Git submodule or as your own package , also needs:
 
@@ -32,7 +32,7 @@ git -C Img2Num submodule update --init --depth 1
 
 The second command fetches Img2Num's own dependencies. Dawn is the large one, at roughly 500 MB.
 
-`git submodule add` leaves you on the `main` branch. To build a specific release, check out its tag before running the second command, for example `git -C Img2Num checkout cpp-v0.5.0` .
+`git submodule add` leaves you on the `main` branch. To build a specific release, check out its tag before running the second command, for example `git -C Img2Num checkout cpp-v0.6.0` .
 
 Leave out `--recursive`
 Dawn has more than 50 submodules of its own, and a recursive update or clone downloads all of them. None are needed: Dawn fetches the few it uses when CMake configures.
@@ -146,30 +146,34 @@ CMake reads the commit of `third_party/dawn` from its git metadata. A source tre
 
 Every release publishes a static `Release` build for Linux x64, macOS ARM64 and Windows x64.
 
-Wait for the next release, or build from source
-The C++0.5.0 archives are the current ones, and they have no [Dawn](https://github.com/google/dawn) inside them. A program that calls `image_to_svg` or another GPU-backed function does not link against them. From the next release on, an archive holds Img2Num together with the Dawn it was built against. A C++17 compiler and CMake are then all you need, and there is nothing else to install. This page shows the new download links as soon as that release is out. Until then, use the Git submodule method, or build the package yourself .
+An archive holds Img2Num together with the Dawn it was built against, so a C++17 compiler and CMake are all you need. There is nothing else to install.
+
+Its `share/licenses/Img2Num/` folder has the licence notices of Img2Num and of what is compiled into it: spdlog, Dawn and the third-party code inside Dawn. The file `third_party/dawn/COMMIT` in that folder names the Dawn commit.
+
+Older releases
+The C++0.5.0 archives, and the ones of every release before that, were published without Dawn. A program that calls `image_to_svg` or another GPU-backed function does not link against them. Use a newer release, or the Git submodule method.
 
 ### 1. Download and extract an archive
 
-The C++0.5.0 archives are attached to the [`cpp-v0.5.0` release](https://github.com/Ryan-Millard/Img2Num/releases/tag/cpp-v0.5.0) . Older versions are on the [releases page](https://github.com/Ryan-Millard/Img2Num/releases?q=cpp&expanded=true) . The archives have no top-level folder, so extract them into a new one:
+The C++0.6.0 archives are attached to the [`cpp-v0.6.0` release](https://github.com/Ryan-Millard/Img2Num/releases/tag/cpp-v0.6.0) . Older versions are on the [releases page](https://github.com/Ryan-Millard/Img2Num/releases?q=cpp&expanded=true) . The archives have no top-level folder, so extract them into a new one:
 
 - Linux x64 - macOS ARM64 - Windows x64
 
 ```bash
-curl -LO https://github.com/Ryan-Millard/Img2Num/releases/download/cpp-v0.5.0/img2num-cpp-v0.5.0-linux-x64.tar.gz
+curl -LO https://github.com/Ryan-Millard/Img2Num/releases/download/cpp-v0.6.0/img2num-cpp-v0.6.0-linux-x64.tar.gz
 mkdir img2num-cpp
-tar -xzf img2num-cpp-v0.5.0-linux-x64.tar.gz -C img2num-cpp
+tar -xzf img2num-cpp-v0.6.0-linux-x64.tar.gz -C img2num-cpp
 ```
 
 ```bash
-curl -LO https://github.com/Ryan-Millard/Img2Num/releases/download/cpp-v0.5.0/img2num-cpp-v0.5.0-macos-arm64.tar.gz
+curl -LO https://github.com/Ryan-Millard/Img2Num/releases/download/cpp-v0.6.0/img2num-cpp-v0.6.0-macos-arm64.tar.gz
 mkdir img2num-cpp
-tar -xzf img2num-cpp-v0.5.0-macos-arm64.tar.gz -C img2num-cpp
+tar -xzf img2num-cpp-v0.6.0-macos-arm64.tar.gz -C img2num-cpp
 ```
 
 ```powershell
-Invoke-WebRequest https://github.com/Ryan-Millard/Img2Num/releases/download/cpp-v0.5.0/img2num-cpp-v0.5.0-windows-x64.zip -OutFile img2num-cpp-v0.5.0-windows-x64.zip
-Expand-Archive img2num-cpp-v0.5.0-windows-x64.zip -DestinationPath img2num-cpp
+Invoke-WebRequest https://github.com/Ryan-Millard/Img2Num/releases/download/cpp-v0.6.0/img2num-cpp-v0.6.0-windows-x64.zip -OutFile img2num-cpp-v0.6.0-windows-x64.zip
+Expand-Archive img2num-cpp-v0.6.0-windows-x64.zip -DestinationPath img2num-cpp
 ```
 
 The `img2num-cpp` folder now holds the package: the headers are in `include/` , and the library and the CMake package files are in `lib/` .
@@ -200,11 +204,11 @@ cmake --build build --config Release
 
 The archives contain a `Release` build only, so build your program as `Release` or `RelWithDebInfo` . This matters most on Windows, where a `Debug` program uses a different MSVC runtime from the archive: a C++ program then fails to link, and a C program would free Img2Num's results with the wrong runtime.
 
-For `main.cpp` , use the first program above as it is, and run it the same way: `./build/my_app > first.svg` . With the C++0.5.0 archive this program does not link, because it calls `img2num::image_to_svg` . It does link against a package that you built yourself .
+For `main.cpp` , use the first program above as it is, and run it the same way: `./build/my_app > first.svg` .
 
 ### Platform notes
 
-- **Linux x64:**from the next release on, every archive is tested on Ubuntu 24.04 with its default GCC before it is published. An older distribution may have a C++ standard library that is too old for it.
+- **Linux x64:**every archive is tested on Ubuntu 24.04 with its default GCC before it is published. An older distribution may have a C++ standard library that is too old for it.
 - **macOS ARM64:** for Apple Silicon. There is no Intel archive.
 - **Windows x64:** MSVC links a static library only with [a toolset at least as new as the one that built it](https://learn.microsoft.com/cpp/porting/binary-compat-2015-2017) . The archive is built with the Visual Studio on GitHub's `windows-latest` runner, which was Visual Studio 2026 when this was written, so keep yours up to date.
 On other platforms, or with an older compiler, use the Git submodule method or build the package yourself .
