@@ -3,7 +3,7 @@
   "link": {
     "type": "generated-index",
     "title": "Third-Party Code",
-    "description": "The code that Img2Num takes from other projects, as git submodules in third_party/.",
+    "description": "The code that Img2Num takes from other projects: the git submodules in third_party/, and what Emscripten adds to the web build.",
     "slug": "/internal/third-party"
   }
 }

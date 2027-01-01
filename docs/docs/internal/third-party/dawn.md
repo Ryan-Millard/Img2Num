@@ -10,6 +10,7 @@ It is compiled from the sources in `third_party/dawn`.
 
 The web build does not use it.
 It gets WebGPU from Emscripten's `emdawnwebgpu` port, so nothing on this page changes the web build.
+[The web build](./web-build.md) has its own page.
 
 ## Where the commit is set
 

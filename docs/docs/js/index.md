@@ -30,3 +30,6 @@ It is powered by WebAssembly (WASM) for speed, while providing easy-to-use JavaS
 The JavaScript/TypeScript package is licensed under the following:
 
 - [![MIT © Img2Num](https://img.shields.io/badge/LICENSE:-MIT-blue.svg?logo=open-source-initiative)](https://github.com/Ryan-Millard/Img2Num/blob/main/LICENSE)
+
+Its WebAssembly build contains third-party code: Emscripten's runtime and system libraries, Dawn's WebGPU bindings for Emscripten (emdawnwebgpu), and spdlog with the fmt inside it.
+Their licence notices are in the npm package under `dist/licenses`, and in the `licenses` folder of the release archives.
