@@ -18,9 +18,9 @@ a file is linted with the flags of the first database containing it.
 Emscripten records its sysroot include paths internally rather than in the
 compile command, so wasm TUs are linted with an explicit -isystem pointing
 at the sysroot; if no sysroot can be found, build-wasm/ is excluded and its
-files are skipped with a warning. Sources that no CMake target builds are
-linted with the flags returned by standalone_flags(). Any other file present
-in no database is skipped with a warning.
+files are skipped with a warning. A source that is in none of the databases
+found is linted with the flags standalone_flags() has for it, if any.
+Otherwise it is skipped with a warning.
 
 Usage:
     uv run lint_cpp                          # auto-discover databases
@@ -44,7 +44,12 @@ from pathlib import Path
 
 from img2num_root import IMG2NUM_ROOT as ROOT
 
-SEARCH_DIRS = ("core", "bindings")
+SEARCH_DIRS = (
+    "core",
+    "bindings",
+    "example-apps/console-c",
+    "example-apps/console-cpp",
+)
 SUFFIXES = {".cpp", ".c"}  # translation units only; headers via HeaderFilterRegex
 MAX_PARALLEL = os.cpu_count() or 4
 WASM_BUILD_DIR_NAME = "build-wasm"
@@ -60,7 +65,7 @@ class Colors:
 
 def log_color(message: str, color: str, *, err: bool = False) -> None:
     stream = sys.stderr if err else sys.stdout
-    print(f"{color}{message}{Colors.RESET}", file=stream)
+    print(f"{color}{message}{Colors.RESET}", file=stream, flush=True)
 
 
 def has_database(build_dir: Path) -> bool:
@@ -158,8 +163,49 @@ def load_databases(build_dirs: list[Path]) -> dict[Path, Path]:
 
 
 def standalone_flags() -> dict[Path, list[str]]:
-    """Compiler flags for TUs that no CMake target builds."""
-    flags: dict[Path, list[str]] = {}
+    """Compiler flags for TUs that are in none of the compile databases."""
+    # CTest builds each package-consumer program as a project of its own, against
+    # the installed package, so no database has it. The headers it includes are
+    # installed from the folders named here.
+    flags: dict[Path, list[str]] = {
+        ROOT / "core" / "tests" / "package-consumer" / "main.cpp": [
+            "-std=c++17",
+            f"-I{ROOT / 'core' / 'include'}",
+        ],
+        ROOT / "bindings" / "c" / "tests" / "package-consumer" / "main.c": [
+            "-std=c11",
+            f"-I{ROOT / 'bindings' / 'c' / 'include'}",
+        ],
+    }
+
+    # Only build-c-cpp/ has the example apps, so these flags lint them where that
+    # build is absent, as in CI. Both include stb from its submodule.
+    third_party = ROOT / "third_party"
+    if (third_party / "stb" / "stb_image.h").is_file():
+        examples = ROOT / "example-apps"
+        flags[examples / "console-cpp" / "main.cpp"] = [
+            "-std=c++17",
+            f"-I{ROOT / 'core' / 'include'}",
+            f"-I{third_party}",
+        ]
+        flags[examples / "console-c" / "main.c"] = [
+            "-std=gnu11",  # it calls POSIX mkdir()
+            f"-I{ROOT / 'bindings' / 'c' / 'include'}",
+            f"-I{third_party}",
+        ]
+
+    # Only build-wasm/ has the wasm wrapper sources. Where that build is absent, as
+    # in CI, Emscripten's own headers are enough to lint them.
+    sysroot_include = emscripten_sysroot_include()
+    if sysroot_include is not None:
+        for source in (ROOT / "bindings" / "js" / "src").rglob("*.c"):
+            flags[source] = [
+                "--target=wasm32-unknown-emscripten",
+                "-std=gnu17",
+                f"-isystem{sysroot_include}",
+                f"-I{ROOT / 'bindings' / 'c' / 'include'}",
+            ]
+
     python_include = Path(sysconfig.get_path("include"))
     if (python_include / "Python.h").is_file():
         tests = ROOT / "bindings" / "py" / "tests"
@@ -235,7 +281,7 @@ def run_clang_tidy(
     if result.returncode != 0:
         log_color(f"Lint failed: {rel}", Colors.RED, err=True)
         if result.stdout and not result.stdout.lstrip().startswith("USAGE:"):
-            print(result.stdout, end="")
+            print(result.stdout, end="", flush=True)
         if result.stderr:
             print(result.stderr, file=sys.stderr, end="")
         return False
