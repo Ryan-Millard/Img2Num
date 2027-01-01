@@ -6,7 +6,30 @@
 # --------------------------------------------------------------------------------------------------------------
 
 # Node 26 = Active LTS in Oct 2026 (>= 24.14 required by editorconfig-checker 7.x: see package.json).
-FROM node:26-trixie
+FROM node:26-trixie AS base
+
+# --------------------------------------------------------------------------------------------------------------
+# Which commit third_party/dawn is at
+#
+# The build context has none of that submodule's git folder except the few small files that say
+# where its refs point (see .dockerignore). Git only reads them inside a repository, so they are
+# copied over an empty one. The submodule's config file is left out on purpose: it can hold
+# credentials, and a CI checkout puts its token there.
+#
+# This is a stage of its own so that the Dawn layer below is rebuilt only when this commit changes,
+# and not whenever another branch in that folder moves. A linked git worktree keeps the folder
+# somewhere else, so build the image from the main checkout.
+FROM base AS dawn-commit
+COPY .git/modules/third_party/dawn/ /dawn-refs/
+RUN format=files \
+    && if [ -d /dawn-refs/reftable ]; then format=reftable; fi \
+    && git init --quiet --bare --object-format=sha1 --ref-format="$format" /dawn.git \
+    && cp -a /dawn-refs/. /dawn.git/ \
+    && git --git-dir=/dawn.git rev-parse --verify HEAD > /dawn-commit
+
+# --------------------------------------------------------------------------------------------------------------
+# The image
+FROM base
 
 # --------------------------------------------------------------------------------------------------------------
 # Build metadata
@@ -106,8 +129,12 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
 COPY .versions/dawn.json .versions/dawn.json
 COPY scripts/build_dawn.py scripts/build_dawn.py
 COPY third_party/dawn third_party/dawn
+# build_dawn.py only builds the commit pinned in .versions/dawn.json, and records it next to the
+# installed Dawn so that CMake can check it later. The copy above has no git folder to read the
+# commit from, so the dawn-commit stage at the top of this file works it out.
+COPY --from=dawn-commit /dawn-commit /tmp/dawn-commit
 
-RUN python3 scripts/build_dawn.py --prefix /usr/local
+RUN python3 scripts/build_dawn.py --prefix /usr/local --source-commit "$(cat /tmp/dawn-commit)"
 
 # --------------------------------------------------------------------------------------------------------------
 # Doxygen

@@ -144,6 +144,9 @@ xfail_strict = true
 
 [tool.cibuildwheel]
 build-verbosity = 1
+# No wheels for 32-bit Windows. NumPy, which Img2Num needs to build and to run, has published
+# none for it since 2.6.0, so pip would have to compile NumPy there.
+skip = "*-win32"
 
 [dependency-groups]
 test = [
