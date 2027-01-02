@@ -8,6 +8,36 @@ on:
     tags: ["*-v*"]
   pull_request:
     types: [closed]
+  workflow_dispatch:
+    inputs:
+      no_cache:
+        description: Build both images without reading the build cache
+        type: boolean
+        default: false
+
+# Main and release tags share :latest/:gpu; dev uses its own tags. A PR's
+# builds, status comments and cleanup run in the same group. Queue whole
+# workflows (not just build jobs), so slower guard jobs cannot reorder pushes.
+# Unrelated comments and invalid dispatch refs do not occupy a publishing group.
+# Keep the maintainer names here and in build.if in sync with docker_ci.py.
+concurrency:
+  group: >-
+    docker-ci-${{
+      github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) ||
+      github.event_name == 'issue_comment' &&
+        github.event.issue.pull_request != null &&
+        (github.event.comment.user.login == 'Ryan-Millard' || github.event.comment.user.login == 'Krasner') &&
+        (startsWith(github.event.comment.body, '/docker-build') ||
+         startsWith(github.event.comment.body, '/docker-cleanup')) &&
+        format('pr-{0}', github.event.issue.number) ||
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+        github.ref == 'refs/heads/dev' && 'dev' ||
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+        github.ref == 'refs/heads/main' && 'stable' ||
+      github.event_name == 'push' && github.ref_type == 'tag' && 'stable' ||
+      format('other-{0}', github.run_id)
+    }}
+  queue: max
 
 permissions:
   contents: read
@@ -19,11 +49,12 @@ env:
 
 jobs:
   guard:
-    # For push:            always run (build on merge/tag)
-    # For issue_comment:   only on PR comments starting with /docker-build or /docker-cleanup
-    # For pull_request:    skip — cleanup is handled by the cleanup job directly
+    # For push/dispatch: resolve the branch or tag SHA.
+    # For issue_comment: authorize the commenter before validating the command.
+    # For pull_request: cleanup is handled by the cleanup job directly.
     if: |
       github.event_name == 'push' ||
+      github.event_name == 'workflow_dispatch' ||
       (
         github.event_name == 'issue_comment' &&
         github.event.issue.pull_request != null &&
@@ -34,95 +65,36 @@ jobs:
       )
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pull-requests: write
     outputs:
       pr_number:  ${{ steps.resolve.outputs.pr_number }}
       sha:        ${{ steps.resolve.outputs.sha }}
-      authorized: ${{ steps.authz.outputs.authorized }}
+      authorized: ${{ steps.resolve.outputs.authorized }}
       command:    ${{ steps.resolve.outputs.command }}
+      error:      ${{ steps.resolve.outputs.error }}
 
     steps:
-      - name: Resolve PR number, SHA, and command
+      - name: Reject unsupported manual refs
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          if [[ "$GITHUB_REF" != 'refs/heads/main' && "$GITHUB_REF" != 'refs/heads/dev' ]]; then
+            echo "::error::Manual Docker builds are only allowed on main or dev branches."
+            exit 1
+          fi
+
+      # For issue_comment, github.sha is on the default branch, not the PR.
+      - name: Checkout workflow scripts
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Authorize and resolve build request
         id: resolve
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          EVENT_NAME: ${{ github.event_name }}
-          PR_NUMBER: ${{ github.event.issue.number }}
-          COMMENT_BODY: ${{ github.event.comment.body }}
-          REPO: ${{ github.repository }}
-          PUSH_SHA: ${{ github.sha }}
-        run: |
-          if [[ "$EVENT_NAME" == "issue_comment" ]]; then
-            if [[ "$COMMENT_BODY" == /docker-cleanup* ]]; then
-              COMMAND="cleanup"
-              SHA=$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq '.head.sha')
-            else
-              COMMAND="build"
-              PROVIDED_SHA=$(echo "$COMMENT_BODY" | awk '{print $2}')
-              if [[ -z "$PROVIDED_SHA" ]]; then
-                echo "::error::Usage: /docker-build <sha>"
-                exit 1
-              fi
-              CURRENT_SHA=$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq '.head.sha')
-              if [[ "$CURRENT_SHA" != "$PROVIDED_SHA"* ]]; then
-                echo "::error::Provided SHA $PROVIDED_SHA does not match current PR head ($CURRENT_SHA). Check the PR and try again."
-                exit 1
-              fi
-              SHA="$CURRENT_SHA"
-            fi
-
-            echo "pr_number=${PR_NUMBER}" >> $GITHUB_OUTPUT
-            echo "sha=${SHA}"            >> $GITHUB_OUTPUT
-            echo "command=${COMMAND}"    >> $GITHUB_OUTPUT
-
-          # Non-comments - pushes to main/dev
-          else
-            echo "pr_number="            >> $GITHUB_OUTPUT
-            echo "sha=${PUSH_SHA}"       >> $GITHUB_OUTPUT
-            echo "command=build"         >> $GITHUB_OUTPUT
-          fi
-
-      - name: Check commenter has write access
-        id: authz
-        if: github.event_name == 'issue_comment'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          COMMENTER: ${{ github.event.comment.user.login }}
-        run: |
-          PERMISSION=$(gh api \
-            repos/${{ github.repository }}/collaborators/${{ github.event.comment.user.login }}/permission \
-            --jq '.permission')
-
-          if [[ "$PERMISSION" == "write" || "$PERMISSION" == "admin" || "$PERMISSION" == "maintain" ]]; then
-            if [[ "$COMMENTER" == "Ryan-Millard" || "$COMMENTER" == "Krasner" ]]; then
-              echo "authorized=true" >> $GITHUB_OUTPUT
-            else
-              echo "authorized=false" >> $GITHUB_OUTPUT
-            fi
-
-          else
-            echo "authorized=false" >> $GITHUB_OUTPUT
-          fi
-
-      - name: React to comment (authorized)
-        if: github.event_name == 'issue_comment' && steps.authz.outputs.authorized == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh api \
-            repos/${{ github.repository }}/issues/comments/${{ github.event.comment.id }}/reactions \
-            -X POST -f content='+1'
-
-      - name: React to comment (unauthorized)
-        if: github.event_name == 'issue_comment' && steps.authz.outputs.authorized == 'false'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh api \
-            repos/${{ github.repository }}/issues/comments/${{ github.event.comment.id }}/reactions \
-            -X POST -f content='-1'
-          echo "::error::User ${{ github.event.comment.user.login }} does not have write access."
-          exit 1
+        run: python3 .github/scripts/docker_ci.py guard
 
 
   build:
@@ -130,7 +102,11 @@ jobs:
     if: |
       needs.guard.result == 'success' &&
       needs.guard.outputs.command == 'build' &&
-      (github.event_name == 'push' || needs.guard.outputs.authorized == 'true')
+      (github.event_name == 'push' || needs.guard.outputs.authorized == 'true') &&
+      (
+        github.event_name != 'workflow_dispatch' ||
+        github.triggering_actor == 'Ryan-Millard' || github.triggering_actor == 'Krasner'
+      )
 
     runs-on: ubuntu-latest
     permissions:
@@ -148,6 +124,7 @@ jobs:
         with:
           ref: ${{ needs.guard.outputs.sha }}
           submodules: true
+          persist-credentials: false
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@4d04d5d9486b7bd6fa91e7baf45bbb4f8b9deedd
@@ -160,7 +137,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Login to Docker Hub
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         uses: docker/login-action@4a8376e001c7725687f0624d1c3698a3f6ab337e
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
@@ -168,21 +145,23 @@ jobs:
 
       - name: Compute tags
         id: meta
+        env:
+          EVENT: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          PR: ${{ needs.guard.outputs.pr_number }}
         run: |
-          GHCR="${{ env.GHCR_IMAGE }}"
-          DH="${{ env.DH_IMAGE }}"
-          EVENT="${{ github.event_name }}"
+          GHCR="$GHCR_IMAGE"
+          DH="$DH_IMAGE"
           BRANCH="${GITHUB_REF_NAME}"
           # Dockerfile-gpu.dev image: published as :gpu-dev from dev, and as :gpu alongside :latest
           GPU_TAGS=""
 
           if [[ "$EVENT" == "issue_comment" ]]; then
-            PR="${{ needs.guard.outputs.pr_number }}"
             CLEAN_CORE_TAG="pr-${PR}"
             TAGS="${GHCR}:pr-${PR}"
             CACHE_REF="${GHCR}:cache-pr-${PR}"
 
-          elif [[ "$EVENT" == "push" && "${{ github.ref_type }}" == "tag" ]]; then
+          elif [[ "$EVENT" == "push" && "$REF_TYPE" == "tag" ]]; then
             VERSION="${GITHUB_REF_NAME}"
             CLEAN_CORE_TAG="$VERSION"
             TAGS="${GHCR}:${VERSION},${GHCR}:latest,${DH}:${VERSION},${DH}:latest"
@@ -201,6 +180,9 @@ jobs:
             GPU_TAGS="${GHCR}:gpu,${DH}:gpu"
             CACHE_REF="${GHCR}:buildcache"
 
+          else
+            echo "::error::No Docker tags for the requested ref."
+            exit 1
           fi
 
           echo "clean_core_tag=$CLEAN_CORE_TAG" >> $GITHUB_OUTPUT
@@ -216,9 +198,11 @@ jobs:
           file: Dockerfile.dev
           push: true
           tags: ${{ steps.meta.outputs.tags }}
+          no-cache: ${{ github.event_name == 'workflow_dispatch' && inputs.no_cache }}
+          pull: ${{ github.event_name == 'workflow_dispatch' && inputs.no_cache }}
           cache-from: |
-            type=registry,ref=${{ steps.meta.outputs.cache_ref }}
-            type=registry,ref=${{ env.GHCR_IMAGE }}:buildcache
+            ${{ !inputs.no_cache && format('type=registry,ref={0}', steps.meta.outputs.cache_ref) || '' }}
+            ${{ !inputs.no_cache && format('type=registry,ref={0}:buildcache', env.GHCR_IMAGE) || '' }}
           cache-to: type=registry,ref=${{ steps.meta.outputs.cache_ref }},mode=max
 
       - name: Compute GPU build metadata
@@ -235,6 +219,8 @@ jobs:
           file: Dockerfile-gpu.dev
           push: true
           tags: ${{ steps.meta.outputs.gpu_tags }}
+          no-cache: ${{ github.event_name == 'workflow_dispatch' && inputs.no_cache }}
+          pull: ${{ github.event_name == 'workflow_dispatch' && inputs.no_cache }}
           build-args: |
             IMG2NUM_BASE_IMAGE=${{ env.GHCR_IMAGE }}@${{ steps.build.outputs.digest }}
             BUILD_DATE=${{ steps.gpu_meta.outputs.build_date }}
@@ -243,28 +229,42 @@ jobs:
 
   notify:
     needs: [guard, build]
-    if: github.event_name == 'issue_comment' && needs.build.result == 'success'
+    if: |
+      always() &&
+      !cancelled() &&
+      github.event_name == 'issue_comment' &&
+      needs.guard.outputs.authorized == 'true' &&
+      needs.guard.outputs.command == 'build'
     runs-on: ubuntu-latest
     permissions:
+      contents: read
+      actions: read
       pull-requests: write
 
-    env:
-      CLEAN_CORE_TAG: ${{ needs.build.outputs.clean_core_tag }}
-
     steps:
+      - name: Checkout workflow scripts
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Prepare build status comment
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ needs.guard.outputs.pr_number }}
+          BUILD_SHA: ${{ needs.guard.outputs.sha }}
+          GUARD_RESULT: ${{ needs.guard.result }}
+          GUARD_ERROR: ${{ needs.guard.outputs.error }}
+          BUILD_RESULT: ${{ needs.build.result }}
+        run: python3 .github/scripts/docker_ci.py comment --body-path docker-comment.md
+
       - name: Find existing Docker comment
         id: fc
         uses: peter-evans/find-comment@b30e6a3c0ed37e7c023ccd3f1db5c6c0b0c23aad
         with:
           issue-number: ${{ needs.guard.outputs.pr_number }}
+          comment-author: github-actions[bot]
           body-includes: "<!-- docker-image-comment:pr -->"
-
-      - name: Compute lowercase image ref
-        id: img
-        run: |
-          OWNER="$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')"
-          echo "ghcr_image=ghcr.io/${OWNER}/img2num-dev" >> $GITHUB_OUTPUT
-          echo "lower_owner_name=${OWNER}" >> $GITHUB_OUTPUT
 
       - name: Create or update Docker comment
         uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9
@@ -272,26 +272,8 @@ jobs:
           comment-id: ${{ steps.fc.outputs.comment-id }}
           issue-number: ${{ needs.guard.outputs.pr_number }}
           edit-mode: replace
-          body: |
-            <!-- docker-image-comment:pr -->
-            ## 🐳 Docker image built successfully!
+          body-path: docker-comment.md
 
-            ### Image
-            [`${{ steps.img.outputs.ghcr_image }}:${{ env.CLEAN_CORE_TAG }}`](https://github.com/${{ steps.img.outputs.lower_owner_name }}/${{ github.event.repository.name }}/pkgs/container/img2num-dev/${{ env.CLEAN_CORE_TAG }})
-
-            ### Run it locally:
-            - Bash:
-              ```bash
-              ./img2num --ghcr-img ${{ env.CLEAN_CORE_TAG }} sh
-              ```
-            - Powershell:
-              ```ps1
-              .\img2num.ps1 --ghcr-img ${{ env.CLEAN_CORE_TAG }} sh
-              ```
-            - CMD:
-              ```cmd
-              .\img2num.bat --ghcr-img ${{ env.CLEAN_CORE_TAG }} sh
-              ```
 
   cleanup-on-close:
     if: github.event_name == 'pull_request'
