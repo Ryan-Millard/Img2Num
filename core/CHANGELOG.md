@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/Ryan-Millard/Img2Num/compare/cpp-v0.6.0...cpp-v0.6.1) (2027-01-02)
+
+
+### 🔧 Miscellaneous
+
+* **Linting:** lint every C and C++ source and fix the lint race ([#872](https://github.com/Ryan-Millard/Img2Num/issues/872)) ([192edf9](https://github.com/Ryan-Millard/Img2Num/commit/192edf9f66dd90a796b33b6290d9b4777888765a))
+
 ## [0.6.0](https://github.com/Ryan-Millard/Img2Num/compare/cpp-v0.5.0...cpp-v0.6.0) (2026-12-30)
 
 
