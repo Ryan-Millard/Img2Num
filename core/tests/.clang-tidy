@@ -1,0 +1,3 @@
+# Tests may log with <iostream>; only the library must go through internal/log.h.
+InheritParentConfig: true
+Checks: -portability-restrict-system-includes

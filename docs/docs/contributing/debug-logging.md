@@ -1,7 +1,7 @@
 ---
 id: debug-logging
 title: Debug Logging
-sidebar_label: 🪲 Debug Logging
+sidebar_label: Debug Logging
 description: How to use Img2Num's compile-time gated logging macros, choose a log level, and enable logging per build.
 keywords: [logging, spdlog, debug, log level, clang-tidy, build]
 ---
@@ -153,5 +153,16 @@ for `std::cout`. Two checks do the work, and both are treated as errors:
 
 | Check                                  | What it blocks                                                                                                                |
 | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `portability-restrict-system-includes` | `<iostream>`, `<ostream>`, `<istream>`, `<cstdio>`, `<stdio.h>`, `<print>`, `<syncstream>` - i.e. `std::cout` and `std::cerr` |
+| `portability-restrict-system-includes` | `<iostream>`, `<ostream>`, `<istream>`, `<cstdio>`, `<stdio.h>`, `<print>`, `<syncstream>` - e.g. `std::cout` and `std::cerr` |
 | `bugprone-unsafe-functions`            | `printf`, `fprintf`, `puts`, `putchar`, `vprintf`, `perror` - and points you to the logging macros                            |
+
+Tests may use `<iostream>`: the `.clang-tidy` in each test folder turns off
+`portability-restrict-system-includes`. The `printf` family stays banned there, with one exception:
+`bindings/c/tests/package-consumer/main.c` is a C program, so `<stdio.h>` is all it has to print with.
+
+:::important[Adding New Tests]
+
+If you add a new test suite for C or C++ and would like simple logging,
+you will likely need to turn off the no-`<iostream>` enforcement in the same way the other tests do.
+
+:::

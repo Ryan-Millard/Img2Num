@@ -35,6 +35,7 @@ cmake --build build-wasm
 * The module outputs `index.js` and `index.wasm` in `packages/js/build-wasm`.
 * Core library object files (`core_obj`) must be available and linked.
 * SIMD support (`-msimd128`) is enabled for performance.
+* The licence notices of the third-party code in the module are written to `packages/js/build-wasm/licenses` (see [the web build](../../third-party/web-build.md)).
 
 :::caution[Using JavaScript]
 Interfacing with raw WASM in JavaScript is dangerous. As a result, we have built a safety wrapper around it to avoid manual memory management.

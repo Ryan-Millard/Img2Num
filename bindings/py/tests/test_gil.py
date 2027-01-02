@@ -8,6 +8,7 @@ All threaded scenarios run in subprocesses so deadlocks have an external limit.
 
 import os
 from pathlib import Path
+import runpy
 import subprocess
 import sys
 import sysconfig
@@ -17,6 +18,9 @@ import pybind11
 import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
+FIXTURE_FLAGS = runpy.run_path(
+    str(Path(__file__).with_name("native_core_fixture_flags.py"))
+)["FLAGS"]
 OPERATIONS = (
     "gaussian_blur_fft",
     "invert_image",
@@ -84,14 +88,12 @@ def controlled_extension(tmp_path_factory):
     output = output_dir / ("_img2num" + sysconfig.get_config_var("EXT_SUFFIX"))
     command = [
         os.environ.get("CXX", "c++"),
-        "-std=c++17",
         "-bundle" if sys.platform == "darwin" else "-shared",
         "-fPIC",
         "-pthread",
         "-O0",
         "-I" + pybind11.get_include(),
-        "-I" + sysconfig.get_path("include"),
-        "-I" + str(ROOT / "core/include"),
+        *FIXTURE_FLAGS,
         str(binding),
         str(Path(__file__).with_name("native_core_fixture.cpp")),
         *(["-undefined", "dynamic_lookup"] if sys.platform == "darwin" else []),

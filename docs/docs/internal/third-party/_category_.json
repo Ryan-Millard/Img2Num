@@ -1,0 +1,9 @@
+{
+  "label": "third_party",
+  "link": {
+    "type": "generated-index",
+    "title": "Third-Party Code",
+    "description": "The code that Img2Num takes from other projects: the git submodules in third_party/, and what Emscripten adds to the web build.",
+    "slug": "/internal/third-party"
+  }
+}

@@ -1,0 +1,6 @@
+# This C program is also the first program in the C installation guide. C can only print with stdio,
+# and a program outside the library cannot use internal/log.h, so the printf ban is lifted here.
+# The check's own list of unsafe functions still applies.
+InheritParentConfig: true
+CheckOptions:
+  bugprone-unsafe-functions.CustomFunctions: ""
