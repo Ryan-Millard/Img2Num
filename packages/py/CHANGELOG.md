@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.5.0](https://github.com/Ryan-Millard/Img2Num/compare/packages-py-v0.4.0...packages-py-v0.5.0) (2027-01-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **wheels:** 32-bit Python on Windows no longer gets wheels, because [NumPy has none for it from 2.6.0 on](https://pypi.org/project/numpy/2.6.0/#files). Use a 64-bit Python, or stay on 0.4.0, the last release that has them.
+
+### 📚 Documentation
+
+* **Website:** Update website to display TypeScript alongside JavaScript ([#848](https://github.com/Ryan-Millard/Img2Num/issues/848)) ([3df0919](https://github.com/Ryan-Millard/Img2Num/commit/3df09192df37bb2e74b60ffe33043d6f93cac8cb))
+
+
+### 🔧 Miscellaneous
+
+* **main:** release cpp 0.6.0 ([#863](https://github.com/Ryan-Millard/Img2Num/issues/863)) ([740a3bd](https://github.com/Ryan-Millard/Img2Num/commit/740a3bd2f99231c8fef51dbf5e96669ffc231db2))
+
+
+### ✅ Tests
+
+* **py:** add regression coverage for RGBA shape and dtype validation ([#821](https://github.com/Ryan-Millard/Img2Num/issues/821)) ([45586d6](https://github.com/Ryan-Millard/Img2Num/commit/45586d6224e9d5497507f1095900538a835b8fbd))
+
+
+### 🏗️ Build System
+
+* **wheels:** stop building for 32-bit Windows ([#885](https://github.com/Ryan-Millard/Img2Num/issues/885)) ([02ba4ca](https://github.com/Ryan-Millard/Img2Num/commit/02ba4cab8e0f677a99fa7f83c0975614313699cc))
+
 ## [0.4.0](https://github.com/Ryan-Millard/Img2Num/compare/packages-py-v0.3.1...packages-py-v0.4.0) (2026-12-19)
 
 
