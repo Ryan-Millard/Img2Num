@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.4](https://github.com/Ryan-Millard/Img2Num/compare/bindings-c-v0.2.3...bindings-c-v0.2.4) (2027-01-02)
+
+
+### 🔧 Miscellaneous
+
+* **Linting:** lint every C and C++ source and fix the lint race ([#872](https://github.com/Ryan-Millard/Img2Num/issues/872)) ([192edf9](https://github.com/Ryan-Millard/Img2Num/commit/192edf9f66dd90a796b33b6290d9b4777888765a))
+
 ## [0.2.3](https://github.com/Ryan-Millard/Img2Num/compare/bindings-c-v0.2.2...bindings-c-v0.2.3) (2026-12-30)
 
 
