@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.5.1](https://github.com/Ryan-Millard/Img2Num/compare/packages-js-v0.5.0...packages-js-v0.5.1) (2027-01-02)
+
+
+### 🐛 Bug Fixes
+
+* **api:** validate image buffer sizes in all WASM wrappers ([#840](https://github.com/Ryan-Millard/Img2Num/issues/840)) ([15fc2ba](https://github.com/Ryan-Millard/Img2Num/commit/15fc2ba290cce2cdea4a67e211a5ad095999aa3d))
+* **Dawn platform allocation:** Allow Dawn to pick the platform default WebGPU backend in Node ([#778](https://github.com/Ryan-Millard/Img2Num/issues/778)) ([51cad4e](https://github.com/Ryan-Millard/Img2Num/commit/51cad4eb9cfaa7511a418256a4d85c45665660fd))
+* **wasm:** ship the licence notices of the third-party code ([#887](https://github.com/Ryan-Millard/Img2Num/issues/887)) ([ad5e83d](https://github.com/Ryan-Millard/Img2Num/commit/ad5e83ded44f9be348bedcfd4dfa27833a6992aa))
+
+
+### 📚 Documentation
+
+* **Website:** Update website to display TypeScript alongside JavaScript ([#848](https://github.com/Ryan-Millard/Img2Num/issues/848)) ([3df0919](https://github.com/Ryan-Millard/Img2Num/commit/3df09192df37bb2e74b60ffe33043d6f93cac8cb))
+
+
+### 🔧 Miscellaneous
+
+* **deps:** bump the all-deps group across 1 directory with 13 updates ([#866](https://github.com/Ryan-Millard/Img2Num/issues/866)) ([aef974a](https://github.com/Ryan-Millard/Img2Num/commit/aef974a7f1d047fcddb8e3bb2489afba7c93dd4c))
+* **deps:** bump the all-deps group across 1 directory with 31 updates ([#854](https://github.com/Ryan-Millard/Img2Num/issues/854)) ([80fd061](https://github.com/Ryan-Millard/Img2Num/commit/80fd061b8b117dccf592c96b1c8337c1d131cca6))
+* **main:** release bindings-c 0.2.3 ([#876](https://github.com/Ryan-Millard/Img2Num/issues/876)) ([60fc5e2](https://github.com/Ryan-Millard/Img2Num/commit/60fc5e285b3b0202eedf827ae29ce5c07350c809))
+
 ## [0.5.0](https://github.com/Ryan-Millard/Img2Num/compare/packages-js-v0.4.2...packages-js-v0.5.0) (2026-12-19)
 
 
