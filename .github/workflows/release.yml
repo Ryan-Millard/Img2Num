@@ -225,8 +225,8 @@ jobs:
           RELEASE_VERSION: ${{ needs.release-please.outputs.js_version || needs.release-please.outputs.fallback_version }}
         run: |
           mkdir -p /tmp/check/dist /tmp/check/wasm /tmp/check/npm
-          tar -xzf           /tmp/img2num-js-v${RELEASE_VERSION}.tar.gz -C /tmp/check/dist
-          tar -xzf /tmp/img2num-js-wasm-only-v${RELEASE_VERSION}.tar.gz -C /tmp/check/wasm
+          tar -xzf           "/tmp/img2num-js-v${RELEASE_VERSION}.tar.gz" -C /tmp/check/dist
+          tar -xzf "/tmp/img2num-js-wasm-only-v${RELEASE_VERSION}.tar.gz" -C /tmp/check/wasm
           pnpm --dir packages/js pack --pack-destination /tmp/check/npm
           tar -xzf /tmp/check/npm/*.tgz -C /tmp/check/npm
           # "check ." looks at the folder it is run in, so each unpacked folder is entered first.
