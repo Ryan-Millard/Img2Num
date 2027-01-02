@@ -358,6 +358,9 @@ Documentation, example apps, and CI/config in the main repository are AGPLv3.
 For more information, refer to the [`REUSE.toml` file](https://github.com/Ryan-Millard/Img2Num/blob/main/REUSE.toml).
 <!-- END GENERATED: @partials/license -->
 
+The WebAssembly build in this package contains third-party code: Emscripten's runtime and system libraries, Dawn's WebGPU bindings for Emscripten (emdawnwebgpu), and spdlog with the fmt inside it.
+Their licence notices are in `dist/licenses`.
+
 <!-- BEGIN GENERATED: @partials/security -->
 ## Security
 

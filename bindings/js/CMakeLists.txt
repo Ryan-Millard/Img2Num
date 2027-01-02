@@ -104,5 +104,36 @@ img2num_add_wasm_variant(img2num_wasm_standalone
 img2num_add_wasm_variant(img2num_wasm_node
     ENVIRONMENT "node" ES6 0 SINGLE_FILE 0 SUBDIR node)
 
+# Licence notices. packages/js/build-wasm is what the npm package and the release
+# archives are made from, so it carries the licence of everything that is compiled
+# into the .wasm files and their glue. cmake/WasmLicenses.cmake lists what that is.
+#
+# Emscripten downloads the emdawnwebgpu package the first time it compiles with
+# --use-port=emdawnwebgpu, so the notices are collected after the variants are linked.
+execute_process(
+    COMMAND "${EMSCRIPTEN_ROOT_PATH}/em-config${EMCC_SUFFIX}" PORTS
+    RESULT_VARIABLE _em_ports_result
+    OUTPUT_VARIABLE _em_ports
+    OUTPUT_STRIP_TRAILING_WHITESPACE)
+if(NOT _em_ports_result EQUAL 0 OR "${_em_ports}" STREQUAL "")
+    message(FATAL_ERROR
+        "Could not ask Emscripten where its ports folder is "
+        "('${EMSCRIPTEN_ROOT_PATH}/em-config${EMCC_SUFFIX}' PORTS returned ${_em_ports_result}).")
+endif()
+file(TO_CMAKE_PATH "${_em_ports}" _em_ports)
+
+add_custom_target(img2num_wasm_licenses ALL
+    COMMAND "${CMAKE_COMMAND}"
+        "-DIMG2NUM_ROOT=${CMAKE_SOURCE_DIR}"
+        "-DEMSCRIPTEN_ROOT=${EMSCRIPTEN_ROOT_PATH}"
+        "-DEMSCRIPTEN_PORTS=${_em_ports}"
+        "-DOUT_DIR=${WASM_OUT_DIR}/licenses"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/WasmLicenses.cmake"
+    COMMENT "Collecting the licence notices for ${WASM_OUT_DIR}"
+    VERBATIM)
+add_dependencies(img2num_wasm_licenses
+    img2num_wasm_web img2num_wasm_standalone img2num_wasm_node)
+
 add_custom_target(img2num_wasm_all
     DEPENDS img2num_wasm_web img2num_wasm_standalone img2num_wasm_node)
+add_dependencies(img2num_wasm_all img2num_wasm_licenses)
