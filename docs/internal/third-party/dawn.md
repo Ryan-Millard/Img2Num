@@ -4,7 +4,7 @@ URL: https://img2num.dev/docs/internal/third-party/dawn
 
 [Dawn](https://github.com/google/dawn) is the WebGPU implementation behind the native builds of Img2Num: the C++ library, the C bindings and the Python package. It is compiled from the sources in `third_party/dawn` .
 
-The web build does not use it. It gets WebGPU from Emscripten's `emdawnwebgpu` port, so nothing on this page changes the web build.
+The web build does not use it. It gets WebGPU from Emscripten's `emdawnwebgpu` port, so nothing on this page changes the web build.The web build has its own page.
 
 ## Where the commit is set
 
