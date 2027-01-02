@@ -229,9 +229,11 @@ jobs:
           tar -xzf /tmp/img2num-js-wasm-only-v${RELEASE_VERSION}.tar.gz -C /tmp/check/wasm
           pnpm --dir packages/js pack --pack-destination /tmp/check/npm
           tar -xzf /tmp/check/npm/*.tgz -C /tmp/check/npm
-          node packages/js/scripts/licenses.js check /tmp/check/dist/packages/js/dist/licenses
-          node packages/js/scripts/licenses.js check /tmp/check/wasm/packages/js/build-wasm/licenses
-          node packages/js/scripts/licenses.js check /tmp/check/npm/package/dist/licenses
+          # "check ." looks at the folder it is run in, so each unpacked folder is entered first.
+          check_in() { (cd "$1" && node "$GITHUB_WORKSPACE/packages/js/scripts/licenses.js" check .); }
+          check_in /tmp/check/dist/packages/js/dist/licenses
+          check_in /tmp/check/wasm/packages/js/build-wasm/licenses
+          check_in /tmp/check/npm/package/dist/licenses
           # pnpm leaves the repository's LICENSE out once dist holds licence files, so the
           # package's own copy has to be there.
           test -s /tmp/check/npm/package/LICENSE ||

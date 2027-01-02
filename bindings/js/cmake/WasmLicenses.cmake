@@ -58,13 +58,17 @@ endforeach()
 # (VERSION.txt) and carries its own notices: Dawn's for the C++ header, and Emscripten's for
 # the binding sources.
 set(_emdawnwebgpu "${EMSCRIPTEN_PORTS}/emdawnwebgpu/emdawnwebgpu_pkg")
-file(GLOB_RECURSE _emdawnwebgpu_licenses LIST_DIRECTORIES false
-  RELATIVE "${_emdawnwebgpu}" "${_emdawnwebgpu}/*LICENSE*")
-if(NOT _emdawnwebgpu_licenses)
+if(NOT IS_DIRECTORY "${_emdawnwebgpu}")
   list(APPEND _problems
-    "${_emdawnwebgpu} holds no LICENSE file (Emscripten puts the package there when it compiles the WASM)")
+    "${_emdawnwebgpu} is not there (Emscripten puts the package there when it compiles the WASM)")
 endif()
 _img2num_collect("${_emdawnwebgpu}/VERSION.txt" "third_party/emdawnwebgpu")
+# These two are required by name, so that the build stops when either one is missing.
+_img2num_collect("${_emdawnwebgpu}/webgpu_cpp/LICENSE" "third_party/emdawnwebgpu/webgpu_cpp")
+_img2num_collect("${_emdawnwebgpu}/webgpu/src/LICENSE" "third_party/emdawnwebgpu/webgpu/src")
+# Any other notice that a later package carries is collected as well.
+file(GLOB_RECURSE _emdawnwebgpu_licenses LIST_DIRECTORIES false
+  RELATIVE "${_emdawnwebgpu}" "${_emdawnwebgpu}/*LICENSE*")
 foreach(_license IN LISTS _emdawnwebgpu_licenses)
   get_filename_component(_license_folder "${_license}" DIRECTORY)
   _img2num_collect("${_emdawnwebgpu}/${_license}" "third_party/emdawnwebgpu/${_license_folder}")

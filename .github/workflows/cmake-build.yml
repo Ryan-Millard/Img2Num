@@ -34,7 +34,7 @@ jobs:
         run: ./img2num run cmake --build build-wasm/
 
       - name: Check the licence notices
-        run: ./img2num run node packages/js/scripts/licenses.js check packages/js/build-wasm/licenses
+        run: ./img2num run node packages/js/scripts/licenses.js check build-wasm
 
       - name: Upload WASM build artifacts
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a

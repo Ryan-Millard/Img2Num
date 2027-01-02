@@ -20,7 +20,9 @@ function folderWith(notices) {
   return dir;
 }
 
-const runCheck = (dir) => spawnSync(process.execPath, [script, "check", dir], { encoding: "utf8" });
+/** Runs the script in `dir`, the way the release job runs it in an unpacked archive. */
+const run = (dir, ...args) => spawnSync(process.execPath, [script, ...args], { cwd: dir, encoding: "utf8" });
+const runCheck = (dir) => run(dir, "check", ".");
 
 describe("licence notices", () => {
   it("accepts a folder that has every notice", () => {
@@ -53,10 +55,28 @@ describe("licence notices", () => {
     rmSync(dir, { recursive: true });
   });
 
-  it("fails the check for a folder that does not exist", () => {
-    const result = runCheck(path.join(os.tmpdir(), "img2num-licenses-not-there"));
+  it("reports every notice of a folder that does not exist", () => {
+    const problems = findProblems(path.join(os.tmpdir(), "img2num-licenses-not-there"));
+    assert.deepEqual(problems, REQUIRED_NOTICES.map((notice) => `${notice} is missing`));
+  });
+
+  it("fails the check in a folder that holds no notices", () => {
+    const dir = folderWith([]);
+    const result = runCheck(dir);
     assert.equal(result.status, 1);
     assert.match(result.stderr, /is missing/);
+    rmSync(dir, { recursive: true });
+  });
+
+  // A folder from the command line would be a path that CodeQL reports (js/path-injection).
+  it("takes the name of a place, and not a folder", () => {
+    const dir = folderWith(REQUIRED_NOTICES);
+    for (const args of [["check", dir], ["check", ".", "."], ["copy", "."], ["list"], []]) {
+      const result = run(dir, ...args);
+      assert.equal(result.status, 2, `node licenses.js ${args.join(" ")}`);
+      assert.match(result.stderr, /^Usage: /);
+    }
+    rmSync(dir, { recursive: true });
   });
 
   // pnpm adds the repository's LICENSE to a package only when the package holds no file with

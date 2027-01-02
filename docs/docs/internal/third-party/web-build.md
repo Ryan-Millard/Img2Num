@@ -34,12 +34,15 @@ pnpm adds the root one to a package only when the package holds no file with "li
 ## What checks them
 
 - `pnpm check:licenses` in `packages/js` checks `dist/licenses` against the list in `scripts/licenses.js`.
-  `node scripts/licenses.js check <folder>` checks any other folder.
+  `node scripts/licenses.js check build-wasm` checks `build-wasm/licenses`, and `check .` checks the folder it is run in, such as an unpacked archive.
+  The script takes the name of a place and never a path, so that nothing from the command line is opened as a file.
 - The "Build WASM (bindings/js)" job of a pull request checks `packages/js/build-wasm/licenses` after a real build.
 - The `build-js` job of the release workflow opens both archives and the packed npm tarball, and checks each one before anything is published.
 
 ## When Emscripten is updated
 
-1. Change the version in `.versions/.emscripten.json` and build the wasm.
-2. If the build stops in `WasmLicenses.cmake`, a notice has moved inside Emscripten or inside the emdawnwebgpu package. Correct the path there.
-3. If the new Emscripten links another library into the `.wasm`, add its notice in `WasmLicenses.cmake` and in the list in `packages/js/scripts/licenses.js`.
+1. Change the version in `.versions/.emscripten.json`.
+2. Build the dev image again (`./img2num build`, see the [Docker script](../../contributing/img2num-docker-script.md)), then build the wasm with it.
+   Emscripten is installed when the image is built, so an image from before the change still compiles with the old version.
+3. If the build stops in `WasmLicenses.cmake`, a notice has moved inside Emscripten or inside the emdawnwebgpu package. Correct the path there.
+4. If the new Emscripten links another library into the `.wasm`, add its notice in `WasmLicenses.cmake` and in the list in `packages/js/scripts/licenses.js`.
